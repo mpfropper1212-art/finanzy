@@ -1,6 +1,30 @@
 {
-  "stand": "2026-11-28T14:15:27+00:00",
+  "stand": "2026-11-29T14:18:20+00:00",
   "meldungen": [
+    {
+      "titel": "Silicon Valley: »Diese Elite möchte die Zukunft gestalten. Aber nicht, indem sie sie besser macht«",
+      "link": "https://www.spiegel.de/wirtschaft/silicon-valley-diese-elite-moechte-die-zukunft-gestalten-aber-nicht-indem-sie-sie-besser-macht-a-aa4af0b5-7385-457c-99c7-e30ad976f001#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-11-29T12:49:00+00:00"
+    },
+    {
+      "titel": "Weihnachten: Geschenke oder Festessen? Wie Deutsche an den Feiertagen sparen wollen",
+      "link": "https://www.spiegel.de/wirtschaft/weihnachten-geschenke-oder-festessen-wie-deutsche-an-den-feiertagen-sparen-wollen-a-989b8435-1791-4177-967a-ac21306bd628#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-11-29T07:14:00+00:00"
+    },
+    {
+      "titel": "VW: Ministerpräsident Olaf Lies attackiert Volkswagen im Tarifstreit",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/niedersachsen-ministerpraesident-olaf-lies-attackiert-vw-im-tarifstreit-a-375a7cc4-7263-474c-bfab-fe73106ba850#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-11-29T03:57:00+00:00"
+    },
+    {
+      "titel": "Warum die Preise wieder stärker steigen könnten",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/inflation-preisanstieg-ausblick-2027-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-11-28T17:46:10+00:00"
+    },
     {
       "titel": "So einfach kann man schlüssellose Autos mit Keyless Go knacken",
       "link": "https://www.tagesschau.de/wirtschaft/digitales/keyless-cars-sicherheitsluecke-100.html",
@@ -24,30 +48,6 @@
       "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-dax-dow-geldanlage-176.html",
       "quelle": "tagesschau",
       "zeit": "2026-11-27T17:30:38+00:00"
-    },
-    {
-      "titel": "René Benko: Gericht korrigiert Strafe nach oben – nun drei Jahre Haft",
-      "link": "https://www.spiegel.de/wirtschaft/rene-benko-gericht-korrigiert-strafe-nach-oben-nun-drei-jahre-haft-a-59000352-3bb1-4756-8b55-40e0282cf651#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-11-27T15:29:00+00:00"
-    },
-    {
-      "titel": "Sauter: Weltweit ältester Klavierbauer stellt Insolvenzantrag",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/sauter-klavierbauer-stellt-insolvenzantrag-a-a3df64ca-76e0-4225-8baf-a40c22fb35f0#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-11-27T14:58:00+00:00"
-    },
-    {
-      "titel": "Handgepäck: Oberlandesgericht Frankfurt am Main erlaubt nur eine Tasche pro Passagier",
-      "link": "https://www.spiegel.de/wirtschaft/service/handgepaeck-oberlandesgericht-frankfurt-am-main-erlaubt-nur-eine-tasche-pro-passagier-a-1642d5d5-9ff0-4170-a85d-f224a9b9e54d#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-11-27T14:34:00+00:00"
-    },
-    {
-      "titel": "Bundeshaushalt 2027: Diese Grafiken zeigen, wohin Ihr Steuergeld fließt",
-      "link": "https://www.spiegel.de/wirtschaft/service/bundeshaushalt-2027-diese-vier-grafiken-zeigen-wohin-ihr-steuergeld-fliesst-a-a443d60d-a93e-4300-bae9-f4bcd3d9c995#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-11-27T14:07:00+00:00"
     }
   ]
 }
