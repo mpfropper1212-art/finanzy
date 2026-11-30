@@ -1,53 +1,53 @@
 {
-  "stand": "2026-11-29T14:18:20+00:00",
+  "stand": "2026-11-30T16:58:48+00:00",
   "meldungen": [
     {
-      "titel": "Silicon Valley: »Diese Elite möchte die Zukunft gestalten. Aber nicht, indem sie sie besser macht«",
-      "link": "https://www.spiegel.de/wirtschaft/silicon-valley-diese-elite-moechte-die-zukunft-gestalten-aber-nicht-indem-sie-sie-besser-macht-a-aa4af0b5-7385-457c-99c7-e30ad976f001#ref=rss",
+      "titel": "Berlin: Koalition einigt sich bei EEG-Novelle und Netzpaket",
+      "link": "https://www.spiegel.de/wirtschaft/berlin-koalition-einigt-sich-bei-eeg-novelle-und-netzpaket-a-e006542e-428b-4958-be27-e61ee9c126d0#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-11-29T12:49:00+00:00"
+      "zeit": "2026-11-30T15:18:00+00:00"
     },
     {
-      "titel": "Weihnachten: Geschenke oder Festessen? Wie Deutsche an den Feiertagen sparen wollen",
-      "link": "https://www.spiegel.de/wirtschaft/weihnachten-geschenke-oder-festessen-wie-deutsche-an-den-feiertagen-sparen-wollen-a-989b8435-1791-4177-967a-ac21306bd628#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-11-29T07:14:00+00:00"
-    },
-    {
-      "titel": "VW: Ministerpräsident Olaf Lies attackiert Volkswagen im Tarifstreit",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/niedersachsen-ministerpraesident-olaf-lies-attackiert-vw-im-tarifstreit-a-375a7cc4-7263-474c-bfab-fe73106ba850#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-11-29T03:57:00+00:00"
-    },
-    {
-      "titel": "Warum die Preise wieder stärker steigen könnten",
-      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/inflation-preisanstieg-ausblick-2027-100.html",
+      "titel": "Preise und Steuern steigen - der Frust auch",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/preisentwicklung-inflation-102.html",
       "quelle": "tagesschau",
-      "zeit": "2026-11-28T17:46:10+00:00"
+      "zeit": "2026-11-30T14:27:44+00:00"
     },
     {
-      "titel": "So einfach kann man schlüssellose Autos mit Keyless Go knacken",
-      "link": "https://www.tagesschau.de/wirtschaft/digitales/keyless-cars-sicherheitsluecke-100.html",
+      "titel": "Deutsche Inflationsrate sinkt im November auf 2,6 Prozent",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/inflation-november-erste-schaetzung-102.html",
       "quelle": "tagesschau",
-      "zeit": "2026-11-28T07:21:53+00:00"
+      "zeit": "2026-11-30T14:27:43+00:00"
     },
     {
-      "titel": "Rente: Riskanter Alleingang von Arbeitsminister Alexander Schweitzer",
-      "link": "https://www.spiegel.de/wirtschaft/soziales/rente-riskanter-alleingang-von-arbeitsminister-alexander-schweitzer-a-778dd4a2-450d-4c05-8c27-9a8603ce449b#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-11-27T22:40:00+00:00"
-    },
-    {
-      "titel": "KI: Ex-US-Arbeitsminister Robert Reich will die Macht der Techmilliardäre brechen",
-      "link": "https://www.spiegel.de/wirtschaft/ki-ex-us-arbeitsminister-robert-reich-will-die-macht-der-techmilliardaere-brechen-a-36aa8aa5-d8a0-4cd8-91a2-88d3fa5ed2e0#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-11-27T19:28:00+00:00"
-    },
-    {
-      "titel": "Marktbericht: Schnäppchenjagd an der Börse",
-      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-dax-dow-geldanlage-176.html",
+      "titel": "ICE von Berlin nach Paris fährt ab Mitte Dezember wieder",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/ice-berlin-paris-direktverbindung-faehrt-wieder-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-11-27T17:30:38+00:00"
+      "zeit": "2026-11-30T13:43:37+00:00"
+    },
+    {
+      "titel": "Kurskapriolen im November: Von Höhenflügen und Abstürzen",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktbericht-rueckblick-november-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-11-30T13:38:25+00:00"
+    },
+    {
+      "titel": "Arzttermine: Was die neuen Regeln für Facharztbesuche von Kassenpatienten bedeuten",
+      "link": "https://www.spiegel.de/wirtschaft/arzttermine-was-die-neuen-regeln-fuer-facharztbesuche-von-kassenpatienten-bedeuten-a-ebb174c4-6fbe-4585-86e2-f0dea7a367ed#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-11-30T13:32:00+00:00"
+    },
+    {
+      "titel": "Inflation in Deutschland schwächt sich weiter ab",
+      "link": "https://www.spiegel.de/wirtschaft/statistisches-bundesamt-inflationsrate-sinkt-im-november-dank-tankrabatt-auf-2-6-prozent-a-3a828485-5924-442a-8b8d-e64b0eacd49b#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-11-30T13:30:00+00:00"
+    },
+    {
+      "titel": "Beschwerden auf Instagram und Facebook sollen einfacher werden",
+      "link": "https://www.tagesschau.de/wirtschaft/digitales/instagram-facebook-aenderungen-strafe-eu-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-11-30T13:03:31+00:00"
     }
   ]
 }
