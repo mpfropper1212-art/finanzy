@@ -28,17 +28,25 @@ function pruneNodes(data) {
   data.sankey.nodes = data.sankey.nodes.filter(n => referenced.has(n.id));
 }
 
-// Eine Ausgabe mitsamt ihrer Unterposten entfernen.
-function removeBranch(data, nodeId) {
+// Einen Posten mitsamt seiner Unterposten entfernen.
+//
+// Die Suche folgt den Pfeilen nach unten, darf aber nie durch den
+// Einnahmen-Knoten hindurch: Eine Einnahme zeigt auf ihn, und von ihm gehen
+// alle Ausgaben ab. Früher lief die Suche dort weiter, und ein ✕ bei einer
+// einzigen Einnahme hat das ganze Diagramm gelöscht.
+export function removeBranch(data, nodeId) {
+  if (nodeId === HUB_ID) return;
   const doomed = new Set([nodeId]);
   for (;;) {
     const before = doomed.size;
     for (const f of data.sankey.flows) {
-      if (doomed.has(f.from)) doomed.add(f.to);
+      if (doomed.has(f.from) && f.to !== HUB_ID) doomed.add(f.to);
     }
     if (doomed.size === before) break;
   }
-  data.sankey.flows = data.sankey.flows.filter(f => !doomed.has(f.to));
+  // Auch Pfeile, die von einem gelöschten Knoten ausgehen - sonst bliebe bei
+  // einer Einnahme ihr Pfeil zum Einnahmen-Knoten stehen.
+  data.sankey.flows = data.sankey.flows.filter(f => !doomed.has(f.to) && !doomed.has(f.from));
   pruneNodes(data);
 }
 

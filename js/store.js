@@ -545,6 +545,15 @@ export class Store {
     this._statusCb = () => {};
     this._timer = null;
     this._pending = false;
+    this._waechter = null;
+    this._onGeloescht = () => {};
+  }
+
+  // Merkt sich vor jedem Speichern den vorigen Stand, wenn etwas gelöscht
+  // wurde - siehe versionen.js.
+  setWaechter(waechter, onGeloescht) {
+    this._waechter = waechter;
+    this._onGeloescht = onGeloescht ?? (() => {});
   }
 
   attach(data) {
@@ -555,6 +564,7 @@ export class Store {
     this.flushNow();
     this.data = null;
     this._listeners.clear();
+    this._waechter = null;
   }
 
   onStatus(cb) { this._statusCb = cb; }
@@ -577,6 +587,11 @@ export class Store {
     clearTimeout(this._timer);
     this._timer = null;
     if (!this._pending || !this.data) return;
+
+    // Bevor der neue Stand den alten in der Cloud überschreibt: war das ein
+    // Löschen, wird der alte Stand lokal aufgehoben.
+    const geloescht = this._waechter ? this._waechter.vorSpeichern(this.data) : 0;
+    if (geloescht > 0) this._onGeloescht(geloescht);
 
     // Erst lokal sichern, dann hochladen: schlägt der Upload fehl, ist der
     // Stand trotzdem nicht verloren.

@@ -17,6 +17,7 @@ import { createProjekteView } from './projekte.js';
 import { createPdfView } from './pdf-werkzeug.js';
 import { createAutoView } from './auto.js';
 import { VERSION } from './version.js';
+import * as versionen from './versionen.js';
 import { createSchuldenView } from './schulden.js';
 import { createWochenplanView } from './wochenplan.js';
 import { createGruppenView } from './gruppen.js';
@@ -143,9 +144,17 @@ $('#btn-forgot').addEventListener('click', async () => {
 
 /* ----------------------------- App ----------------------------- */
 
+let waechter = null;
+
 function enterApp(data) {
   store.attach(data);
   store.onStatus(onSaveStatus);
+
+  // Jede Sitzung beginnt mit einem Wiederherstellungspunkt, und vor jedem
+  // Löschen wird der Stand davor aufgehoben.
+  waechter = versionen.createWaechter(cloud.currentUser()?.id);
+  waechter.start(data);
+  store.setWaechter(waechter, zeigeRueckgaengig);
 
   $('#login-view').hidden = true;
   $('#app-view').hidden = false;
@@ -681,13 +690,19 @@ menuPop.addEventListener('click', async ev => {
           return;
         }
         if (!window.confirm('Die Sicherung ersetzt deinen aktuellen Stand. Fortfahren?')) return;
+        versionen.ablegen(cloud.currentUser()?.id, store.data, 'vor dem Einspielen');
         store.data = migrate(raw);
+        waechter?.zuruecksetzen(store.data);
         store.commit({ silent: true });
         rebuildAll();
       });
+    } else if (act === 'versionen') {
+      zeigeVersionen();
     } else if (act === 'reset') {
       if (!window.confirm('Alle Posten, Konten und Umbuchungen auf die Startwerte zurücksetzen?')) return;
+      versionen.ablegen(cloud.currentUser()?.id, store.data, 'vor dem Zurücksetzen');
       store.data = createDefaultData();
+      waechter?.zuruecksetzen(store.data);
       store.commit({ silent: true });
       rebuildAll();
     }
@@ -791,4 +806,113 @@ if (cloud.restoreSession()) {
     .finally(() => { submitBtn.disabled = false; });
 } else {
   fUser.focus();
+}
+
+
+/* ------------------------- Rückgängig und Verlauf ------------------------- */
+
+// Einen früheren Stand zurückholen. Der aktuelle wird vorher selbst
+// aufgehoben - so ist auch das Wiederherstellen wieder rückgängig zu machen.
+function standZurueckholen(eintrag) {
+  const uid = cloud.currentUser()?.id;
+  versionen.ablegen(uid, store.data, 'vor dem Wiederherstellen');
+  store.data = migrate(eintrag.data);
+  waechter?.zuruecksetzen(store.data);
+  store.commit({ silent: true });
+  rebuildAll();
+}
+
+let toastTimer = null;
+
+function zeigeRueckgaengig(anzahl) {
+  const uid = cloud.currentUser()?.id;
+  const liste = versionen.lesen(uid);
+  const vorher = liste[liste.length - 1];
+  if (!vorher) return;
+
+  let toast = $('#toast');
+  if (!toast) {
+    toast = el('div', { id: 'toast', class: 'toast', role: 'status' });
+    document.body.appendChild(toast);
+  }
+  clear(toast);
+  toast.append(el('span', {},
+    anzahl === 1 ? '1 Eintrag gelöscht.' : `${anzahl} Einträge gelöscht.`));
+
+  const knopf = el('button', { type: 'button', class: 'toast-knopf' }, 'Rückgängig');
+  knopf.addEventListener('click', () => {
+    standZurueckholen(vorher);
+    toast.hidden = true;
+  });
+  toast.appendChild(knopf);
+
+  const zu = el('button', { type: 'button', class: 'toast-zu', 'aria-label': 'Schließen' }, '×');
+  zu.addEventListener('click', () => { toast.hidden = true; });
+  toast.appendChild(zu);
+
+  toast.hidden = false;
+  // Lang genug stehen lassen, um den Schreck zu verdauen und zu reagieren.
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 15000);
+}
+
+const GRUENDE = {
+  anmeldung: 'beim Anmelden',
+  'vor dem Löschen': 'vor dem Löschen',
+  zwischenstand: 'Zwischenstand',
+  'vor dem Einspielen': 'vor dem Einspielen einer Sicherung',
+  'vor dem Zurücksetzen': 'vor dem Zurücksetzen',
+  'vor dem Wiederherstellen': 'vor dem Wiederherstellen',
+};
+
+function zeigeVersionen() {
+  const uid = cloud.currentUser()?.id;
+  const liste = versionen.lesen(uid).slice().reverse();
+
+  const huelle = el('div', { class: 'dialog-huelle', role: 'dialog', 'aria-modal': 'true' });
+  const box = el('div', { class: 'dialog versionen' });
+  huelle.appendChild(box);
+
+  const kopf = el('div', { class: 'dialog-kopf' });
+  kopf.appendChild(el('h2', {}, 'Frühere Stände'));
+  const zu = el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Schließen' }, '×');
+  zu.addEventListener('click', () => huelle.remove());
+  kopf.appendChild(zu);
+  box.appendChild(kopf);
+
+  box.appendChild(el('p', { class: 'feld-hinweis' },
+    'Vor jedem Löschen und bei jeder Anmeldung hebt dieses Gerät den Stand auf, '
+    + 'dazu höchstens alle zehn Minuten einen Zwischenstand. Wiederherstellen '
+    + 'lässt sich selbst wieder rückgängig machen.'));
+  box.appendChild(el('p', { class: 'feld-hinweis' },
+    `Jetzt: ${versionen.zusammenfassung(store.data)}`));
+
+  if (!liste.length) {
+    box.appendChild(el('p', { class: 'empty' }, 'Auf diesem Gerät gibt es noch keine früheren Stände.'));
+  }
+
+  const zeilen = el('div', { class: 'versionen-liste' });
+  for (const eintrag of liste) {
+    const zeile = el('div', { class: 'versionen-zeile' });
+    const text = el('div', { class: 'versionen-text' });
+    text.append(
+      el('strong', {}, new Date(eintrag.at).toLocaleString('de-DE', {
+        weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+      })),
+      el('span', { class: 'versionen-grund' }, GRUENDE[eintrag.grund] ?? eintrag.grund),
+      el('span', { class: 'versionen-inhalt' }, versionen.zusammenfassung(eintrag.data)),
+    );
+    const knopf = el('button', { type: 'button', class: 'btn btn-ghost btn-sm' }, 'Wiederherstellen');
+    knopf.addEventListener('click', () => {
+      if (!window.confirm('Diesen Stand wiederherstellen? Der jetzige wird vorher aufgehoben.')) return;
+      standZurueckholen(eintrag);
+      huelle.remove();
+    });
+    zeile.append(text, knopf);
+    zeilen.appendChild(zeile);
+  }
+  box.appendChild(zeilen);
+
+  huelle.addEventListener('click', ev => { if (ev.target === huelle) huelle.remove(); });
+  document.body.appendChild(huelle);
 }
