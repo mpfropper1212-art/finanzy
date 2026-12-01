@@ -45,6 +45,7 @@ export function zusammenfassung(data) {
   const teile = [];
   const n = (anzahl, eins, mehr) => (anzahl ? `${anzahl} ${anzahl === 1 ? eins : mehr}` : null);
   teile.push(n(data?.sankey?.flows?.length ?? 0, 'Geldfluss-Posten', 'Geldfluss-Posten'));
+  if ((data?.szenarien?.length ?? 0) > 1) teile.push(`${data.szenarien.length} Szenarien`);
   teile.push(n(data?.accounts?.nodes?.length ?? 0, 'Konto', 'Konten'));
   teile.push(n(data?.tanken?.eintraege?.length ?? 0, 'Tankfüllung', 'Tankfüllungen'));
   teile.push(n(data?.gym?.workouts?.length ?? 0, 'Training', 'Trainings'));

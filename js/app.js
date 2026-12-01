@@ -18,6 +18,7 @@ import { createPdfView } from './pdf-werkzeug.js';
 import { createAutoView } from './auto.js';
 import { VERSION } from './version.js';
 import * as versionen from './versionen.js';
+import { sichtbarerSankey, alleEinblenden } from './sankey-sicht.js';
 import { createSchuldenView } from './schulden.js';
 import { createWochenplanView } from './wochenplan.js';
 import { createGruppenView } from './gruppen.js';
@@ -296,6 +297,7 @@ function enterApp(data) {
   flowEditor.renderAll();
   accountsEditor.renderAll();
   refreshFlowChart();
+  renderSzenarien();
   renderTabs();
   setTab('start');
 }
@@ -381,6 +383,7 @@ function rebuildAll() {
   $('#sankey-title').value = store.data.sankey.title;
   $('#sankey-height').value = store.data.sankey.height;
   markiereAnzeige();
+  renderSzenarien();
   flowEditor.renderAll();
   accountsEditor.renderAll();
   immoView.renderAll();
@@ -428,10 +431,65 @@ function refreshFlowChart() {
   if (!store.data) return;
   const host = $('#sankey-host');
   const width = Math.max(560, host.clientWidth - 2);
-  const layout = computeLayout(store.data.sankey, { width, height: store.data.sankey.height });
+  // Gezeichnet wird ohne die probeweise ausgeblendeten Posten.
+  const sicht = sichtbarerSankey(store.data.sankey);
+  const layout = computeLayout(sicht.sankey, { width, height: store.data.sankey.height });
   store.lastLayout = layout;
-  renderSankey(host, store.data.sankey, layout);
+  renderSankey(host, sicht.sankey, layout);
+  renderSicht(sicht);
   renderFlowNotes(layout);
+  // Der Vergleich der Szenarien soll beim Tippen mitlaufen.
+  renderSzenarien();
+}
+
+// Was sich ändert, wenn die ausgeblendeten Posten wegfallen. Steht über dem
+// Diagramm, damit man nie vergisst, dass gerade etwas rausgerechnet ist.
+function renderSicht(sicht) {
+  const host = $('#sankey-sicht');
+  clear(host);
+  host.hidden = !sicht.ausgeblendet.length;
+  if (host.hidden) return;
+
+  const { vorher, nachher } = sicht;
+  const kopf = el('div', { class: 'sicht-kopf' });
+  kopf.append(
+    el('strong', {}, 'Was wäre, wenn das wegfällt'),
+    el('span', { class: 'sicht-namen' }, `Rausgerechnet: ${sicht.ausgeblendet.join(', ')}`),
+  );
+  host.appendChild(kopf);
+
+  const zahlen = el('div', { class: 'sicht-zahlen' });
+  const spalte = (label, jetzt, sonst, gutWennMehr) => {
+    const diff = jetzt - sonst;
+    const box = el('div', { class: 'sicht-zahl' });
+    box.append(
+      el('span', { class: 'kpi-label' }, label),
+      el('strong', {}, money(Math.round(jetzt))),
+    );
+    if (Math.round(diff) !== 0) {
+      const gut = gutWennMehr ? diff > 0 : diff < 0;
+      box.appendChild(el('span', { class: `sicht-diff ${gut ? 'ist-gut' : 'ist-schlecht'}` },
+        `${diff > 0 ? '+' : '−'}${money(Math.abs(Math.round(diff)))} · statt ${money(Math.round(sonst))}`));
+    } else {
+      box.appendChild(el('span', { class: 'sicht-diff' }, 'unverändert'));
+    }
+    return box;
+  };
+  zahlen.append(
+    spalte('Einnahmen', nachher.ein, vorher.ein, true),
+    spalte('Ausgaben', nachher.aus, vorher.aus, false),
+    spalte(nachher.rest >= 0 ? 'Übrig im Monat' : 'Fehlt im Monat', nachher.rest, vorher.rest, true),
+  );
+  host.appendChild(zahlen);
+
+  const knopf = el('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, 'Alle wieder einrechnen');
+  knopf.addEventListener('click', () => {
+    alleEinblenden(store.data.sankey);
+    store.commit({ silent: true });
+    flowEditor.renderAll();
+    refreshFlowChart();
+  });
+  host.appendChild(knopf);
 }
 
 function renderFlowNotes(layout) {
@@ -476,6 +534,8 @@ $('#sankey-title').addEventListener('input', ev => {
   if (!store.data) return;
   store.data.sankey.title = ev.target.value;
   store.commit({ silent: true });
+  // Der Titel ist zugleich der Name des Szenarios oben in der Leiste.
+  renderSzenarien();
 });
 
 $('#sankey-anzeige').addEventListener('click', ev => {
@@ -499,6 +559,116 @@ $('#sankey-height').addEventListener('input', ev => {
   store.commit({ silent: true });
   refreshFlowChart();
 });
+
+/* ------------------------- Szenarien ------------------------- */
+
+const szenarioName = sz => sz.sankey.title?.trim() || 'Ohne Namen';
+
+// Alles, was am gewählten Szenario hängt, neu anzeigen.
+function zeigeSzenario() {
+  $('#sankey-title').value = store.data.sankey.title;
+  $('#sankey-height').value = store.data.sankey.height;
+  markiereAnzeige();
+  flowEditor.renderAll();
+  refreshFlowChart();
+  renderSzenarien();
+}
+
+function renderSzenarien() {
+  const host = $('#szenario-leiste');
+  if (!host || !store.data) return;
+  clear(host);
+  const liste = store.data.szenarien;
+
+  const leiste = el('div', { class: 'szenario-reihe' });
+  for (const sz of liste) {
+    const knopf = el('button', {
+      type: 'button',
+      class: 'pill' + (sz.id === store.data.szenarioId ? ' is-active' : ''),
+      'aria-pressed': String(sz.id === store.data.szenarioId),
+    }, szenarioName(sz));
+    knopf.addEventListener('click', () => {
+      if (sz.id === store.data.szenarioId) return;
+      store.data.szenarioId = sz.id;
+      store.commit({ silent: true });
+      zeigeSzenario();
+    });
+    leiste.appendChild(knopf);
+  }
+
+  // Kopieren ist der eigentliche Weg zum neuen Szenario: man fängt mit dem an,
+  // was man hat, und ändert nur, was beim neuen Job anders wäre.
+  const kopie = el('button', { type: 'button', class: 'btn btn-ghost btn-sm' }, '+ Kopie');
+  kopie.title = 'Das gewählte Szenario kopieren und dann darin ändern';
+  kopie.addEventListener('click', () => {
+    const quelle = store.data.sankey;
+    const neu = { id: `sz-${Date.now().toString(36)}`, sankey: JSON.parse(JSON.stringify(quelle)) };
+    neu.sankey.title = `${quelle.title?.trim() || 'Szenario'} (Kopie)`;
+    store.data.szenarien.push(neu);
+    store.data.szenarioId = neu.id;
+    store.commit({ silent: true });
+    zeigeSzenario();
+    // Gleich den Namen ändern lassen - "Kopie" will niemand behalten.
+    const titel = $('#sankey-title');
+    titel.focus();
+    titel.select();
+  });
+  leiste.appendChild(kopie);
+
+  if (liste.length > 1) {
+    const weg = el('button', { type: 'button', class: 'link-btn' }, 'Szenario löschen');
+    weg.addEventListener('click', () => {
+      const aktiv = liste.find(x => x.id === store.data.szenarioId);
+      if (!window.confirm(`Szenario „${szenarioName(aktiv)}" löschen? Die anderen bleiben.`)) return;
+      store.data.szenarien = liste.filter(x => x.id !== aktiv.id);
+      store.data.szenarioId = store.data.szenarien[0].id;
+      store.commit({ silent: true });
+      zeigeSzenario();
+    });
+    leiste.appendChild(weg);
+  }
+  host.appendChild(leiste);
+
+  if (liste.length > 1) host.appendChild(szenarienVergleich(liste));
+}
+
+// Alle Szenarien nebeneinander, gemessen am ersten - das ist in aller Regel
+// der heutige Stand, von dem aus man die Kopien angelegt hat.
+function szenarienVergleich(liste) {
+  const box = el('div', { class: 'szenario-vergleich' });
+  const basis = sichtbarerSankey(liste[0].sankey).nachher;
+  box.appendChild(el('p', { class: 'szenario-hinweis' },
+    `Verglichen mit „${szenarioName(liste[0])}" – ausgeblendete Posten sind schon rausgerechnet.`));
+
+  const tabelle = el('table', { class: 'tank-tabelle szenario-tabelle' });
+  const kopf = el('tr');
+  for (const [t, c] of [['Szenario', ''], ['Einnahmen', 'num'], ['Ausgaben', 'num'], ['Übrig', 'num'], ['Unterschied', 'num']]) {
+    kopf.appendChild(el('th', { class: c }, t));
+  }
+  const thead = el('thead');
+  thead.appendChild(kopf);
+  tabelle.appendChild(thead);
+
+  const body = el('tbody');
+  liste.forEach((sz, i) => {
+    const z = sichtbarerSankey(sz.sankey).nachher;
+    const diff = z.rest - basis.rest;
+    const tr = el('tr', sz.id === store.data.szenarioId ? { class: 'ist-aktiv' } : {});
+    tr.append(
+      el('td', {}, szenarioName(sz)),
+      el('td', { class: 'num' }, money(Math.round(z.ein))),
+      el('td', { class: 'num' }, money(Math.round(z.aus))),
+      el('td', { class: 'num stark' + (z.rest < 0 ? ' ist-minus' : '') }, money(Math.round(z.rest))),
+      el('td', { class: 'num ' + (i === 0 || Math.round(diff) === 0 ? '' : diff > 0 ? 'ist-plus' : 'ist-minus') },
+        i === 0 ? 'Ausgangslage' : Math.round(diff) === 0 ? '±0 €'
+          : `${diff > 0 ? '+' : '−'}${money(Math.abs(Math.round(diff)))} im Monat`),
+    );
+    body.appendChild(tr);
+  });
+  tabelle.appendChild(body);
+  box.appendChild(tabelle);
+  return box;
+}
 
 /* -------------------------- Konten -------------------------- */
 

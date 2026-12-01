@@ -12,6 +12,7 @@ import { SEED_GERICHTE } from './gerichte-daten.js';
 import { auswerten as schuldenAuswerten } from './schulden.js';
 import { salden, ausgleich } from './gruppen.js';
 import { HUB_ID } from './store.js';
+import { sichtbarerSankey } from './sankey-sicht.js';
 import { renderNachrichten } from './nachrichten.js';
 import { createMuenze } from './muenze.js';
 import { createHabitWidget, serie } from './habits.js';
@@ -24,11 +25,16 @@ const dezimal = (v, stellen = 2) =>
     minimumFractionDigits: stellen, maximumFractionDigits: stellen,
   });
 
+// Dieselben Zahlen wie im Diagramm - also ohne probeweise ausgeblendete
+// Posten. Sonst zeigte die Startseite etwas anderes als der Geldfluss-Tab.
 function monatsrest(data) {
-  const summe = fn => data.sankey.flows.filter(fn).reduce((s, f) => s + (Number(f.amount) || 0), 0);
-  const einnahmen = summe(f => f.to === HUB_ID);
-  const ausgaben = summe(f => f.from === HUB_ID);
-  return { einnahmen, ausgaben, rest: einnahmen - ausgaben };
+  const sicht = sichtbarerSankey(data.sankey);
+  return {
+    einnahmen: sicht.nachher.ein,
+    ausgaben: sicht.nachher.aus,
+    rest: sicht.nachher.rest,
+    ausgeblendet: sicht.ausgeblendet.length,
+  };
 }
 
 function kennzahlen(data) {
@@ -49,7 +55,9 @@ function kennzahlen(data) {
   return {
     flow: {
       wert: money(Math.round(m.rest)),
-      zusatz: `${money(Math.round(m.einnahmen))} rein, ${money(Math.round(m.ausgaben))} raus`,
+      zusatz: `${money(Math.round(m.einnahmen))} rein, ${money(Math.round(m.ausgaben))} raus`
+        + (m.ausgeblendet ? ` · ${m.ausgeblendet} rausgerechnet` : '')
+        + ((data.szenarien?.length ?? 1) > 1 ? ` · Szenario „${data.sankey.title}"` : ''),
     },
     konten: {
       wert: money(Math.round(netWorth(data.accounts))),

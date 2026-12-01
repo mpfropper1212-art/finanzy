@@ -58,6 +58,8 @@ const PFADE = {
     'M14,9 h3 a1,1 0 0 1 1,1 v7 a1,1 0 0 0 2,0 v-7 l-2,-3'],
   // Regler, nicht Zahnrad: ein Zahnrad sieht bei dieser Strichstärke aus wie
   // die Sonne des Hell-Modus und wäre damit zweideutig.
+  auge: ['M2.5,12 C5.5,6.5 18.5,6.5 21.5,12 C18.5,17.5 5.5,17.5 2.5,12 Z', 'M12,9.5 a2.5,2.5 0 1 0 0.01,0'],
+  augeZu: ['M2.5,12 C5.5,6.5 18.5,6.5 21.5,12 C18.5,17.5 5.5,17.5 2.5,12 Z', 'M4,4 L20,20'],
   regler: ['M4,7 h16', 'M4,12 h16', 'M4,17 h16',
     'M9,5 a2,2 0 1 0 0.01,0', 'M15,10 a2,2 0 1 0 0.01,0', 'M7,15 a2,2 0 1 0 0.01,0'],
   auto: ['M3,13 l2,-5 a2,2 0 0 1 1.9,-1.4 h10.2 a2,2 0 0 1 1.9,1.4 l2,5 v4 h-18 Z',

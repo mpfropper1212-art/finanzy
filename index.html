@@ -129,8 +129,9 @@
   <!-- ---- Geldfluss ---- -->
   <main id="panel-flow" class="panel">
     <div class="chart-wrap">
+      <div id="szenario-leiste" class="szenario-leiste"></div>
       <div class="chart-head">
-        <input id="sankey-title" class="title-input" type="text" placeholder="Titel, z. B. Oktober 2026">
+        <input id="sankey-title" class="title-input" type="text" placeholder="Name des Szenarios, z. B. Neuer Job" aria-label="Name des Szenarios">
         <div class="chart-head-right">
           <div class="seg seg-klein" id="sankey-anzeige" role="group" aria-label="Werte anzeigen als">
             <button type="button" class="seg-btn is-active" data-anzeige="euro">&euro;</button>
@@ -143,6 +144,7 @@
           </label>
         </div>
       </div>
+      <div id="sankey-sicht" class="sicht-host" hidden></div>
       <div id="sankey-host" class="svg-host"></div>
       <div id="sankey-notes" class="notes"></div>
     </div>

@@ -3,6 +3,8 @@
 
 import { HUB_ID } from './store.js';
 import { el, clear, isValidHex, money, uid } from './util.js';
+import { symbolSvg } from './logo.js';
+import { sichtbarerSankey } from './sankey-sicht.js';
 
 function nodeById(data, id) {
   return data.sankey.nodes.find(n => n.id === id);
@@ -74,8 +76,14 @@ export function createFlowEditor({ incomeHost, expenseHost, colorHost, store, re
   // nachgezogen, statt die Zeilen unter dem Cursor neu zu bauen.
   function refreshTotals() {
     const sum = flows => flows.reduce((s, f) => s + Number(f.amount), 0);
-    incomeHost.querySelector('[data-sum]')?.replaceChildren(`Summe ${money(sum(incomeFlows(data())))}`);
-    expenseHost.querySelector('[data-sum]')?.replaceChildren(`Summe ${money(sum(expenseFlows(data())))}`);
+    const sicht = sichtbarerSankey(data().sankey);
+    const zeile = (alle, sichtbar) => (alle === sichtbar
+      ? `Summe ${money(alle)}`
+      : `Summe ${money(alle)} · ohne Ausgeblendete ${money(sichtbar)}`);
+    incomeHost.querySelector('[data-sum]')?.replaceChildren(
+      zeile(sum(incomeFlows(data())), sicht.nachher.ein));
+    expenseHost.querySelector('[data-sum]')?.replaceChildren(
+      zeile(sum(expenseFlows(data())), sicht.nachher.aus));
 
     for (const flow of expenseFlows(data())) {
       if (!childFlows(data(), flow.to).length) continue;
@@ -102,7 +110,11 @@ export function createFlowEditor({ incomeHost, expenseHost, colorHost, store, re
   function entryRow(flow, { placeholder, sub = false, derived = false }) {
     // Bei Einnahmen zeigt der Fluss auf den Einnahmen-Knoten, sonst von ihm weg.
     const node = nodeById(data(), flow.to === HUB_ID ? flow.from : flow.to);
-    const row = el('div', { class: 'row row-entry' + (sub ? ' row-sub' : '') });
+    // Ausgeblendet ist auch, was unter einer ausgeblendeten Kategorie hängt.
+    const aus = sichtbarerSankey(data().sankey).ausgeblendetIds.has(node.id);
+    const row = el('div', {
+      class: 'row row-entry' + (sub ? ' row-sub' : '') + (aus ? ' ist-aus' : ''),
+    });
 
     const name = el('input', {
       type: 'text', value: node.name, placeholder,
@@ -132,7 +144,25 @@ export function createFlowEditor({ incomeHost, expenseHost, colorHost, store, re
       structureChange();
     });
 
-    row.append(name, amount, del);
+    // Probeweise rausrechnen, ohne zu löschen.
+    const selbstAus = flow.ausgeblendet === true;
+    const auge = el('button', {
+      class: 'icon-btn auge-btn' + (selbstAus ? ' ist-aus' : ''),
+      type: 'button',
+      title: selbstAus ? 'Wieder einrechnen' : 'Probeweise rausrechnen',
+      'aria-pressed': String(selbstAus),
+      'aria-label': selbstAus ? `${node.name} wieder einrechnen` : `${node.name} rausrechnen`,
+    });
+    auge.appendChild(symbolSvg(selbstAus ? 'augeZu' : 'auge', { size: 16 }));
+    auge.addEventListener('click', () => {
+      if (flow.ausgeblendet) delete flow.ausgeblendet;
+      else flow.ausgeblendet = true;
+      store.commit({ silent: true });
+      renderAll();
+      requestChart();
+    });
+
+    row.append(name, amount, auge, del);
     return row;
   }
 

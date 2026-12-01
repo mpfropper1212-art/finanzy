@@ -21,32 +21,35 @@ export function createDefaultData() {
   const n = (id, name) => ({ id, name, color: null });
   const f = (from, to, amount) => ({ id: uid('f'), from, to, amount, note: '' });
 
-  return {
+  const sankey = {
+    title: 'Monatsübersicht',
+    currency: 'EUR',
+    height: 620,
+    anzeige: 'euro',
+    nodes: [
+      n('gehalt', 'Gehalt'), n('nebenjob', 'Nebeneinkünfte'), n(HUB_ID, 'Einnahmen'),
+      n('wohnen', 'Wohnen'), n('miete', 'Miete'), n('strom', 'Strom'),
+      n('internet', 'Internet'), n('nebenkosten', 'Nebenkosten'),
+      n('lebensmittel', 'Lebensmittel'), n('mobilitaet', 'Mobilität'),
+      n('oepnv', 'ÖPNV'), n('auto', 'Auto'),
+      n('freizeit', 'Freizeit'), n('versicherung', 'Versicherungen'),
+      n('sparen', 'Sparen'), n('notgroschen', 'Notgroschen'), n('etf', 'ETF-Depot'),
+    ],
+    flows: [
+      f('gehalt', HUB_ID, 2300), f('nebenjob', HUB_ID, 300),
+      f(HUB_ID, 'wohnen', 950), f(HUB_ID, 'lebensmittel', 420), f(HUB_ID, 'mobilitaet', 220),
+      f(HUB_ID, 'freizeit', 260), f(HUB_ID, 'versicherung', 110), f(HUB_ID, 'sparen', 640),
+      f('wohnen', 'miete', 780), f('wohnen', 'strom', 70),
+      f('wohnen', 'internet', 40), f('wohnen', 'nebenkosten', 60),
+      f('mobilitaet', 'oepnv', 60), f('mobilitaet', 'auto', 160),
+      f('sparen', 'notgroschen', 150), f('sparen', 'etf', 490),
+    ],
+  };
+
+  return mitSzenarien({
     version: DATA_VERSION,
-    sankey: {
-      title: 'Monatsübersicht',
-      currency: 'EUR',
-      height: 620,
-      anzeige: 'euro',
-      nodes: [
-        n('gehalt', 'Gehalt'), n('nebenjob', 'Nebeneinkünfte'), n(HUB_ID, 'Einnahmen'),
-        n('wohnen', 'Wohnen'), n('miete', 'Miete'), n('strom', 'Strom'),
-        n('internet', 'Internet'), n('nebenkosten', 'Nebenkosten'),
-        n('lebensmittel', 'Lebensmittel'), n('mobilitaet', 'Mobilität'),
-        n('oepnv', 'ÖPNV'), n('auto', 'Auto'),
-        n('freizeit', 'Freizeit'), n('versicherung', 'Versicherungen'),
-        n('sparen', 'Sparen'), n('notgroschen', 'Notgroschen'), n('etf', 'ETF-Depot'),
-      ],
-      flows: [
-        f('gehalt', HUB_ID, 2300), f('nebenjob', HUB_ID, 300),
-        f(HUB_ID, 'wohnen', 950), f(HUB_ID, 'lebensmittel', 420), f(HUB_ID, 'mobilitaet', 220),
-        f(HUB_ID, 'freizeit', 260), f(HUB_ID, 'versicherung', 110), f(HUB_ID, 'sparen', 640),
-        f('wohnen', 'miete', 780), f('wohnen', 'strom', 70),
-        f('wohnen', 'internet', 40), f('wohnen', 'nebenkosten', 60),
-        f('mobilitaet', 'oepnv', 60), f('mobilitaet', 'auto', 160),
-        f('sparen', 'notgroschen', 150), f('sparen', 'etf', 490),
-      ],
-    },
+    szenarien: [{ id: 'sz-aktuell', sankey }],
+    szenarioId: 'sz-aktuell',
     accounts: {
       edgeStyle: 'kurve',
       nodes: [
@@ -81,7 +84,7 @@ export function createDefaultData() {
     projekte: (() => { const p = createProjekt('Beispielprojekt'); return { items: [p], activeId: p.id }; })(),
     strom: { staende: [], tarif: { arbeitspreis: 0.35, grundpreis: 12, abschlag: 0 } },
     tanken: { eintraege: [], zeitraum: 'alle', eigen: { monate: 1, von: '', bis: '' }, ausgeschlosseneTags: [], fixkosten: { versicherung: 0, steuer: 0, wartung: 0, sonstiges: 0 } },
-  };
+  });
 }
 
 // Wochen beginnen montags; der Plan hängt am Montagsdatum.
@@ -97,21 +100,9 @@ function createImmobilienTeil() {
   return { items: [erste], activeId: erste.id };
 }
 
-// Fehlende Felder auffüllen, damit eine ältere oder handgeschriebene Datei nicht
-// irgendwo tief im Rendering auf undefined läuft.
-export function migrate(raw) {
-  const base = createDefaultData();
-  if (!raw || typeof raw !== 'object') return base;
 
-  const a = raw.accounts && typeof raw.accounts === 'object' ? raw.accounts : {};
-
-  // Vor Version 2 lief der Geldfluss über Brutto/Netto statt über einen
-  // Einnahmen-Knoten. Der Editor setzt diese Form voraus, also wird der
-  // Geldfluss-Teil auf die Startvorlage gesetzt; die Konten bleiben erhalten.
-  const s = Number(raw.version) === DATA_VERSION && raw.sankey && typeof raw.sankey === 'object'
-    ? raw.sankey
-    : base.sankey;
-
+// Ein einzelnes Geldfluss-Diagramm aufräumen.
+function migrateSankey(s, baseSankey) {
   const nodes = Array.isArray(s.nodes) ? s.nodes.filter(x => x && x.id).map(x => ({
     id: String(x.id),
     name: String(x.name ?? x.id),
@@ -126,7 +117,73 @@ export function migrate(raw) {
     to: x.to,
     amount: Number(x.amount) || 0,
     note: String(x.note ?? ''),
+    // Probeweise ausgeblendet - nur setzen, wenn es wirklich so ist, damit
+    // die gespeicherten Daten sonst schlank bleiben.
+    ...(x.ausgeblendet === true ? { ausgeblendet: true } : {}),
   })) : [];
+
+
+  return {
+    title: String(s.title ?? baseSankey.title),
+    currency: String(s.currency ?? 'EUR'),
+    height: Math.min(1400, Math.max(420, Number(s.height) || baseSankey.height)),
+    anzeige: ['euro', 'prozent', 'beide'].includes(s.anzeige) ? s.anzeige : 'euro',
+    nodes,
+    flows,
+  };
+}
+
+/**
+ * `data.sankey` zeigt immer auf das gerade gewählte Szenario.
+ *
+ * So bleibt jede Stelle, die "den" Geldfluss liest oder ändert, unverändert
+ * richtig. Der Zugriff ist absichtlich aufzählbar: Er landet damit beim
+ * Speichern als Kopie des aktiven Szenarios mit in den Daten, und eine noch
+ * offene ältere Fassung der App, die Szenarien nicht kennt, findet dort
+ * wenigstens den Geldfluss, mit dem gerade gearbeitet wird.
+ */
+export function mitSzenarien(data) {
+  const aktiv = () => data.szenarien.find(x => x.id === data.szenarioId) ?? data.szenarien[0];
+  Object.defineProperty(data, 'sankey', {
+    get: () => aktiv().sankey,
+    set: wert => { aktiv().sankey = wert; },
+    enumerable: true,
+    configurable: true,
+  });
+  return data;
+}
+
+// Fehlende Felder auffüllen, damit eine ältere oder handgeschriebene Datei nicht
+// irgendwo tief im Rendering auf undefined läuft.
+export function migrate(raw) {
+  const base = createDefaultData();
+  if (!raw || typeof raw !== 'object') return base;
+
+  const a = raw.accounts && typeof raw.accounts === 'object' ? raw.accounts : {};
+
+  // Vor Version 2 lief der Geldfluss über Brutto/Netto statt über einen
+  // Einnahmen-Knoten. Der Editor setzt diese Form voraus, also wird der
+  // Geldfluss-Teil auf die Startvorlage gesetzt; die Konten bleiben erhalten.
+  const passendeVersion = Number(raw.version) === DATA_VERSION;
+
+  // Mehrere Geldfluss-Szenarien. Wer noch keine hat, bekommt seinen bisherigen
+  // Geldfluss als erstes Szenario - der darf hier auf keinen Fall verloren gehen.
+  let szenarien = passendeVersion && Array.isArray(raw.szenarien)
+    ? raw.szenarien
+      .filter(x => x && x.sankey && typeof x.sankey === 'object')
+      .map(x => ({ id: String(x.id || uid('sz')), sankey: migrateSankey(x.sankey, base.sankey) }))
+    : [];
+  if (!szenarien.length) {
+    const alt = passendeVersion && raw.sankey && typeof raw.sankey === 'object' ? raw.sankey : base.sankey;
+    szenarien = [{ id: 'sz-aktuell', sankey: migrateSankey(alt, base.sankey) }];
+  }
+  // Doppelte ids würden das Umschalten durcheinanderbringen.
+  const gesehen = new Set();
+  for (const sz of szenarien) {
+    if (gesehen.has(sz.id)) sz.id = uid('sz');
+    gesehen.add(sz.id);
+  }
+  const szenarioId = szenarien.some(x => x.id === raw.szenarioId) ? raw.szenarioId : szenarien[0].id;
 
   const accNodes = Array.isArray(a.nodes) ? a.nodes.filter(x => x && x.id).map((x, i) => ({
     id: String(x.id),
@@ -152,16 +209,10 @@ export function migrate(raw) {
     labelDy: Number(x.labelDy) || 0,
   })) : [];
 
-  return {
+  return mitSzenarien({
     version: DATA_VERSION,
-    sankey: {
-      title: String(s.title ?? base.sankey.title),
-      currency: String(s.currency ?? 'EUR'),
-      height: Math.min(1400, Math.max(420, Number(s.height) || base.sankey.height)),
-      anzeige: ['euro', 'prozent', 'beide'].includes(s.anzeige) ? s.anzeige : 'euro',
-      nodes,
-      flows,
-    },
+    szenarien,
+    szenarioId,
     accounts: {
       edgeStyle: a.edgeStyle === 'knick' ? 'knick' : 'kurve',
       nodes: accNodes,
@@ -215,7 +266,7 @@ export function migrate(raw) {
         sonstiges: Number(raw.tanken?.fixkosten?.sonstiges) || 0,
       },
     },
-  };
+  });
 }
 
 // Die gesammelten Fahrzeugdaten als Startbestand.
