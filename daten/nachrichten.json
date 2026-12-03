@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-01T23:55:51+00:00",
+  "stand": "2026-12-03T05:06:37+00:00",
   "meldungen": [
     {
-      "titel": "Warren Buffett ist tot",
-      "link": "https://www.spiegel.de/wirtschaft/warren-buffett-ist-tot-a-8cc93965-a13d-48c9-a18f-a773fd3b943a#ref=rss",
+      "titel": "Wirtschaft vor acht vom 02.12.2026",
+      "link": "https://www.tagesschau.de/video/video-1694128.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-02T18:55:29+00:00"
+    },
+    {
+      "titel": "Was Anleger von Warren Buffett lernen können",
+      "link": "https://www.tagesschau.de/wirtschaft/warren-buffet-anleger-lernen-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-02T18:06:32+00:00"
+    },
+    {
+      "titel": "Jensen Huang erscheint überraschend bei Nvidia-Messe",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/nvidia-jensen-huang-ueberrascht-mit-auftritt-auf-gtc-messe-a-97a38903-bf7b-484d-98b0-fc01fb654de6#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-01T23:17:00+00:00"
+      "zeit": "2026-12-02T17:40:00+00:00"
     },
     {
-      "titel": "Kleine Händler brauchen in der EU keine Müll-Bevollmächtigten mehr",
-      "link": "https://www.tagesschau.de/wirtschaft/eu-gesetz-verpackungen-abgeschafft-100.html",
+      "titel": "Marktbericht: DAX schließt erneut im Plus",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-dax-nasdaq-nvidia-buffett-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-01T20:39:04+00:00"
+      "zeit": "2026-12-02T17:30:23+00:00"
     },
     {
-      "titel": "Wirtschaft vor acht vom 01.12.2026",
-      "link": "https://www.tagesschau.de/video/video-1693572.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-01T20:20:47+00:00"
-    },
-    {
-      "titel": "Wie Jensen Huang die Nvidia-Aktie immer weiter nach oben getrieben hat",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/wie-jensen-huang-die-nvidia-aktie-immer-weiter-nach-oben-getrieben-hat-a-714f9089-fee9-4366-8977-c2f77516bbb3#ref=rss",
+      "titel": "Spritpreisdeckel: Nachschärfung bringt Autofahrern 10 bis 15 Euro im Jahr",
+      "link": "https://www.spiegel.de/wirtschaft/spritpreisdeckel-nachschaerfung-bringt-autofahrern-laut-modellrechnung-10-bis-15-euro-im-jahr-a-9dff5dd6-e1be-4c86-a767-d011d13f035d#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-01T20:09:00+00:00"
+      "zeit": "2026-12-02T15:59:00+00:00"
     },
     {
-      "titel": "Rente: Was der Kompromiss zur abschlagsfreien Rente bedeutet",
-      "link": "https://www.spiegel.de/wirtschaft/soziales/rente-was-der-kompromiss-zur-abschlagsfreien-rente-bedeutet-a-543041e2-5916-46fa-89df-cb51370f1502#ref=rss",
+      "titel": "Paket-Boom: DHL sortiert so viele Pakete am Tag wie noch nie",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/dhl-pakete-rekord-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-02T14:30:26+00:00"
+    },
+    {
+      "titel": "Nvidia-Affäre: Jensen Huang ist wieder da – und kämpft mit den Folgen seiner Affären",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/nvidia-affaere-jensen-huang-ist-wieder-da-und-kaempft-mit-den-folgen-seiner-affaeren-a-08e560f9-58a2-48fb-b8d9-41d7461b7ce0#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-01T20:05:00+00:00"
+      "zeit": "2026-12-02T13:35:00+00:00"
     },
     {
-      "titel": "Was der Produktionsstopp bei Ford für Köln und die Region bedeutet",
-      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/ford-koeln-autoproduktion-stopp-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-01T18:26:56+00:00"
-    },
-    {
-      "titel": "Marktbericht: DAX wieder auf Erholungskurs",
-      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-dax-dow-geldanlage-jahresendrally-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-01T17:20:42+00:00"
-    },
-    {
-      "titel": "Vor Befragung im Kongress: Nvidia-Chef Huang weist Vorwürfe zurück",
-      "link": "https://www.tagesschau.de/wirtschaft/digitales/huang-nvidia-anhoerungen-kongress-usa-102.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-01T16:03:15+00:00"
+      "titel": "Roland Busch: Hoher Aktienkurs und Boni – Siemens-Chef streicht Millionengehalt ein",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/roland-busch-siemens-chef-streicht-millionengehalt-ein-a-8eaad255-2f21-4d02-881f-fbfdad6440ec#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-02T12:48:00+00:00"
     }
   ]
 }
