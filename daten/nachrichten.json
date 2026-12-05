@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-04T05:59:26+00:00",
+  "stand": "2026-12-05T14:25:31+00:00",
   "meldungen": [
     {
-      "titel": "Dachdecker wehren sich gegen Rolle in Rentendebatte",
-      "link": "https://www.spiegel.de/wirtschaft/soziales/dachdecker-wehren-sich-gegen-rolle-in-rentendebatte-a-c38dfd76-72d5-4c2a-9b7f-915e54757182#ref=rss",
+      "titel": "Bitcoin-Kurs rauscht noch weiter in die Tiefe",
+      "link": "https://www.spiegel.de/wirtschaft/bitcoin-kurs-rauscht-noch-weiter-in-die-tiefe-a-e17252b0-2979-4ea0-b979-ff6ef84b47f2#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-04T05:47:00+00:00"
+      "zeit": "2026-12-05T10:03:00+00:00"
     },
     {
-      "titel": "Kampf gegen Russlands Schattenflotte: Warum die Ölpreise 2027 sinken könnten",
-      "link": "https://www.tagesschau.de/wirtschaft/weltwirtschaft/oelpreis-prognose-2027-russland-schattenflotte-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-04T05:23:01+00:00"
-    },
-    {
-      "titel": "Jensen Huang: Der »Ich weiß es nicht mehr so genau«-CEO von Nvidia in der Senatsanhörung",
-      "link": "https://www.spiegel.de/wirtschaft/jensen-huang-der-ich-weiss-es-nicht-mehr-so-genau-ceo-von-nvidia-in-der-senatsanhoerung-a-d990a694-fa70-4a57-a44e-8cefab48a228#ref=rss",
+      "titel": "Nvidia verzögert Quartalsbericht nach Affären von Jensen Huang",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/nvidia-verzoegert-quartalsbericht-nach-affaeren-des-konzernchefs-a-3622e7dd-39b4-4e29-baf4-da284387e435#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-03T22:15:00+00:00"
+      "zeit": "2026-12-05T08:37:00+00:00"
     },
     {
-      "titel": "Streit über EEG und Netzpaket: Energie-Chaostage in der Union",
-      "link": "https://www.spiegel.de/wirtschaft/soziales/streit-ueber-eeg-und-netzpaket-energie-chaostage-in-der-union-a-e612175e-f632-4634-a9b6-60ddb4c6dc4f#ref=rss",
+      "titel": "Bayer erwartet Ausnahme bei US-Zöllen",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/pharmakonzern-bayer-erwartet-ausnahme-bei-us-zoellen-a-4ee4880d-1a46-4a35-9088-7643bcff229f#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-03T20:25:00+00:00"
+      "zeit": "2026-12-05T07:06:00+00:00"
     },
     {
-      "titel": "Nvidia-Chef Huang räumt Wissen über Chip-Umleitung nach China ein",
-      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/nvidia-chef-anhoerung-us-senat-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-03T20:10:25+00:00"
-    },
-    {
-      "titel": "Wirtschaft vor acht vom 03.12.2026",
-      "link": "https://www.tagesschau.de/video/video-1694764.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-03T19:04:11+00:00"
-    },
-    {
-      "titel": "Jensen Huang: Nvidia-Chef meldete Affäre mit Chinesin trotz Auflagen nicht",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/jensen-huang-nvidia-chef-wehrt-sich-im-us-senat-gegen-vorwuerfe-a-72b10886-c387-4244-9362-237123861e48#ref=rss",
+      "titel": "Ben Buchanan: »Wenn ein Mensch befiehlt, eine Biowaffe zu bauen, wollen wir, dass die Maschine sich weigert«",
+      "link": "https://www.spiegel.de/wirtschaft/ben-buchanan-wenn-ein-mensch-befiehlt-eine-biowaffe-zu-bauen-wollen-wir-dass-die-maschine-sich-weigert-a-bcae5d0d-8de3-4825-a096-22fd9b11b9b7#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-03T18:30:00+00:00"
+      "zeit": "2026-12-04T19:05:00+00:00"
     },
     {
-      "titel": "Marktbericht: DAX-Erholung gerät ins Stocken",
-      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-dax-dow-geldanlage-178.html",
+      "titel": "Wirtschaft vor acht vom 04.12.2026",
+      "link": "https://www.tagesschau.de/video/video-1695394.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-03T17:19:18+00:00"
+      "zeit": "2026-12-04T19:00:43+00:00"
+    },
+    {
+      "titel": "Davos: Weltwirtschaftsforum wählt Christine Lagarde zur neuen Präsidentin",
+      "link": "https://www.spiegel.de/wirtschaft/weltwirtschaftsforum-waehlt-christine-lagarde-zur-neuen-praesidentin-a-b92c84e3-7d50-4856-86d9-e902f1838768#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-04T18:08:00+00:00"
+    },
+    {
+      "titel": "Marktbericht: Anleger wagen sich wieder vor",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-dax-anthropic-cybersicherheit-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-04T17:18:11+00:00"
+    },
+    {
+      "titel": "Sanktionen gegen Russische Schattenflotte sollen ausgeweitet werden",
+      "link": "https://www.tagesschau.de/ausland/europa/europaeische-sanktionen-gegen-russlands-schattenflotte-ausgeweitet-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-04T16:07:03+00:00"
     }
   ]
 }
