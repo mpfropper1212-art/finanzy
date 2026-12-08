@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-07T17:05:40+00:00",
+  "stand": "2026-12-08T16:47:07+00:00",
   "meldungen": [
     {
-      "titel": "Audi will weitere 12.500 Jobs streichen",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/audi-will-weitere-12-500-jobs-streichen-a-d502e9cb-39ef-4263-bbf6-d912dc1cb974#ref=rss",
+      "titel": "Auto-Zulieferer Schaeffler will Arbeitszeit bei weniger Gehalt reduzieren",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/auto-zulieferer-schaeffler-will-arbeitszeit-bei-weniger-gehalt-reduzieren-a-97ece023-e0e2-470e-81f0-ec570a8d257e#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-07T16:00:00+00:00"
+      "zeit": "2026-12-08T16:19:00+00:00"
     },
     {
-      "titel": "Audi: Aufsichtsrat billigt US-Werk, Standort Neckarsulm erhält Perspektive",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/audi-aufsichtsrat-billigt-us-werk-standort-neckarsulm-erhaelt-perspektive-a-924a8f43-ba46-448b-b157-241fe3fb56ec#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-07T15:42:00+00:00"
-    },
-    {
-      "titel": "Facharzt: Kassenpatienten warten laut Umfrage im Schnitt 14 Tage auf Termin",
-      "link": "https://www.spiegel.de/wirtschaft/service/facharzt-kassenpatienten-warten-laut-umfrage-im-schnitt-14-tage-auf-termin-a-a897ce84-ae54-4223-b50a-5b8448bd9455#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-07T15:07:00+00:00"
-    },
-    {
-      "titel": "Donald Trump: Warum der Name des US-Präsidenten plötzlich an Wert verliert",
-      "link": "https://www.spiegel.de/wirtschaft/donald-trump-warum-der-name-des-us-praesidenten-ploetzlich-an-wert-verliert-a-2015de4e-c62f-4b18-bd3f-d9965c4d259c#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-07T13:45:00+00:00"
-    },
-    {
-      "titel": "Nvidia-Affäre zieht weitere Kreise",
-      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktbericht-nvidia-bilanzierung-100.html",
+      "titel": "Warum die Produktion der deutschen Chemieindustrie zurückgeht",
+      "link": "https://www.tagesschau.de/wirtschaft/chemieindustrie-bilanz-2026-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-07T13:34:19+00:00"
+      "zeit": "2026-12-08T16:11:12+00:00"
     },
     {
-      "titel": "Tanken war noch nie so teuer wie in diesem Jahr",
-      "link": "https://www.tagesschau.de/wirtschaft/energie/spritpreis-rekord-2026-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-07T13:16:12+00:00"
-    },
-    {
-      "titel": "Tesla und SpaceX beenden Fusionsgespräche",
-      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/spacex-tesla-fusion-geplatzt-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-07T13:11:08+00:00"
-    },
-    {
-      "titel": "Elon Musk: Tesla und SpaceX beenden Fusionsgespräche",
-      "link": "https://www.spiegel.de/wirtschaft/tesla-und-spacex-beenden-fusionsgespraeche-a-48dfc1b2-c250-4e26-88d4-e9f7bbd59b4e#ref=rss",
+      "titel": "Frankreich: Emmanuel Macron kündigt acht neue Atomreaktoren an",
+      "link": "https://www.spiegel.de/wirtschaft/frankreich-emmanuel-macron-kuendigt-acht-neue-atomreaktoren-an-a-5181b634-6cf5-4e2b-96b5-98b68469cc45#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-07T12:46:00+00:00"
+      "zeit": "2026-12-08T15:56:00+00:00"
+    },
+    {
+      "titel": "Oktoberfest: München öffnet Tür für weitere Brauereien bei der Wiesn",
+      "link": "https://www.spiegel.de/wirtschaft/oktoberfest-muenchen-oeffnet-tuer-fuer-weitere-brauereien-bei-der-wiesn-a-62aab627-001d-4f7f-962c-a32f3bb8f8fb#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-08T14:58:00+00:00"
+    },
+    {
+      "titel": "Gesundheitsreform: Sie haben keine Überweisung? Dann könnte die Kasse ihre Facharztbehandlung künftig nicht mehr übernehmen",
+      "link": "https://www.spiegel.de/wirtschaft/soziales/gesundheitsreform-sie-haben-keine-ueberweisung-dann-uebernimmt-die-kasse-ihre-facharztbehandlung-kuenftig-wohl-nicht-mehr-a-1c25eb38-5992-462f-9f5a-901563e8d77f#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-08T14:49:00+00:00"
+    },
+    {
+      "titel": "Deutlicher Anstieg bei Insolvenzen in Deutschland",
+      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/insolvenzen-pleiten-krise-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-08T14:05:57+00:00"
+    },
+    {
+      "titel": "KI-Boom treibt Chinas Handelsüberschuss",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktbericht-china-handel-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-08T13:06:03+00:00"
+    },
+    {
+      "titel": "Spritpreisdeckel: Freie Tankstellen rufen zum Protest gegen Regelung auf",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/spritpreisdeckel-freie-tankstellen-rufen-zum-protest-gegen-regelung-auf-a-7dacd6d6-2a3b-4120-87ff-561c767b7bd7#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-08T12:41:00+00:00"
     }
   ]
 }
