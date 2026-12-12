@@ -1,8 +1,9 @@
 // Zähler für Nikotinfrei und Alkoholfrei: Startseiten-Widget und eigener Bereich.
 
-import { el, clear } from './util.js';
+import { el, clear, isoDatum } from './util.js';
 import {
-  ZAEHLER, lokalZeit, istLokalZeit, dauerSeit, formatDauerKurz, formatStart,
+  ZAEHLER, lokalZeit, datumTeil, zeitTeil, baueLokalZeit,
+  dauerSeit, formatDauerKurz, formatStart,
 } from './frei-logik.js';
 
 const TICK_MS = 30000;
@@ -48,13 +49,20 @@ export function createFreiWidget({ store, onUebersicht }) {
           el('span', { class: 'frei-mini-neben' }, `${text.neben} · seit ${formatStart(eintrag.seit)}`),
         );
       } else {
-        const startKnopf = el('button', { class: 'btn btn-ghost btn-sm frei-start-btn', type: 'button' }, 'Jetzt starten');
+        const aktionen = el('div', { class: 'frei-mini-aktionen' });
+        const startKnopf = el('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, 'Jetzt starten');
         startKnopf.addEventListener('click', () => {
           eintrag.seit = lokalZeit();
           store.commit({ silent: true });
           render();
         });
-        karte.append(el('span', { class: 'frei-mini-neben' }, 'Noch nicht gestartet'), startKnopf);
+        aktionen.appendChild(startKnopf);
+        if (onUebersicht) {
+          const datumKnopf = el('button', { class: 'link-btn', type: 'button' }, 'Datum wählen');
+          datumKnopf.addEventListener('click', onUebersicht);
+          aktionen.appendChild(datumKnopf);
+        }
+        karte.append(el('span', { class: 'frei-mini-neben' }, 'Noch nicht gestartet'), aktionen);
       }
 
       gitter.appendChild(karte);
@@ -143,25 +151,51 @@ export function createFreiView({ host, store }) {
         karte.appendChild(el('p', { class: 'frei-leer' }, 'Noch nicht gestartet.'));
       }
 
-      const feldWrap = el('label', { class: 'field frei-eingabe' });
-      feldWrap.appendChild(el('span', {}, 'Startdatum & Uhrzeit'));
-      const eingabe = el('input', {
-        type: 'datetime-local',
-        value: eintrag.seit ?? '',
-        'aria-label': `${z.name} Startdatum und Uhrzeit`,
+      const eingaben = el('div', { class: 'frei-eingaben' });
+
+      // Datum und Uhrzeit getrennt: so reicht es, einfach nur den Tag zu
+      // wählen, statt wie bei datetime-local beides ausfüllen zu müssen.
+      const datumWrap = el('label', { class: 'field frei-feld' });
+      datumWrap.appendChild(el('span', {}, 'Aufgehört am'));
+      const datumFeld = el('input', {
+        type: 'date',
+        value: datumTeil(eintrag.seit),
+        'aria-label': `${z.name} Datum`,
       });
-      eingabe.addEventListener('change', () => {
-        const wert = eingabe.value.trim();
-        if (!wert) {
+      datumFeld.addEventListener('change', () => {
+        const tag = datumFeld.value.trim();
+        if (!tag) {
           eintrag.seit = null;
           aenderung();
-        } else if (istLokalZeit(wert)) {
-          eintrag.seit = wert;
+          return;
+        }
+        const neu = baueLokalZeit(tag, zeitTeil(eintrag.seit) || '00:00');
+        if (neu) {
+          eintrag.seit = neu;
           aenderung();
         }
       });
-      feldWrap.appendChild(eingabe);
-      karte.appendChild(feldWrap);
+      datumWrap.appendChild(datumFeld);
+
+      const zeitWrap = el('label', { class: 'field frei-feld frei-feld-zeit' });
+      zeitWrap.appendChild(el('span', {}, 'Uhrzeit (optional)'));
+      const zeitFeld = el('input', {
+        type: 'time',
+        value: zeitTeil(eintrag.seit),
+        'aria-label': `${z.name} Uhrzeit`,
+      });
+      zeitFeld.addEventListener('change', () => {
+        const tag = datumTeil(eintrag.seit) || datumFeld.value.trim() || isoDatum();
+        const neu = baueLokalZeit(tag, zeitFeld.value.trim() || '00:00');
+        if (neu) {
+          eintrag.seit = neu;
+          aenderung();
+        }
+      });
+      zeitWrap.appendChild(zeitFeld);
+
+      eingaben.append(datumWrap, zeitWrap);
+      karte.appendChild(eingaben);
 
       const aktionen = el('div', { class: 'frei-aktionen' });
       const jetztKnopf = el('button', {

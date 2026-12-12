@@ -2310,7 +2310,7 @@ button.kal-tag:disabled { cursor: default; }
   color: var(--frei); font-variant-numeric: tabular-nums;
 }
 .frei-mini-neben { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.frei-start-btn { margin-top: 4px; }
+.frei-mini-aktionen { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
 
 .frei-punkt {
   width: 9px; height: 9px; border-radius: 50%;
@@ -2349,11 +2349,13 @@ button.kal-tag:disabled { cursor: default; }
 
 .frei-meta { margin: 0; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .frei-leer { margin: 4px 0; font-size: 14px; color: var(--muted); }
-.frei-eingabe { max-width: 260px; }
+.frei-eingaben { display: flex; gap: 10px; flex-wrap: wrap; }
+.frei-feld { margin-bottom: 0; flex: 1 1 150px; min-width: 0; }
+.frei-feld-zeit { flex: 0 1 140px; }
 .frei-aktionen { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 @media (max-width: 760px) {
   .frei-widget-gitter, .frei-gitter { grid-template-columns: minmax(0, 1fr); }
-  .frei-eingabe { max-width: none; }
+  .frei-feld, .frei-feld-zeit { flex: 1 1 100%; }
   .frei-einheit strong { font-size: 24px; }
 }

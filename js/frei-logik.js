@@ -12,11 +12,27 @@ const ZEIT_MUSTER = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 const pad = n => String(n).padStart(2, '0');
 
-/** Aktuelle lokale Zeit als YYYY-MM-DDTHH:MM (passend für datetime-local). */
+/** Aktuelle lokale Zeit als YYYY-MM-DDTHH:MM. */
 export function lokalZeit(datum = new Date()) {
   const d = datum instanceof Date ? datum : new Date(datum);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
     + `T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+export function datumTeil(seit) {
+  return istLokalZeit(seit) ? seit.slice(0, 10) : '';
+}
+
+export function zeitTeil(seit) {
+  return istLokalZeit(seit) ? seit.slice(11, 16) : '';
+}
+
+/** Baut YYYY-MM-DDTHH:MM aus getrenntem Datum und optionaler Uhrzeit (Vorgabe 00:00). */
+export function baueLokalZeit(datum, zeit = '00:00') {
+  if (!datum) return null;
+  const uhr = /^\d{2}:\d{2}$/.test(zeit) ? zeit : '00:00';
+  const komb = `${datum}T${uhr}`;
+  return istLokalZeit(komb) ? komb : null;
 }
 
 export function istLokalZeit(wert) {
