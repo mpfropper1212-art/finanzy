@@ -9,6 +9,7 @@ import { createProjekt } from './projekte-logik.js';
 import { SEED_AUTO, SEED_KOSTEN, SEED_WARTUNG, SEED_LAUFEND,
   KATEGORIE_IDS, RHYTHMUS_IDS, VOLLKOSTEN_VORGABE } from './auto-daten.js';
 import { BEREICH_IDS, WIDGET_IDS, START_VORGABE } from './bereiche.js';
+import { istLokalZeit } from './frei-logik.js';
 
 export const DATA_VERSION = 2;
 const SAVE_DEBOUNCE_MS = 400;
@@ -72,6 +73,7 @@ export function createDefaultData() {
     wochenplan: { start: montagVon(new Date()), eintraege: [], abgehakt: [] },
     start: { ...START_VORGABE, widgets: [...START_VORGABE.widgets], karten: [...START_VORGABE.karten], favoriten: [...START_VORGABE.favoriten] },
     habits: { items: [] },
+    frei: { nikotin: { seit: null }, alkohol: { seit: null } },
     gym: {
       geraete: geraeteVorlage(),
       uebungen: uebungenVorlage(),
@@ -244,8 +246,9 @@ export function migrate(raw) {
     auto: migrateAuto(raw.auto),
     pdf: { stufe: ['stark', 'mittel', 'schonend'].includes(raw.pdf?.stufe) ? raw.pdf.stufe : 'mittel' },
     projekte: migrateProjekte(raw.projekte),
-    start: migrateStart(raw.start),
+    start: migrateStart(raw.start, raw.frei === undefined),
     habits: migrateHabits(raw.habits),
+    frei: migrateFrei(raw.frei),
     gym: migrateGym(raw.gym),
     strom: migrateStrom(raw.strom),
     tanken: {
@@ -400,18 +403,32 @@ function migrateProjekte(roh) {
 
 // Startseite und Reiterleiste. Eine leere Auswahl ist erlaubt - wer alles
 // abwählt, meint das auch. Nur ein fehlender Schlüssel bekommt die Vorgabe.
-function migrateStart(roh) {
+function migrateStart(roh, neuFrei = false) {
   const sauber = (liste, erlaubt, vorgabe, maximum = null) => {
     if (!Array.isArray(liste)) return [...vorgabe];
     const eindeutig = [...new Set(liste.filter(x => erlaubt.includes(x)))];
     return maximum ? eindeutig.slice(0, maximum) : eindeutig;
   };
   const r = roh && typeof roh === 'object' ? roh : {};
+  const widgets = sauber(r.widgets, WIDGET_IDS, START_VORGABE.widgets);
+  // Einmalig für bestehende Konten ergänzen, die den neuen Bereich noch nie
+  // hatten. Danach respektiert ein bewusstes Abwählen den Nutzerwunsch.
+  if (neuFrei && Array.isArray(r.widgets) && !widgets.includes('frei')) {
+    widgets.unshift('frei');
+  }
   return {
-    widgets: sauber(r.widgets, WIDGET_IDS, START_VORGABE.widgets),
+    widgets,
     karten: sauber(r.karten, BEREICH_IDS, START_VORGABE.karten),
     favoriten: sauber(r.favoriten, BEREICH_IDS, START_VORGABE.favoriten, 5),
     muenze: typeof r.muenze === 'boolean' ? r.muenze : START_VORGABE.muenze,
+  };
+}
+
+function migrateFrei(roh) {
+  const seitVon = eintrag => (istLokalZeit(eintrag?.seit) ? eintrag.seit : null);
+  return {
+    nikotin: { seit: seitVon(roh?.nikotin) },
+    alkohol: { seit: seitVon(roh?.alkohol) },
   };
 }
 

@@ -508,6 +508,7 @@ button, input, select { font: inherit; color: inherit; }
 .dash-strom { background: color-mix(in srgb, #ca8a04 14%, transparent); color: #ca8a04; }
 .dash-gym { background: color-mix(in srgb, #e11d48 14%, transparent); color: #e11d48; }
 .dash-habits { background: color-mix(in srgb, #0891b2 14%, transparent); color: #0891b2; }
+.dash-frei { background: color-mix(in srgb, #0d9488 14%, transparent); color: #0d9488; }
 
 .dash-karte-text { margin: 0; font-size: 13px; color: var(--text-soft); line-height: 1.5; }
 .dash-wert { display: grid; gap: 1px; margin-top: 2px; }
@@ -2284,3 +2285,75 @@ button.kal-tag:disabled { cursor: default; }
 .szenario-tabelle tr.ist-aktiv td { font-weight: 650; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .szenario-tabelle .ist-plus { color: #15803d; }
 .szenario-tabelle .ist-minus { color: #dc2626; }
+
+/* --------------------------- Frei seit --------------------------- */
+
+.frei-widget {
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.frei-widget-gitter {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.frei-mini {
+  border: 1px solid var(--border); border-radius: 11px;
+  background: var(--surface-2); padding: 11px 13px;
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
+}
+.frei-mini.ist-aktiv { border-color: color-mix(in srgb, var(--frei) 35%, var(--border)); }
+.frei-mini-kopf { display: flex; align-items: center; gap: 7px; }
+.frei-mini-name { font-size: 13px; font-weight: 600; }
+.frei-mini-wert {
+  font-size: 22px; line-height: 1.15; letter-spacing: -.02em;
+  color: var(--frei); font-variant-numeric: tabular-nums;
+}
+.frei-mini-neben { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.frei-start-btn { margin-top: 4px; }
+
+.frei-punkt {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--frei); flex: none;
+}
+
+.frei-host { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.frei-kopf h2 { margin: 0 0 4px; font-size: 18px; }
+.frei-gitter {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.frei-karte {
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); padding: 18px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.frei-karte.ist-aktiv { border-color: color-mix(in srgb, var(--frei) 40%, var(--border)); }
+.frei-karte-kopf { display: flex; align-items: center; gap: 9px; }
+.frei-karte-kopf h3 { margin: 0; font-size: 16px; }
+
+.frei-einheiten {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.frei-einheit {
+  border: 1px solid var(--border); border-radius: 11px;
+  background: var(--surface-2); padding: 12px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.frei-einheit strong {
+  font-size: 28px; line-height: 1.1; letter-spacing: -.02em;
+  color: var(--frei); font-variant-numeric: tabular-nums;
+}
+.frei-einheit span { font-size: 12px; color: var(--muted); }
+
+.frei-meta { margin: 0; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.frei-leer { margin: 4px 0; font-size: 14px; color: var(--muted); }
+.frei-eingabe { max-width: 260px; }
+.frei-aktionen { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .frei-widget-gitter, .frei-gitter { grid-template-columns: minmax(0, 1fr); }
+  .frei-eingabe { max-width: none; }
+  .frei-einheit strong { font-size: 24px; }
+}

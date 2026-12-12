@@ -64,6 +64,11 @@ export const BEREICHE = [
     text: 'Kalender und Statistik zu deinen täglichen Haken.',
   },
   {
+    tab: 'frei', panel: 'panel-frei', symbol: 'frei', kennzahl: 'frei', gruppe: 'Gesundheit',
+    titel: 'Frei seit',
+    text: 'Laufende Zähler für Nikotinfrei und Alkoholfrei.',
+  },
+  {
     tab: 'gym', panel: 'panel-gym', symbol: 'gym', kennzahl: 'gym', gruppe: 'Gesundheit',
     titel: 'Training',
     text: 'Sätze loggen, das letzte Mal daneben sehen und das nächste Gewicht vorgeschlagen bekommen.',
@@ -87,6 +92,7 @@ export const bereichZu = tab => BEREICHE.find(b => b.tab === tab) ?? null;
 // Was auf der Startseite stehen kann. Die Kacheln sind ein Block, die
 // Reihenfolge der Blöcke bestimmt der Nutzer.
 export const WIDGETS = [
+  { id: 'frei', titel: 'Frei seit', text: 'Laufende Zähler für Nikotinfrei und Alkoholfrei.' },
   { id: 'habits', titel: 'Gewohnheiten', text: 'Kleine tägliche Haken mit Serie.' },
   { id: 'karten', titel: 'Bereichskacheln', text: 'Die Bereiche mit ihrer wichtigsten Zahl.' },
   { id: 'nachrichten', titel: 'Finanznachrichten', text: 'Schlagzeilen des Tages.' },
@@ -96,7 +102,7 @@ export const WIDGET_IDS = WIDGETS.map(w => w.id);
 
 // Startzustand: vier Kacheln und drei Reiter reichen, der Rest steckt im Menü.
 export const START_VORGABE = {
-  widgets: ['habits', 'karten', 'nachrichten'],
+  widgets: ['frei', 'habits', 'karten', 'nachrichten'],
   karten: ['flow', 'accounts', 'woche', 'gym'],
   favoriten: ['flow', 'accounts', 'gerichte'],
   muenze: true,

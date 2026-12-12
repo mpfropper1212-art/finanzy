@@ -13,6 +13,7 @@ import { createStromView } from './strom.js';
 import { createGymView } from './gym.js';
 import { BEREICHE, GRUPPEN, bereichZu } from './bereiche.js';
 import { createHabitsView } from './habits.js';
+import { createFreiView } from './frei.js';
 import { createProjekteView } from './projekte.js';
 import { createPdfView } from './pdf-werkzeug.js';
 import { createAutoView } from './auto.js';
@@ -40,6 +41,7 @@ let tankenView = null;
 let stromView = null;
 let gymView = null;
 let habitsView = null;
+let freiView = null;
 let projekteView = null;
 let pdfView = null;
 let autoView = null;
@@ -244,6 +246,11 @@ function enterApp(data) {
     store,
   });
 
+  freiView = createFreiView({
+    host: $('#frei-host'),
+    store,
+  });
+
   projekteView = createProjekteView({
     kpiHost: $('#projekt-kpis'),
     chartHost: $('#projekt-chart'),
@@ -305,7 +312,7 @@ function enterApp(data) {
 function leaveApp() {
   store.detach();
   cloud.signOut();
-  flowEditor = accountsEditor = accountsView = immoView = gerichteView = tankenView = stromView = gymView = habitsView = projekteView = pdfView = autoView = schuldenView = wochenView = gruppenView = dashboard = null;
+  flowEditor = accountsEditor = accountsView = immoView = gerichteView = tankenView = stromView = gymView = habitsView = freiView = projekteView = pdfView = autoView = schuldenView = wochenView = gruppenView = dashboard = null;
   $('#app-view').hidden = true;
   $('#login-view').hidden = false;
   $('#accounts-host').replaceChildren();
@@ -392,6 +399,7 @@ function rebuildAll() {
   stromView.renderAll();
   gymView.renderAll();
   habitsView.renderAll();
+  freiView.renderAll();
   projekteView.renderAll();
   pdfView.renderAll();
   autoView.renderAll();
@@ -416,6 +424,7 @@ function setTab(tab) {
   else if (tab === 'strom') stromView?.renderAll();
   else if (tab === 'gym') gymView?.renderAll();
   else if (tab === 'habits') habitsView?.renderAll();
+  else if (tab === 'frei') freiView?.renderAll();
   else if (tab === 'projekte') projekteView?.renderAll();
   else if (tab === 'pdf') pdfView?.renderAll();
   else if (tab === 'auto') autoView?.renderAll();

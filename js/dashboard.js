@@ -16,6 +16,8 @@ import { sichtbarerSankey } from './sankey-sicht.js';
 import { renderNachrichten } from './nachrichten.js';
 import { createMuenze } from './muenze.js';
 import { createHabitWidget, serie } from './habits.js';
+import { createFreiWidget } from './frei.js';
+import { dauerSeit } from './frei-logik.js';
 import { BEREICHE, WIDGETS, bereichZu } from './bereiche.js';
 import { planen } from './projekte-logik.js';
 import { auswerten as autoAuswerten } from './auto-logik.js';
@@ -124,6 +126,20 @@ function kennzahlen(data) {
       return {
         wert: offen ? `${offen} offen` : 'alles erledigt',
         zusatz: `${items.length} Gewohnheiten · längste Serie ${beste} Tage`,
+      };
+    })(),
+    frei: (() => {
+      const n = dauerSeit(data.frei.nikotin.seit);
+      const a = dauerSeit(data.frei.alkohol.seit);
+      const teile = [
+        n && !n.zukunft ? `Nikotin ${n.tage} T.` : null,
+        a && !a.zukunft ? `Alkohol ${a.tage} T.` : null,
+      ].filter(Boolean);
+      if (!teile.length) return { wert: '–', zusatz: 'noch nicht gestartet' };
+      const maxTage = Math.max(n && !n.zukunft ? n.tage : 0, a && !a.zukunft ? a.tage : 0);
+      return {
+        wert: `${maxTage} ${maxTage === 1 ? 'Tag' : 'Tage'}`,
+        zusatz: teile.join(' · '),
       };
     })(),
     gym: {
@@ -354,7 +370,10 @@ export function createDashboard({ host, store, onOeffne, onLayout }) {
     const zahlen = kennzahlen(store.data);
 
     for (const id of einstellung().widgets) {
-      if (id === 'habits') {
+      if (id === 'frei') {
+        host.appendChild(createFreiWidget({ store, onUebersicht: () => onOeffne('frei') }));
+      }
+      else if (id === 'habits') {
         host.appendChild(createHabitWidget({ store, onUebersicht: () => onOeffne('habits') }));
       }
       else if (id === 'karten') host.appendChild(kartenBlock(zahlen));
