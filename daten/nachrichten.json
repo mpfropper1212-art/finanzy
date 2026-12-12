@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-11T22:00:32+00:00",
+  "stand": "2026-12-12T20:47:39+00:00",
   "meldungen": [
     {
-      "titel": "Wirtschaft vor acht vom 11.12.1026",
-      "link": "https://www.tagesschau.de/video/video-1699784.html",
+      "titel": "Wirkung der Stromsteuersenkung könnte verpuffen",
+      "link": "https://www.tagesschau.de/wirtschaft/energie/stromsteuersenkung-teuer-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-11T18:58:46+00:00"
+      "zeit": "2026-12-12T15:02:19+00:00"
     },
     {
-      "titel": "Marktbericht: Ist der KI-Boom zu Ende?",
-      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-dax-dow-geldanlage-fed-inflation-100.html",
+      "titel": "VW bittet Bandarbeiter, Überstunden abzubummeln – weil der Konzern sie sonst fürs Nichtstun bezahlen muss",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/vw-bittet-bandarbeiter-ueberstunden-abzubummeln-weil-der-konzern-sie-sonst-fuers-nichtstun-bezahlen-muss-a-5b888842-f490-4473-a529-4652d11ae2c0#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-12T14:49:00+00:00"
+    },
+    {
+      "titel": "Pantone 382 C: Philips klagt gegen limettengrünen Rasierer",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/pantone-382-c-philips-klagt-gegen-limettengruenen-rasierer-a-3488d357-a3de-487a-b562-970d0347faf2#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-12T11:19:00+00:00"
+    },
+    {
+      "titel": "Viele Zugfahrten zwischen Hamburg und Berlin weiter unpünktlich",
+      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/bahn-puenktlichkeit-hamburg-berlin-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-11T17:12:44+00:00"
+      "zeit": "2026-12-12T11:01:59+00:00"
     },
     {
-      "titel": "Pflegereform im Bundestag: Wer künftig mehr zahlen soll",
-      "link": "https://www.tagesschau.de/inland/innenpolitik/was-sich-bei-der-pflege-aendert-bundestag-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-11T16:40:45+00:00"
-    },
-    {
-      "titel": "Güterverkehr: EU-Kommission stoppt Kürzungspläne der Regierung",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/gueterverkehr-eu-kommission-stoppt-kuerzungsplaene-der-regierung-a-cde39774-b680-4148-987e-9b6b96b31fa9#ref=rss",
+      "titel": "Klimaschutz: EU-Umweltminister scheitern mit Reform des Emissionshandels",
+      "link": "https://www.spiegel.de/wirtschaft/service/klimaschutz-eu-umweltminister-scheitern-mit-reform-des-emissionshandels-a-f1607707-76e2-4985-b677-10eaa99114e9#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-11T16:32:00+00:00"
+      "zeit": "2026-12-12T09:46:00+00:00"
     },
     {
-      "titel": "Evonik: Chemiekonzern will Raketentreibstoff in Deutschland herstellen",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/evonik-chemiekonzern-will-raketentreibstoff-in-deutschland-herstellen-a-a265596c-086b-4985-b557-c71a9745c464#ref=rss",
+      "titel": "Fußball-WM: Netflix sichert sich TV-Rechte in den USA",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/fussball-wm-netflix-sichert-sich-tv-rechte-in-den-usa-a-d958325d-e552-463d-a405-1c01f78c5222#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-11T16:31:00+00:00"
+      "zeit": "2026-12-12T09:25:00+00:00"
     },
     {
-      "titel": "Statt Automontage: VW will Chips in Dresden entwickeln",
-      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/vw-dresden-halbleiter-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-11T15:15:00+00:00"
-    },
-    {
-      "titel": "Unterhalt: Überstunden werden angerechnet – aber nur begrenzt",
-      "link": "https://www.spiegel.de/wirtschaft/soziales/unterhalt-ueberstunden-werden-angerechnet-aber-nur-begrenzt-a-7dfde263-e7bc-483e-9072-e3758ca42191#ref=rss",
+      "titel": "Armut in Deutschland: Nachfrage bei den Tafeln steigt",
+      "link": "https://www.spiegel.de/wirtschaft/soziales/armut-in-deutschland-nachfrage-bei-den-tafeln-steigt-a-15f5fff4-9149-4d55-a45e-f91efa5f1e25#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-11T14:52:00+00:00"
+      "zeit": "2026-12-12T08:34:00+00:00"
     },
     {
-      "titel": "Strompreis: Ihre Kosten steigen? Tipps für Verbraucher",
-      "link": "https://www.spiegel.de/wirtschaft/service/strompreis-ihre-kosten-steigen-tipps-fuer-verbraucher-a-b9e8b5d0-bafc-4193-8799-a8eb6ccabf0e#ref=rss",
+      "titel": "Deutsche Post: Filialen fehlen an 114 Pflichtstandorten",
+      "link": "https://www.spiegel.de/wirtschaft/service/deutsche-post-filialen-fehlen-an-114-pflichtstandorten-a-54d867b1-dc54-416b-8b97-18e47f2eb474#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-11T13:55:00+00:00"
+      "zeit": "2026-12-12T08:10:00+00:00"
     }
   ]
 }
