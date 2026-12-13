@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-12T20:47:39+00:00",
+  "stand": "2026-12-13T19:58:32+00:00",
   "meldungen": [
+    {
+      "titel": "KI-Quiz: Wie lustig ist eine auf Harald Schmidt trainierte Künstliche Intelligenz?",
+      "link": "https://www.spiegel.de/wirtschaft/ki-quiz-wie-lustig-ist-eine-auf-harald-schmidt-trainierte-kuenstliche-intelligenz-a-5c00ae6f-f7bc-4a27-8d19-19534c5c2e10#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-13T16:54:00+00:00"
+    },
+    {
+      "titel": "Sammelklagen als Geschäftsmodell: Wenn Mandate zur Ware werden",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/sammelklagen-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-13T13:08:20+00:00"
+    },
+    {
+      "titel": "Weihnachten: Einzelhandel beklagt schleppendes Weihnachtsgeschäft",
+      "link": "https://www.spiegel.de/wirtschaft/service/weihnachten-einzelhandel-beklagt-schleppendes-weihnachtsgeschaeft-a-38f8f971-5c14-46e5-860f-ccef038e4aaa#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-13T12:08:00+00:00"
+    },
+    {
+      "titel": "Heizen für viele Haushalte deutlich teurer als 2025",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/heizen-haushalte-teurer-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-13T10:36:14+00:00"
+    },
+    {
+      "titel": "NRW-Finanzämter rufen »Weihnachtsfrieden« aus",
+      "link": "https://www.spiegel.de/wirtschaft/service/nrw-finanzaemter-rufen-weihnachtsfrieden-aus-a-72a537f2-28bb-460b-8c83-590a7338d6e0#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-13T08:09:00+00:00"
+    },
+    {
+      "titel": "Immobilien: Käufer können auf Preisnachlässe hoffen – Zinsen steigen",
+      "link": "https://www.spiegel.de/wirtschaft/service/immobilien-kaeufer-koennen-auf-preisnachlaesse-hoffen-zinsen-steigen-a-4d907800-f8ac-4606-b70a-3081e7e4a324#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-13T07:13:00+00:00"
+    },
+    {
+      "titel": "Was sich mit dem Fahrplanwechsel für Bahnreisende ändert",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/bahn-db-fahrplanwechsel-reisen-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-13T05:06:43+00:00"
+    },
     {
       "titel": "Wirkung der Stromsteuersenkung könnte verpuffen",
       "link": "https://www.tagesschau.de/wirtschaft/energie/stromsteuersenkung-teuer-100.html",
       "quelle": "tagesschau",
       "zeit": "2026-12-12T15:02:19+00:00"
-    },
-    {
-      "titel": "VW bittet Bandarbeiter, Überstunden abzubummeln – weil der Konzern sie sonst fürs Nichtstun bezahlen muss",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/vw-bittet-bandarbeiter-ueberstunden-abzubummeln-weil-der-konzern-sie-sonst-fuers-nichtstun-bezahlen-muss-a-5b888842-f490-4473-a529-4652d11ae2c0#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-12T14:49:00+00:00"
-    },
-    {
-      "titel": "Pantone 382 C: Philips klagt gegen limettengrünen Rasierer",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/pantone-382-c-philips-klagt-gegen-limettengruenen-rasierer-a-3488d357-a3de-487a-b562-970d0347faf2#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-12T11:19:00+00:00"
-    },
-    {
-      "titel": "Viele Zugfahrten zwischen Hamburg und Berlin weiter unpünktlich",
-      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/bahn-puenktlichkeit-hamburg-berlin-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-12T11:01:59+00:00"
-    },
-    {
-      "titel": "Klimaschutz: EU-Umweltminister scheitern mit Reform des Emissionshandels",
-      "link": "https://www.spiegel.de/wirtschaft/service/klimaschutz-eu-umweltminister-scheitern-mit-reform-des-emissionshandels-a-f1607707-76e2-4985-b677-10eaa99114e9#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-12T09:46:00+00:00"
-    },
-    {
-      "titel": "Fußball-WM: Netflix sichert sich TV-Rechte in den USA",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/fussball-wm-netflix-sichert-sich-tv-rechte-in-den-usa-a-d958325d-e552-463d-a405-1c01f78c5222#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-12T09:25:00+00:00"
-    },
-    {
-      "titel": "Armut in Deutschland: Nachfrage bei den Tafeln steigt",
-      "link": "https://www.spiegel.de/wirtschaft/soziales/armut-in-deutschland-nachfrage-bei-den-tafeln-steigt-a-15f5fff4-9149-4d55-a45e-f91efa5f1e25#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-12T08:34:00+00:00"
-    },
-    {
-      "titel": "Deutsche Post: Filialen fehlen an 114 Pflichtstandorten",
-      "link": "https://www.spiegel.de/wirtschaft/service/deutsche-post-filialen-fehlen-an-114-pflichtstandorten-a-54d867b1-dc54-416b-8b97-18e47f2eb474#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-12T08:10:00+00:00"
     }
   ]
 }
