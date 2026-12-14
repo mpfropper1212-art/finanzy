@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-13T19:58:32+00:00",
+  "stand": "2026-12-14T22:45:38+00:00",
   "meldungen": [
     {
-      "titel": "KI-Quiz: Wie lustig ist eine auf Harald Schmidt trainierte Künstliche Intelligenz?",
-      "link": "https://www.spiegel.de/wirtschaft/ki-quiz-wie-lustig-ist-eine-auf-harald-schmidt-trainierte-kuenstliche-intelligenz-a-5c00ae6f-f7bc-4a27-8d19-19534c5c2e10#ref=rss",
+      "titel": "Industrie: EU-Abgeordnete stimmen für »Made in Europe«-Vorgaben",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/industrie-eu-abgeordnete-stimmen-fuer-made-in-europe-vorgaben-a-cdbf5c3c-52b6-4cff-8d82-22da24f94a8b#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-13T16:54:00+00:00"
+      "zeit": "2026-12-14T20:59:00+00:00"
     },
     {
-      "titel": "Sammelklagen als Geschäftsmodell: Wenn Mandate zur Ware werden",
-      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/sammelklagen-100.html",
+      "titel": "Europäische Zentralbank: Vögel bald auf Euro-Scheinen",
+      "link": "https://www.tagesschau.de/wirtschaft/eu-euro-banknoten-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-13T13:08:20+00:00"
+      "zeit": "2026-12-14T19:15:41+00:00"
     },
     {
-      "titel": "Weihnachten: Einzelhandel beklagt schleppendes Weihnachtsgeschäft",
-      "link": "https://www.spiegel.de/wirtschaft/service/weihnachten-einzelhandel-beklagt-schleppendes-weihnachtsgeschaeft-a-38f8f971-5c14-46e5-860f-ccef038e4aaa#ref=rss",
+      "titel": "Bilderstrecke: Die neuen Euro-Geldscheine mit Vögeln im Überblick",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/euroscheine-dritte-serie-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-14T19:15:41+00:00"
+    },
+    {
+      "titel": "Wirtschaft vor acht vom 14.12.2026",
+      "link": "https://www.tagesschau.de/video/video-1701184.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-14T18:57:51+00:00"
+    },
+    {
+      "titel": "Warren Buffett hinterlässt engen Mitarbeitern Millionen",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/warren-buffett-verstorbener-milliardaer-vermacht-engen-mitarbeitern-millionen-a-93dc4b67-1516-41dd-b80e-f402a3931402#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-13T12:08:00+00:00"
+      "zeit": "2026-12-14T18:34:00+00:00"
     },
     {
-      "titel": "Heizen für viele Haushalte deutlich teurer als 2025",
-      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/heizen-haushalte-teurer-100.html",
+      "titel": "Was sich im Mietrecht ändern soll - und was nicht",
+      "link": "https://www.tagesschau.de/inland/innenpolitik/mieten-mietrecht-vorschlaege-expertenkommission-102.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-13T10:36:14+00:00"
+      "zeit": "2026-12-14T18:04:20+00:00"
     },
     {
-      "titel": "NRW-Finanzämter rufen »Weihnachtsfrieden« aus",
-      "link": "https://www.spiegel.de/wirtschaft/service/nrw-finanzaemter-rufen-weihnachtsfrieden-aus-a-72a537f2-28bb-460b-8c83-590a7338d6e0#ref=rss",
+      "titel": "Neue Euro-Scheine: EZB stellt Banknoten mit Vogelmotiven vor",
+      "link": "https://www.spiegel.de/wirtschaft/service/neue-euro-scheine-ezb-stellt-banknoten-mit-vogelmotiven-vor-a-32c80f8e-9cae-4f7e-9478-39d27c2a9e9f#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-13T08:09:00+00:00"
+      "zeit": "2026-12-14T17:56:00+00:00"
     },
     {
-      "titel": "Immobilien: Käufer können auf Preisnachlässe hoffen – Zinsen steigen",
-      "link": "https://www.spiegel.de/wirtschaft/service/immobilien-kaeufer-koennen-auf-preisnachlaesse-hoffen-zinsen-steigen-a-4d907800-f8ac-4606-b70a-3081e7e4a324#ref=rss",
+      "titel": "Nvidia: Interne Kontrollmängel rücken Wirtschaftsprüfer PwC in den Fokus",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/nvidia-interne-kontrollmaengel-ruecken-wirtschaftspruefer-pwc-in-den-fokus-a-2b3192d5-14cb-44ea-83da-b9d2ef210d1a#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-13T07:13:00+00:00"
-    },
-    {
-      "titel": "Was sich mit dem Fahrplanwechsel für Bahnreisende ändert",
-      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/bahn-db-fahrplanwechsel-reisen-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-13T05:06:43+00:00"
-    },
-    {
-      "titel": "Wirkung der Stromsteuersenkung könnte verpuffen",
-      "link": "https://www.tagesschau.de/wirtschaft/energie/stromsteuersenkung-teuer-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-12T15:02:19+00:00"
+      "zeit": "2026-12-14T17:23:00+00:00"
     }
   ]
 }
