@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-14T22:45:38+00:00",
+  "stand": "2026-12-16T01:16:08+00:00",
   "meldungen": [
     {
-      "titel": "Industrie: EU-Abgeordnete stimmen für »Made in Europe«-Vorgaben",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/industrie-eu-abgeordnete-stimmen-fuer-made-in-europe-vorgaben-a-cdbf5c3c-52b6-4cff-8d82-22da24f94a8b#ref=rss",
+      "titel": "Volkswagen: Verhärtete Fronten bei Tarifverhandlungen",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/volkswagen-verhaertete-fronten-bei-tarifverhandlungen-a-32ed2ab5-59af-4716-a7db-5fe1bb7248bf#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-14T20:59:00+00:00"
+      "zeit": "2026-12-15T19:26:00+00:00"
     },
     {
-      "titel": "Europäische Zentralbank: Vögel bald auf Euro-Scheinen",
-      "link": "https://www.tagesschau.de/wirtschaft/eu-euro-banknoten-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-14T19:15:41+00:00"
-    },
-    {
-      "titel": "Bilderstrecke: Die neuen Euro-Geldscheine mit Vögeln im Überblick",
-      "link": "https://www.tagesschau.de/wirtschaft/finanzen/euroscheine-dritte-serie-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-14T19:15:41+00:00"
-    },
-    {
-      "titel": "Wirtschaft vor acht vom 14.12.2026",
-      "link": "https://www.tagesschau.de/video/video-1701184.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-14T18:57:51+00:00"
-    },
-    {
-      "titel": "Warren Buffett hinterlässt engen Mitarbeitern Millionen",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/warren-buffett-verstorbener-milliardaer-vermacht-engen-mitarbeitern-millionen-a-93dc4b67-1516-41dd-b80e-f402a3931402#ref=rss",
+      "titel": "Meta: Frankreich verhängt 275 Millionen Euro Strafe gegen US-Konzern",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/meta-frankreich-verhaengt-275-millionen-euro-strafe-gegen-us-konzern-a-2f1cb100-45fc-415c-bb77-82af45591b9b#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-14T18:34:00+00:00"
+      "zeit": "2026-12-15T18:53:00+00:00"
     },
     {
-      "titel": "Was sich im Mietrecht ändern soll - und was nicht",
-      "link": "https://www.tagesschau.de/inland/innenpolitik/mieten-mietrecht-vorschlaege-expertenkommission-102.html",
+      "titel": "RBB-Prozess: Auftritt Dagmar Reim beim Patricia-Schlesinger-Prozess",
+      "link": "https://www.spiegel.de/wirtschaft/rbb-prozess-auftritt-dagmar-reim-beim-patricia-schlesinger-prozess-a-fdc29763-aa03-4f7d-a6e4-f72eab6e4484#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-15T17:31:00+00:00"
+    },
+    {
+      "titel": "Marktbericht: Der Markt bleibt angeschlagen",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-dax-dow-oracle-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-14T18:04:20+00:00"
+      "zeit": "2026-12-15T17:18:13+00:00"
     },
     {
-      "titel": "Neue Euro-Scheine: EZB stellt Banknoten mit Vogelmotiven vor",
-      "link": "https://www.spiegel.de/wirtschaft/service/neue-euro-scheine-ezb-stellt-banknoten-mit-vogelmotiven-vor-a-32c80f8e-9cae-4f7e-9478-39d27c2a9e9f#ref=rss",
+      "titel": "AfD in Sachsen-Anhalt: Firmen stellen ihre Pläne für Investitionen infrage",
+      "link": "https://www.spiegel.de/wirtschaft/afd-in-sachsen-anhalt-firmen-stellen-ihre-plaene-fuer-investitionen-infrage-a-e62c992b-8ab5-47df-a263-f5603643c57f#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-14T17:56:00+00:00"
+      "zeit": "2026-12-15T15:46:00+00:00"
     },
     {
-      "titel": "Nvidia: Interne Kontrollmängel rücken Wirtschaftsprüfer PwC in den Fokus",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/nvidia-interne-kontrollmaengel-ruecken-wirtschaftspruefer-pwc-in-den-fokus-a-2b3192d5-14cb-44ea-83da-b9d2ef210d1a#ref=rss",
+      "titel": "Gas ersetzt Kohlekraft in Frankfurt - warum es deswegen Streit gibt",
+      "link": "https://www.tagesschau.de/wirtschaft/energie/gas-statt-kohle-mainova-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-15T15:19:00+00:00"
+    },
+    {
+      "titel": "Gas- und Rohöl-Preise sinken deutlich: Wird Heizen bald billiger?",
+      "link": "https://www.tagesschau.de/wirtschaft/energie/gaspreise-sinken-wird-heizen-bald-billiger-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-15T15:18:13+00:00"
+    },
+    {
+      "titel": "VW-Betriebsratschefin Cavallo attackiert Vorstand und fordert personelle Konsequenzen",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/volkswagen-vw-betriebsratschefin-cavallo-attackiert-vorstand-und-fordert-personelle-konsequenzen-a-7cae3baf-4661-4b51-b910-c0647608ccef#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-14T17:23:00+00:00"
+      "zeit": "2026-12-15T13:23:00+00:00"
     }
   ]
 }
