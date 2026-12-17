@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-16T16:00:22+00:00",
+  "stand": "2026-12-17T11:42:57+00:00",
   "meldungen": [
     {
-      "titel": "EU und Indien unterzeichnen Abkommen für riesige Freihandelszone",
-      "link": "https://www.spiegel.de/wirtschaft/eu-und-indien-unterzeichnen-abkommen-fuer-riesige-freihandelszone-a-88db2dd1-e51f-4513-8fbf-dcb3b0a93d42#ref=rss",
+      "titel": "Ifo-Index: Unternehmer in Deutschland wieder zuversichtlicher",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/ifo-index-unternehmer-in-deutschland-wieder-zuversichtlicher-a-7d07b083-68ba-4339-8c42-20f50f7b3350#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-16T15:54:00+00:00"
+      "zeit": "2026-12-17T11:23:00+00:00"
+    },
+    {
+      "titel": "Mieten: Bundestag beschließt neue Regeln - was sich jetzt ändert",
+      "link": "https://www.spiegel.de/wirtschaft/service/mieten-so-will-die-regierung-sie-als-mieter-besser-schuetzen-a-d01deb58-a293-4aa9-8330-dd01d0fd4a34#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-17T11:18:00+00:00"
+    },
+    {
+      "titel": "TikTok: EU-Kommission verhängt Rekordstrafe wegen süchtig machenden Designs",
+      "link": "https://www.spiegel.de/wirtschaft/tiktok-eu-kommission-verhaengt-rekordstrafe-wegen-suechtig-machenden-designs-a-fe413e6f-d2a3-4ec2-9d10-16645e7ef7eb#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-17T11:00:00+00:00"
     },
     {
       "titel": "VW-Aufsichtsrat stimmt Audi-Werk in USA zu",
-      "link": "https://www.tagesschau.de/inland/regional/niedersachsen/vw-chef-blume-weiterbetrieb-von-fabriken-moeglich-volkswagen,vw-aufsichtsrat-106.html",
+      "link": "https://www.tagesschau.de/inland/regional/niedersachsen/vw-chef-blume-weiterbetrieb-von-werken-moeglich-volkswagen,vw-aufsichtsrat-106.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-16T15:50:13+00:00"
+      "zeit": "2026-12-17T10:48:45+00:00"
     },
     {
-      "titel": "EU und Indien unterzeichnen Freihandelsabkommen",
-      "link": "https://www.tagesschau.de/wirtschaft/weltwirtschaft/freihandelsabkommen-indien-auswirkungen-deutschland-100.html",
+      "titel": "Ifo-Index: Stimmung in der Wirtschaft steigt erneut leicht",
+      "link": "https://www.tagesschau.de/wirtschaft/konjunktur/ifo-geschaeftsklima-dezember-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-16T15:27:13+00:00"
+      "zeit": "2026-12-17T10:21:37+00:00"
     },
     {
-      "titel": "EU-Kommission geht gegen deutsches Rabattverbot bei Medikamenten vor",
-      "link": "https://www.spiegel.de/wirtschaft/eu-kommission-geht-gegen-deutsches-rabattverbot-bei-medikamenten-vor-a-e811ae44-902d-4fc0-8daa-19f6a916f5a3#ref=rss",
+      "titel": "Marktbericht: DAX startet über 25.000 Punkten",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-ezb-zinsentscheid-konjunkturdaten-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-17T10:01:45+00:00"
+    },
+    {
+      "titel": "Reformpaket für mehr Mieterschutz: Bundestag verschärft Mietrecht",
+      "link": "https://www.tagesschau.de/inland/innenpolitik/bundestag-mietrecht-aenderungen-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-17T09:37:40+00:00"
+    },
+    {
+      "titel": "Pflege: Zahl der Pflegebedürftigen in Deutschland deutlich gestiegen",
+      "link": "https://www.spiegel.de/wirtschaft/soziales/pflege-zahl-der-pflegebeduerftigen-in-deutschland-deutlich-gestiegen-a-f9dab764-b114-4a70-9446-718763263542#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-16T15:06:00+00:00"
-    },
-    {
-      "titel": "Wohnungswirtschaft begrüßt Pläne gegen Vergesellschaftungen",
-      "link": "https://www.tagesschau.de/inland/innenpolitik/wohnungswirtschaft-vergesellschaftung-dobrindt-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-16T14:02:51+00:00"
-    },
-    {
-      "titel": "Vergesellschaftung: Kabinett winkt Pläne von Alexander Dobrindt durch",
-      "link": "https://www.spiegel.de/wirtschaft/vergesellschaftung-kabinett-winkt-plaene-von-alexander-dobrindt-durch-a-77fe1139-7a69-48a8-8386-fbbc96a309ba#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-16T13:33:00+00:00"
-    },
-    {
-      "titel": "Tagesgeld: Bis zu sechs Prozent Zinsen – worauf Sparer jetzt achten müssen",
-      "link": "https://www.spiegel.de/wirtschaft/service/tagesgeld-bis-zu-sechs-prozent-zinsen-worauf-sparer-jetzt-achten-muessen-a-726426bf-3d31-41d1-9fc3-0f590b65800c#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-16T13:22:00+00:00"
-    },
-    {
-      "titel": "Reiche verstärkt Gasvorsorge für den Winter",
-      "link": "https://www.tagesschau.de/wirtschaft/energie/gasversorgung-reiche-winter-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-16T13:16:05+00:00"
+      "zeit": "2026-12-17T09:37:00+00:00"
     }
   ]
 }
