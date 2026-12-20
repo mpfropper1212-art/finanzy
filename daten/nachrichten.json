@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-19T10:48:36+00:00",
+  "stand": "2026-12-20T10:52:31+00:00",
   "meldungen": [
+    {
+      "titel": "Wie wirtschaftlich sind Weihnachtsmärkte noch?",
+      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/weihnachtsmarkt-wirtschaftlichkeit-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-20T10:42:44+00:00"
+    },
+    {
+      "titel": "Deutsche Bahn kauft Leipziger Hauptbahnhof zurück",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/deutsche-bahn-kauft-leipziger-hauptbahnhof-zurueck-a-5e92466e-33f0-416c-b73c-3401b416f759#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-20T10:28:00+00:00"
+    },
+    {
+      "titel": "Deutsche Bahn soll Ticketschranken testen",
+      "link": "https://www.spiegel.de/wirtschaft/deutsche-bahn-verkehrsminister-bilger-will-ticketschranken-an-bahnhoefen-testen-a-d3c153ed-ca7e-4868-b13f-f8d07e5dd609#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-20T08:27:00+00:00"
+    },
+    {
+      "titel": "Tesla in Grünheide: Neue Halle für Robotaxis, Tausende Jobs geplant",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/teslawerk-in-gruenheide-produktion-von-robotaxis-erfordert-tausende-mitarbeiter-a-e887a470-62ff-4880-ad3e-79f070559ad6#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-20T07:31:00+00:00"
+    },
+    {
+      "titel": "Wasserstoff statt Diesel im Bus - rechnet sich das?",
+      "link": "https://www.tagesschau.de/wirtschaft/energie/oepnv-wasserstoff-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-19T19:27:47+00:00"
+    },
+    {
+      "titel": "Aldi: Cyberattacke legt Filialen in Australien teilweise lahm",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/cyberattacken-auf-aldi-filialen-in-australien-betroffen-a-e20bd149-9c41-4012-a227-c44446ee24ea#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-19T13:37:00+00:00"
+    },
+    {
+      "titel": "VW: Ratingagentur Moody's blickt düster in die Zukunft von Volkswagen",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/volkswagen-ratingagentur-moodys-blickt-duester-in-die-zukunft-a-8219c603-8fa5-4f35-bc06-802c26eee86c#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-19T11:10:00+00:00"
+    },
     {
       "titel": "Wie die VW-Krise Beschäftigten auch eine Chance bieten kann",
       "link": "https://www.tagesschau.de/wirtschaft/arbeitsmarkt/volkswagen-mitarbeitende-jobsuche-100.html",
       "quelle": "tagesschau",
       "zeit": "2026-12-19T09:53:39+00:00"
-    },
-    {
-      "titel": "Griechenland: Das große Comeback nach dem Finanzcrash",
-      "link": "https://www.spiegel.de/wirtschaft/griechenland-das-grosse-comeback-nach-dem-finanzcrash-a-b474bdea-6a08-4e61-a95d-03f5e6585718#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-19T08:34:00+00:00"
-    },
-    {
-      "titel": "Trinkgeld geben: Warum Prozentvorschläge auf Kartenlesern Kunden nerven",
-      "link": "https://www.spiegel.de/wirtschaft/gastronomie-trinkgeld-vorschlaege-bei-kartenzahlungen-unbeliebt-a-e572460c-8da1-4bf0-b598-de3c59d4e09b#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-19T06:26:00+00:00"
-    },
-    {
-      "titel": "Hausärzte kritisieren Regeln zur Teilkrankschreibung als »realitätsfern«",
-      "link": "https://www.spiegel.de/wirtschaft/hausaerzte-kritisieren-regeln-zur-teilkrankschreibung-als-realitaetsfern-a-38a6cea2-afb2-427d-8d9c-d6f4346709a3#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-19T04:16:00+00:00"
-    },
-    {
-      "titel": "Nvidia – KI-Chips: USA setzen 47 Firmen auf Sanktionsliste",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/nvidia-ki-chips-usa-setzen-47-firmen-auf-sanktionsliste-a-f017d8e7-e7fc-46c5-9277-085c2373f796#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-18T21:15:00+00:00"
-    },
-    {
-      "titel": "Wirtschaft vor acht vom 18.12.2026",
-      "link": "https://www.tagesschau.de/video/video-1703840.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-18T18:52:25+00:00"
-    },
-    {
-      "titel": "Heizkosten: Warum Heizen mit Holz teuer werden kann",
-      "link": "https://www.spiegel.de/wirtschaft/service/heizkosten-warum-heizen-mit-holz-teuer-werden-kann-a-80a60c83-3d9f-4272-a50b-a69544165d04#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-18T17:50:00+00:00"
-    },
-    {
-      "titel": "Bund steigt mit 50 Prozent bei Panzerbauer KNDS ein",
-      "link": "https://www.tagesschau.de/wirtschaft/verteidigung-bund-einstieg-knds-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-18T17:22:37+00:00"
     }
   ]
 }
