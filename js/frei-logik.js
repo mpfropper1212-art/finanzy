@@ -55,6 +55,23 @@ export function parseLokalZeit(str) {
   return d;
 }
 
+/**
+ * Kommt der Zeitpunkt als Aufhördatum ernsthaft in Frage?
+ *
+ * Wichtig beim Eintippen am Rechner: Chrome meldet ein Datumsfeld schon
+ * während des Tippens, und "202" in der Jahreszahl ist dort ein gültiges
+ * Datum im Jahr 202. Solche Zwischenstände werden so ausgesiebt, statt den
+ * Zähler auf fast 2000 Jahre zu setzen. Ein Jahr in die Zukunft bleibt
+ * erlaubt - für einen geplanten Rauchstopp zu Neujahr.
+ */
+export function istPlausibel(seit, jetzt = new Date()) {
+  const d = parseLokalZeit(seit);
+  if (!d) return false;
+  const spaetestens = new Date(jetzt);
+  spaetestens.setFullYear(spaetestens.getFullYear() + 1);
+  return d.getFullYear() >= 1950 && d <= spaetestens;
+}
+
 /** Verstrichene Zeit seit einem Startzeitpunkt. Gibt null zurück, wenn nicht gesetzt. */
 export function dauerSeit(seit, jetzt = new Date()) {
   const start = parseLokalZeit(seit);
