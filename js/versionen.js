@@ -48,7 +48,7 @@ export function zusammenfassung(data) {
   if ((data?.szenarien?.length ?? 0) > 1) teile.push(`${data.szenarien.length} Szenarien`);
   teile.push(n(data?.accounts?.nodes?.length ?? 0, 'Konto', 'Konten'));
   teile.push(n(data?.tanken?.eintraege?.length ?? 0, 'Tankfüllung', 'Tankfüllungen'));
-  teile.push(n(data?.gym?.workouts?.length ?? 0, 'Training', 'Trainings'));
+  teile.push(n(data?.schulden?.eintraege?.length ?? 0, 'Schuldeneintrag', 'Schuldeneinträge'));
   teile.push(n(data?.auto?.kosten?.length ?? 0, 'Autokosten', 'Autokosten'));
   return teile.filter(Boolean).join(' · ') || 'leer';
 }

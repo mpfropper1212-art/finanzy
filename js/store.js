@@ -1,11 +1,7 @@
-// Zustand der App: halten, verteilen, verschlüsselt zurückschreiben.
+// Zustand der App: halten, verteilen, in die Cloud zurückschreiben.
 
 import * as cloud from './cloud.js';
-import { createImmobilie, BUNDESLAENDER } from './immobilien.js';
 import { uid, isoDatum } from './util.js';
-import { MUSKELGRUPPEN, geraeteVorlage, uebungenVorlage } from './gym-daten.js';
-import { PLAN_IDS } from './gym-plaene.js';
-import { createProjekt } from './projekte-logik.js';
 import { SEED_AUTO, SEED_KOSTEN, SEED_WARTUNG, SEED_LAUFEND,
   KATEGORIE_IDS, RHYTHMUS_IDS, VOLLKOSTEN_VORGABE } from './auto-daten.js';
 import { BEREICH_IDS, WIDGET_IDS, START_VORGABE } from './bereiche.js';
@@ -66,41 +62,17 @@ export function createDefaultData() {
         { id: uid('t'), from: 'giro', to: 'kreditkarte', amount: 320, label: 'Ausgleich', interval: 'monatlich' },
       ],
     },
-    immobilien: createImmobilienTeil(),
-    gerichte: { favoriten: [] },
     schulden: { eintraege: [] },
     gruppen: { items: [], activeId: null },
-    wochenplan: { start: montagVon(new Date()), eintraege: [], abgehakt: [] },
     start: { ...START_VORGABE, widgets: [...START_VORGABE.widgets], karten: [...START_VORGABE.karten], favoriten: [...START_VORGABE.favoriten] },
-    habits: { items: [] },
     frei: { nikotin: { seit: null }, alkohol: { seit: null } },
-    gym: {
-      geraete: geraeteVorlage(),
-      uebungen: uebungenVorlage(),
-      workouts: [],
-      aktivId: null,
-      plan: { id: null, position: 0 },
-    },
     auto: autoVorlage(),
-    pdf: { stufe: 'mittel' },
-    projekte: (() => { const p = createProjekt('Beispielprojekt'); return { items: [p], activeId: p.id }; })(),
     strom: { staende: [], tarif: { arbeitspreis: 0.35, grundpreis: 12, abschlag: 0 } },
     tanken: { eintraege: [], zeitraum: 'alle', eigen: { monate: 1, von: '', bis: '' }, ausgeschlosseneTags: [], fixkosten: { versicherung: 0, steuer: 0, wartung: 0, sonstiges: 0 } },
   });
 }
 
-// Wochen beginnen montags; der Plan hängt am Montagsdatum.
-export function montagVon(datum) {
-  const d = new Date(datum);
-  const tag = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - tag);
-  return isoDatum(d);
-}
 
-function createImmobilienTeil() {
-  const erste = createImmobilie('Beispielwohnung');
-  return { items: [erste], activeId: erste.id };
-}
 
 
 // Ein einzelnes Geldfluss-Diagramm aufräumen.
@@ -220,36 +192,14 @@ export function migrate(raw) {
       nodes: accNodes,
       transfers,
     },
-    immobilien: migrateImmobilien(raw.immobilien),
-    gerichte: {
-      favoriten: Array.isArray(raw.gerichte?.favoriten)
-        ? raw.gerichte.favoriten.filter(x => typeof x === 'string')
-        : [],
-    },
     schulden: { eintraege: migrateSchulden(raw.schulden?.eintraege) },
     gruppen: migrateGruppen(raw.gruppen),
-    wochenplan: {
-      start: typeof raw.wochenplan?.start === 'string' ? raw.wochenplan.start : montagVon(new Date()),
-      eintraege: Array.isArray(raw.wochenplan?.eintraege)
-        ? raw.wochenplan.eintraege.filter(x => x && x.id).map(x => ({
-          id: String(x.id),
-          tag: Math.min(6, Math.max(0, Number(x.tag) || 0)),
-          mahlzeit: x.mahlzeit === 'abend' ? 'abend' : 'mittag',
-          gerichtId: String(x.gerichtId ?? ''),
-          portionen: Math.max(1, Number(x.portionen) || 1),
-        }))
-        : [],
-      abgehakt: Array.isArray(raw.wochenplan?.abgehakt)
-        ? raw.wochenplan.abgehakt.filter(x => typeof x === 'string')
-        : [],
-    },
     auto: migrateAuto(raw.auto),
-    pdf: { stufe: ['stark', 'mittel', 'schonend'].includes(raw.pdf?.stufe) ? raw.pdf.stufe : 'mittel' },
-    projekte: migrateProjekte(raw.projekte),
     start: migrateStart(raw.start, raw.frei === undefined),
-    habits: migrateHabits(raw.habits),
     frei: migrateFrei(raw.frei),
-    gym: migrateGym(raw.gym),
+    // Bereiche, die aus der App genommen wurden: ihre Daten reisen unverändert
+    // mit, statt beim nächsten Speichern still aus der Cloud zu verschwinden.
+    ...stillgelegt(raw),
     strom: migrateStrom(raw.strom),
     tanken: {
       eintraege: migrateTankungen(raw.tanken?.eintraege),
@@ -356,50 +306,6 @@ function migrateAuto(roh) {
   };
 }
 
-// Projektplanung. Start- und Enddaten der Aufgaben werden nie gespeichert,
-// sie ergeben sich aus Dauer und Reihenfolge - hier steht deshalb nur, was
-// der Nutzer wirklich eingegeben hat.
-function migrateProjekte(roh) {
-  const items = Array.isArray(roh?.items)
-    ? roh.items.filter(x => x && x.id).map(x => {
-      const aufgaben = Array.isArray(x.aufgaben)
-        ? x.aufgaben.filter(a => a && a.id).map(a => ({
-          id: String(a.id),
-          name: String(a.name ?? 'Aufgabe'),
-          dauer: Math.min(365, Math.max(1, Math.round(Number(a.dauer)) || 1)),
-          nach: a.nach ? String(a.nach) : null,
-          fest: typeof a.fest === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.fest) ? a.fest : null,
-          fortschritt: Math.min(100, Math.max(0, Math.round(Number(a.fortschritt)) || 0)),
-          person: String(a.person ?? ''),
-        }))
-        : [];
-      const bekannt = new Set(aufgaben.map(a => a.id));
-      // Ein Vorgänger, den es nicht mehr gibt, oder einer auf sich selbst
-      // würde die Planung blockieren.
-      for (const a of aufgaben) {
-        if (a.nach && (!bekannt.has(a.nach) || a.nach === a.id)) a.nach = null;
-      }
-      return {
-        id: String(x.id),
-        name: String(x.name ?? 'Projekt'),
-        start: typeof x.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.start)
-          ? x.start : isoDatum(),
-        nurWerktage: x.nurWerktage !== false,
-        notiz: String(x.notiz ?? ''),
-        aufgaben,
-      };
-    })
-    : [];
-
-  if (!items.length) {
-    const p = createProjekt('Beispielprojekt');
-    return { items: [p], activeId: p.id };
-  }
-  return {
-    items,
-    activeId: items.some(x => x.id === roh?.activeId) ? roh.activeId : items[0].id,
-  };
-}
 
 // Startseite und Reiterleiste. Eine leere Auswahl ist erlaubt - wer alles
 // abwählt, meint das auch. Nur ein fehlender Schlüssel bekommt die Vorgabe.
@@ -432,87 +338,7 @@ function migrateFrei(roh) {
   };
 }
 
-function migrateHabits(roh) {
-  return {
-    items: Array.isArray(roh?.items)
-      ? roh.items.filter(x => x && x.id).map(x => ({
-        id: String(x.id),
-        name: String(x.name ?? 'Gewohnheit'),
-        farbe: typeof x.farbe === 'string' ? x.farbe : '#2f6feb',
-        // Doppelte Tage würden die Serie verfälschen.
-        tage: Array.isArray(x.tage)
-          ? [...new Set(x.tage.filter(t => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t)))]
-          : [],
-      }))
-      : [],
-  };
-}
 
-// Der Trainingsteil. Wer die Startliste leer räumt, soll sie nicht beim
-// nächsten Laden zurückbekommen - deshalb zählt nur, ob der Schlüssel fehlt.
-function migrateGym(roh) {
-  if (!roh || typeof roh !== 'object') {
-    return {
-      geraete: geraeteVorlage(),
-      uebungen: uebungenVorlage(),
-      workouts: [],
-      aktivId: null,
-      plan: { id: null, position: 0 },
-    };
-  }
-
-  const geraete = Array.isArray(roh.geraete)
-    ? roh.geraete.filter(x => x && x.id).map(x => ({ id: String(x.id), name: String(x.name ?? '') }))
-    : [];
-  const geraetIds = new Set(geraete.map(g => g.id));
-
-  const uebungen = Array.isArray(roh.uebungen)
-    ? roh.uebungen.filter(x => x && x.id).map(x => ({
-      id: String(x.id),
-      name: String(x.name ?? 'Übung'),
-      geraetId: geraetIds.has(x.geraetId) ? x.geraetId : null,
-      muskel: MUSKELGRUPPEN.includes(x.muskel) ? x.muskel : null,
-      zielWdh: Math.min(50, Math.max(1, Number(x.zielWdh) || 10)),
-      steigerung: Math.min(20, Math.max(0, Number(x.steigerung) || 0)),
-      saetzeZiel: Math.min(10, Math.max(1, Number(x.saetzeZiel) || 3)),
-      pause: Number.isFinite(Number(x.pause)) ? Math.min(600, Math.max(0, Number(x.pause))) : 90,
-    }))
-    : [];
-  const uebungIds = new Set(uebungen.map(u => u.id));
-
-  const workouts = Array.isArray(roh.workouts)
-    ? roh.workouts.filter(x => x && x.id && typeof x.datum === 'string').map(x => ({
-      id: String(x.id),
-      datum: x.datum,
-      notiz: String(x.notiz ?? ''),
-      // Aus welchem Plan das Training kam - nur fürs Etikett im Verlauf.
-      plan: x.plan && PLAN_IDS.includes(x.plan.id)
-        ? { id: x.plan.id, name: String(x.plan.name ?? '') }
-        : null,
-      // Sätze zu längst gelöschten Übungen wären im Verlauf nicht mehr
-      // zuzuordnen und fallen deshalb raus.
-      saetze: Array.isArray(x.saetze)
-        ? x.saetze.filter(s => s && uebungIds.has(s.uebungId)).map(s => ({
-          id: s.id || uid('s'),
-          uebungId: s.uebungId,
-          wdh: Number(s.wdh) || 0,
-          gewicht: Number(s.gewicht) || 0,
-        }))
-        : [],
-    }))
-    : [];
-
-  return {
-    geraete,
-    uebungen,
-    workouts,
-    aktivId: workouts.some(w => w.id === roh.aktivId) ? roh.aktivId : null,
-    plan: {
-      id: PLAN_IDS.includes(roh.plan?.id) ? roh.plan.id : null,
-      position: Math.max(0, Number(roh.plan?.position) || 0),
-    },
-  };
-}
 
 // Zählerstände: alles, was kein brauchbares Datum hat, ist nicht zu retten.
 function migrateStrom(roh) {
@@ -588,23 +414,6 @@ function migrateTankungen(roh) {
   }));
 }
 
-function migrateImmobilien(raw) {
-  const items = Array.isArray(raw?.items) ? raw.items.filter(x => x && x.id).map(x => {
-    const vorlage = createImmobilie();
-    const o = { ...vorlage, id: String(x.id), name: String(x.name ?? vorlage.name) };
-    for (const key of Object.keys(vorlage)) {
-      if (key === 'id' || key === 'name' || x[key] === undefined) continue;
-      o[key] = key === 'bundesland'
-        ? (BUNDESLAENDER[x[key]] !== undefined ? x[key] : vorlage.bundesland)
-        : Number(x[key]) || 0;
-    }
-    return o;
-  }) : [];
-
-  if (!items.length) return createImmobilienTeil();
-  const activeId = items.some(x => x.id === raw?.activeId) ? raw.activeId : items[0].id;
-  return { items, activeId };
-}
 
 export class Store {
   constructor() {
@@ -674,4 +483,16 @@ export class Store {
       this._statusCb('error', err);
     }
   }
+}
+
+// Daten stillgelegter Bereiche. Sie werden nicht mehr geprüft oder angezeigt,
+// aber auch nicht weggeworfen - falls ein Bereich später zurückkommt.
+const STILLGELEGT = ['immobilien', 'gerichte', 'wochenplan', 'habits', 'gym', 'projekte', 'pdf'];
+
+function stillgelegt(raw) {
+  const raus = {};
+  for (const schluessel of STILLGELEGT) {
+    if (raw[schluessel] !== undefined) raus[schluessel] = raw[schluessel];
+  }
+  return raus;
 }

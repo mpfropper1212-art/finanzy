@@ -22,7 +22,7 @@
   <div class="login-card">
     <div id="login-marke" class="login-marke"></div>
     <h1 class="login-title">Finanzy</h1>
-    <p class="login-sub">Geldfluss, Konten, Immobilien, Gerichte und Tanken &#8211; auf allen deinen Geräten.</p>
+    <p class="login-sub">Geldfluss, Konten, Schulden, Auto, Tanken und Strom &#8211; auf allen deinen Geräten.</p>
 
     <div class="seg" role="tablist">
       <button type="button" class="seg-btn is-active" data-mode="login" role="tab">Anmelden</button>
@@ -80,9 +80,6 @@
     <div class="topbar-left">
       <button type="button" class="brand" id="btn-brand" title="Zur Startseite"></button>
       <span class="version" id="version" aria-label="Version"></span>
-      <nav class="tabs" role="tablist" id="tabs"></nav>
-      <button type="button" class="btn btn-ghost btn-sm bereiche-knopf" id="btn-bereiche"
-              aria-haspopup="true" aria-expanded="false">Bereiche &#9662;</button>
     </div>
     <div class="topbar-right">
       <span id="save-state" class="save-state" aria-live="polite"></span>
@@ -104,10 +101,12 @@
     </div>
   </header>
 
-  <!-- Alle Bereiche, nach Thema gruppiert. Deckt die ganze Breite ab, damit
-       es auf dem Handy genauso funktioniert wie am Rechner. -->
-  <div id="bereiche-pop" class="bereiche-pop" hidden></div>
+  <div class="app-koerper">
+  <!-- Alle Bereiche immer sichtbar: am Rechner links, auf dem Handy als
+       wischbare Leiste unter der Kopfzeile. -->
+  <nav id="seitenleiste" class="seitenleiste" aria-label="Bereiche"></nav>
 
+  <div class="app-inhalt">
   <!-- Einmaliges Angebot, Daten aus der alten lokalen Version zu übernehmen -->
   <div id="migrate-bar" class="migrate" hidden>
     <div class="migrate-text">
@@ -208,54 +207,6 @@
     </aside>
   </main>
 
-  <!-- ---- Immobilien ---- -->
-  <main id="panel-immo" class="panel" hidden>
-    <div class="chart-wrap">
-      <div class="chart-head">
-        <div id="immo-list" class="obj-chips"></div>
-        <div class="chart-head-right">
-          <button class="btn btn-primary btn-sm" id="btn-immo-add">+ Immobilie</button>
-          <button class="btn btn-ghost btn-sm" id="btn-immo-copy">Duplizieren</button>
-          <button class="btn btn-ghost btn-sm" id="btn-immo-del">Löschen</button>
-        </div>
-      </div>
-      <div id="immo-result" class="immo-result"></div>
-      <div class="immo-chart-head">Restschuld über die Zinsbindung</div>
-      <div id="immo-chart" class="svg-host"></div>
-    </div>
-
-    <aside class="editor">
-      <div class="editor-head">
-        <h2>Eingaben</h2>
-      </div>
-      <div id="immo-form" class="immo-form"></div>
-    </aside>
-  </main>
-
-  <!-- ---- Gerichte ---- -->
-  <main id="panel-gerichte" class="panel" hidden>
-    <div class="chart-wrap">
-      <div id="gerichte-filter" class="gerichte-filter"></div>
-      <div id="gerichte-status" class="notes"></div>
-      <div id="gerichte-liste" class="gerichte-liste"></div>
-    </div>
-
-    <aside class="editor">
-      <div class="editor-head">
-        <h2>Gericht hinzufügen</h2>
-      </div>
-      <div id="gerichte-form" class="immo-form"></div>
-    </aside>
-  </main>
-
-  <!-- ---- Wochenplan ---- -->
-  <main id="panel-woche" class="panel" hidden>
-    <div class="chart-wrap">
-      <div id="woche-plan" class="woche-plan"></div>
-    </div>
-    <aside class="editor" id="woche-liste"></aside>
-  </main>
-
   <!-- ---- Schulden ---- -->
   <main id="panel-schulden" class="panel panel-voll" hidden>
     <div class="chart-wrap">
@@ -333,49 +284,14 @@
     <aside class="editor" id="auto-seite"></aside>
   </main>
 
-  <!-- ---- PDF verkleinern ---- -->
-  <main id="panel-pdf" class="panel panel-voll" hidden>
-    <div class="chart-wrap">
-      <div id="pdf-host" class="pdf-host"></div>
-    </div>
-  </main>
-
-  <!-- ---- Projektplanung ---- -->
-  <main id="panel-projekte" class="panel" hidden>
-    <div class="chart-wrap">
-      <div id="projekt-kpis" class="immo-result"></div>
-      <div class="immo-chart-head">Zeitplan</div>
-      <div id="projekt-chart" class="svg-host"></div>
-      <div id="projekt-liste" class="kal-host"></div>
-    </div>
-    <aside class="editor" id="projekt-seite"></aside>
-  </main>
-
-  <!-- ---- Gewohnheiten ---- -->
-  <main id="panel-habits" class="panel" hidden>
-    <div class="chart-wrap">
-      <div id="habit-kalender" class="kal-host"></div>
-      <div id="habit-stat" class="kal-host"></div>
-    </div>
-    <aside class="editor" id="habit-seite"></aside>
-  </main>
-
   <!-- ---- Frei seit ---- -->
   <main id="panel-frei" class="panel panel-voll" hidden>
     <div class="chart-wrap">
       <div id="frei-host" class="frei-host"></div>
     </div>
   </main>
-
-  <!-- ---- Training ---- -->
-  <main id="panel-gym" class="panel" hidden>
-    <div class="chart-wrap">
-      <div id="gym-kpis" class="immo-result"></div>
-      <div id="gym-aktiv" class="gym-host"></div>
-      <div id="gym-verlauf" class="gym-host"></div>
-    </div>
-    <aside class="editor" id="gym-seite"></aside>
-  </main>
+  </div>
+  </div>
 </div>
 
 <input type="file" id="file-input" accept="application/json,.json" hidden>

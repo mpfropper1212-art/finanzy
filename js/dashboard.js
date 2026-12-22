@@ -1,25 +1,20 @@
 // Startseite: der Nutzer entscheidet, was hier steht. Die Kacheln zeigen je
-// Bereich die eine Zahl, die dort zählt - alles Übrige hängt im Bereichsmenü.
+// Bereich die eine Zahl, die dort zählt - alles Übrige liegt in der Seitenleiste.
 
-import { el, money, clear, isoDatum } from './util.js';
+import { el, money, clear } from './util.js';
 import { symbolSvg, wortmarke } from './logo.js';
 import { netWorth } from './accounts.js';
-import { berechne } from './immobilien.js';
 import { auswerten } from './tanken.js';
 import { auswerten as stromAuswerten } from './strom.js';
-import { auswerten as gymAuswerten, formatGewicht } from './gym-logik.js';
-import { SEED_GERICHTE } from './gerichte-daten.js';
 import { auswerten as schuldenAuswerten } from './schulden.js';
 import { salden, ausgleich } from './gruppen.js';
 import { HUB_ID } from './store.js';
 import { sichtbarerSankey } from './sankey-sicht.js';
 import { renderNachrichten } from './nachrichten.js';
 import { createMuenze } from './muenze.js';
-import { createHabitWidget, serie } from './habits.js';
 import { createFreiWidget } from './frei.js';
 import { dauerSeit } from './frei-logik.js';
 import { BEREICHE, WIDGETS, bereichZu } from './bereiche.js';
-import { planen } from './projekte-logik.js';
 import { auswerten as autoAuswerten } from './auto-logik.js';
 
 const dezimal = (v, stellen = 2) =>
@@ -40,19 +35,10 @@ function monatsrest(data) {
 }
 
 function kennzahlen(data) {
-  const objekte = data.immobilien.items;
-  const aktiv = objekte.find(o => o.id === data.immobilien.activeId) ?? objekte[0];
-  const immo = aktiv ? berechne(aktiv) : null;
   const tank = auswerten(data.tanken.eintraege, { fixkosten: data.tanken.fixkosten });
   const m = monatsrest(data);
   const sch = schuldenAuswerten(data.schulden.eintraege);
   const strom = stromAuswerten(data.strom.staende, data.strom.tarif);
-  const gym = gymAuswerten(data.gym);
-
-  const nachId = new Map(SEED_GERICHTE.map(g => [g.id, g]));
-  const plan = data.wochenplan.eintraege.filter(e => nachId.has(e.gerichtId));
-  const portionen = plan.reduce((s, e) => s + e.portionen, 0);
-  const kosten = plan.reduce((s, e) => s + nachId.get(e.gerichtId).preis * e.portionen, 0);
 
   return {
     flow: {
@@ -64,18 +50,6 @@ function kennzahlen(data) {
     konten: {
       wert: money(Math.round(netWorth(data.accounts))),
       zusatz: `${data.accounts.nodes.length} Konten`,
-    },
-    immobilien: {
-      wert: immo ? `${money(Math.round(immo.cashflowNach / 12))} / Monat` : '–',
-      zusatz: objekte.length === 1 ? '1 Objekt' : `${objekte.length} Objekte`,
-    },
-    gerichte: {
-      wert: `${data.gerichte.favoriten.length} gemerkt`,
-      zusatz: `${SEED_GERICHTE.length} Gerichte in der Sammlung`,
-    },
-    woche: {
-      wert: plan.length ? `${plan.length} Mahlzeiten` : 'leer',
-      zusatz: plan.length ? `${portionen} Portionen · ${money(Math.round(kosten))}` : 'nichts geplant',
     },
     gruppen: (() => {
       const g = data.gruppen.items.find(x => x.id === data.gruppen.activeId) ?? data.gruppen.items[0];
@@ -104,30 +78,6 @@ function kennzahlen(data) {
           : `${a.kosten.proKm === null ? '–' : a.kosten.proKm.toFixed(2).replace('.', ',')} € je km`,
       };
     })(),
-    pdf: { wert: 'Werkzeug', zusatz: 'läuft ganz in deinem Browser' },
-    projekte: (() => {
-      const liste = data.projekte.items;
-      const p = liste.find(x => x.id === data.projekte.activeId) ?? liste[0];
-      if (!p) return { wert: '–', zusatz: 'kein Projekt angelegt' };
-      const plan = planen(p);
-      return {
-        wert: `${plan.fortschritt} %`,
-        zusatz: plan.aufgaben.length
-          ? `${p.name} · fertig am ${new Date(`${plan.ende}T12:00:00`).toLocaleDateString('de-DE')}`
-          : `${p.name} · noch keine Aufgabe`,
-      };
-    })(),
-    habits: (() => {
-      const items = data.habits.items;
-      if (!items.length) return { wert: '–', zusatz: 'noch keine angelegt' };
-      const heute = isoDatum();
-      const offen = items.filter(h => !h.tage.includes(heute)).length;
-      const beste = Math.max(...items.map(h => serie(h)));
-      return {
-        wert: offen ? `${offen} offen` : 'alles erledigt',
-        zusatz: `${items.length} Gewohnheiten · längste Serie ${beste} Tage`,
-      };
-    })(),
     frei: (() => {
       const n = dauerSeit(data.frei.nikotin.seit);
       const a = dauerSeit(data.frei.alkohol.seit);
@@ -142,12 +92,6 @@ function kennzahlen(data) {
         zusatz: teile.join(' · '),
       };
     })(),
-    gym: {
-      wert: gym.aktiv ? 'läuft gerade' : gym.anzahl ? `${gym.proMonat} in 4 Wochen` : 'noch keins',
-      zusatz: gym.letztesVolumen === null
-        ? `${data.gym.uebungen.length} Übungen angelegt`
-        : `zuletzt ${formatGewicht(gym.letztesVolumen)} kg bewegt`,
-    },
     strom: {
       wert: strom.kostenProMonat === null ? '–' : `${money(Math.round(strom.kostenProMonat))} / Monat`,
       zusatz: strom.proMonat === null
@@ -163,15 +107,13 @@ function kennzahlen(data) {
   };
 }
 
-export function createDashboard({ host, store, onOeffne, onLayout }) {
+export function createDashboard({ host, store, onOeffne }) {
   let anpassen = false;
 
   const einstellung = () => store.data.start;
 
   function speichern() {
     store.commit({ silent: true });
-    // Die Reiterleiste hängt an denselben Einstellungen und muss mit.
-    onLayout?.();
     renderAll();
   }
 
@@ -216,7 +158,7 @@ export function createDashboard({ host, store, onOeffne, onLayout }) {
 
   /* -------------------------- Anpassen-Modus -------------------------- */
 
-  // Haken und Pfeile. Dieselbe Mechanik für Startblöcke, Kacheln und Reiter -
+  // Haken und Pfeile. Dieselbe Mechanik für Startblöcke und Kacheln -
   // nur die Quelle und ein paar Regeln unterscheiden sich.
   function auswahlListe({ alle, schluessel, titel, hinweis, sortierbar = false, maximum = null }) {
     const gewaehlt = einstellung()[schluessel];
@@ -306,14 +248,6 @@ export function createDashboard({ host, store, onOeffne, onLayout }) {
       sortierbar: true,
     }));
 
-    panel.appendChild(auswahlListe({
-      alle: bereichsListe(),
-      schluessel: 'favoriten',
-      titel: 'Reiter oben in der Leiste',
-      hinweis: 'Höchstens fünf. Alles andere bleibt über „Bereiche" erreichbar.',
-      maximum: 5,
-    }));
-
     const sonst = el('div', { class: 'anpassen-block' });
     sonst.appendChild(el('h4', {}, 'Sonstiges'));
     const zeile = el('div', { class: 'anpassen-zeile' + (einstellung().muenze ? ' ist-an' : '') });
@@ -372,9 +306,6 @@ export function createDashboard({ host, store, onOeffne, onLayout }) {
     for (const id of einstellung().widgets) {
       if (id === 'frei') {
         host.appendChild(createFreiWidget({ store, onUebersicht: () => onOeffne('frei') }));
-      }
-      else if (id === 'habits') {
-        host.appendChild(createHabitWidget({ store, onUebersicht: () => onOeffne('habits') }));
       }
       else if (id === 'karten') host.appendChild(kartenBlock(zahlen));
       else if (id === 'nachrichten') {

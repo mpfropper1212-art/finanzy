@@ -6,22 +6,15 @@ import { Store, createDefaultData, migrate } from './store.js';
 import { computeLayout, renderSankey } from './sankey.js';
 import { createFlowEditor } from './sankey-editor.js';
 import { createAccountsView, createAccountsEditor, netWorth, monthlyTransferSum } from './accounts.js';
-import { createImmobilienView } from './immobilien.js';
-import { createGerichteView } from './gerichte.js';
 import { createTankenView } from './tanken.js';
 import { createStromView } from './strom.js';
-import { createGymView } from './gym.js';
-import { BEREICHE, GRUPPEN, bereichZu } from './bereiche.js';
-import { createHabitsView } from './habits.js';
+import { BEREICHE, GRUPPEN } from './bereiche.js';
 import { createFreiView } from './frei.js';
-import { createProjekteView } from './projekte.js';
-import { createPdfView } from './pdf-werkzeug.js';
 import { createAutoView } from './auto.js';
 import { VERSION } from './version.js';
 import * as versionen from './versionen.js';
 import { sichtbarerSankey, alleEinblenden } from './sankey-sicht.js';
 import { createSchuldenView } from './schulden.js';
-import { createWochenplanView } from './wochenplan.js';
 import { createGruppenView } from './gruppen.js';
 import { createDashboard } from './dashboard.js';
 import { wortmarke, faviconDataUri, symbolSvg } from './logo.js';
@@ -35,18 +28,11 @@ const store = new Store();
 let flowEditor = null;
 let accountsView = null;
 let accountsEditor = null;
-let immoView = null;
-let gerichteView = null;
 let tankenView = null;
 let stromView = null;
-let gymView = null;
-let habitsView = null;
 let freiView = null;
-let projekteView = null;
-let pdfView = null;
 let autoView = null;
 let schuldenView = null;
-let wochenView = null;
 let gruppenView = null;
 let dashboard = null;
 let activeTab = 'start';
@@ -191,27 +177,6 @@ function enterApp(data) {
   // Beim Pinchen soll die Prozentzahl mitlaufen.
   accountsView.aufZoom(zeigeZoom);
 
-  immoView = createImmobilienView({
-    listHost: $('#immo-list'),
-    formHost: $('#immo-form'),
-    resultHost: $('#immo-result'),
-    chartHost: $('#immo-chart'),
-    store,
-  });
-
-  gerichteView = createGerichteView({
-    listHost: $('#gerichte-liste'),
-    filterHost: $('#gerichte-filter'),
-    formHost: $('#gerichte-form'),
-    statusHost: $('#gerichte-status'),
-    store,
-    planer: {
-      wocheninfo: () => wochenView.wocheninfo(),
-      einplanen: (...args) => wochenView.einplanen(...args),
-    },
-  });
-  gerichteView.ladeGeteilte();
-
   tankenView = createTankenView({
     kpiHost: $('#tank-kpis'),
     chartHost: $('#tank-chart'),
@@ -231,35 +196,10 @@ function enterApp(data) {
     store,
   });
 
-  gymView = createGymView({
-    kpiHost: $('#gym-kpis'),
-    aktivHost: $('#gym-aktiv'),
-    verlaufHost: $('#gym-verlauf'),
-    seiteHost: $('#gym-seite'),
-    store,
-  });
-
-  habitsView = createHabitsView({
-    kalenderHost: $('#habit-kalender'),
-    statHost: $('#habit-stat'),
-    seiteHost: $('#habit-seite'),
-    store,
-  });
-
   freiView = createFreiView({
     host: $('#frei-host'),
     store,
   });
-
-  projekteView = createProjekteView({
-    kpiHost: $('#projekt-kpis'),
-    chartHost: $('#projekt-chart'),
-    listeHost: $('#projekt-liste'),
-    seiteHost: $('#projekt-seite'),
-    store,
-  });
-
-  pdfView = createPdfView({ host: $('#pdf-host'), store });
 
   autoView = createAutoView({
     kpiHost: $('#auto-kpis'),
@@ -267,13 +207,6 @@ function enterApp(data) {
     kostenHost: $('#auto-kosten'),
     seiteHost: $('#auto-seite'),
     store,
-  });
-
-  wochenView = createWochenplanView({
-    planHost: $('#woche-plan'),
-    listeHost: $('#woche-liste'),
-    store,
-    alleGerichte: () => gerichteView.alleGerichte(),
   });
 
   gruppenView = createGruppenView({
@@ -294,7 +227,6 @@ function enterApp(data) {
     host: $('#panel-start'),
     store,
     onOeffne: setTab,
-    onLayout: renderTabs,
   });
 
   $('#sankey-title').value = data.sankey.title;
@@ -305,14 +237,13 @@ function enterApp(data) {
   accountsEditor.renderAll();
   refreshFlowChart();
   renderSzenarien();
-  renderTabs();
   setTab('start');
 }
 
 function leaveApp() {
   store.detach();
   cloud.signOut();
-  flowEditor = accountsEditor = accountsView = immoView = gerichteView = tankenView = stromView = gymView = habitsView = freiView = projekteView = pdfView = autoView = schuldenView = wochenView = gruppenView = dashboard = null;
+  flowEditor = accountsEditor = accountsView = tankenView = stromView = freiView = autoView = schuldenView = gruppenView = dashboard = null;
   $('#app-view').hidden = true;
   $('#login-view').hidden = false;
   $('#accounts-host').replaceChildren();
@@ -393,18 +324,11 @@ function rebuildAll() {
   renderSzenarien();
   flowEditor.renderAll();
   accountsEditor.renderAll();
-  immoView.renderAll();
-  gerichteView.renderAll();
   tankenView.renderAll();
   stromView.renderAll();
-  gymView.renderAll();
-  habitsView.renderAll();
   freiView.renderAll();
-  projekteView.renderAll();
-  pdfView.renderAll();
   autoView.renderAll();
   schuldenView.renderAll();
-  wochenView.renderAll();
   gruppenView.renderAll();
   dashboard.renderAll();
   refreshFlowChart();
@@ -413,23 +337,16 @@ function rebuildAll() {
 
 function setTab(tab) {
   activeTab = tab;
-  renderTabs();
+  renderSeitenleiste();
   for (const b of BEREICHE) $(`#${b.panel}`).hidden = tab !== b.tab;
   $('#panel-start').hidden = tab !== 'start';
   if (tab === 'flow') refreshFlowChart();
   else if (tab === 'accounts') refreshAccounts();
-  else if (tab === 'immo') immoView?.renderAll();
-  else if (tab === 'gerichte') gerichteView?.renderAll();
   else if (tab === 'tanken') tankenView?.renderAll();
   else if (tab === 'strom') stromView?.renderAll();
-  else if (tab === 'gym') gymView?.renderAll();
-  else if (tab === 'habits') habitsView?.renderAll();
   else if (tab === 'frei') freiView?.renderAll();
-  else if (tab === 'projekte') projekteView?.renderAll();
-  else if (tab === 'pdf') pdfView?.renderAll();
   else if (tab === 'auto') autoView?.renderAll();
   else if (tab === 'schulden') schuldenView?.renderAll();
-  else if (tab === 'woche') wochenView?.renderAll();
   else if (tab === 'gruppen') gruppenView?.renderAll();
   else dashboard?.renderAll();
 }
@@ -717,96 +634,47 @@ $('#btn-tidy').addEventListener('click', () => {
   refreshAccounts();
 });
 
-/* --------------------- Reiterleiste und Bereiche --------------------- */
+/* --------------------------- Seitenleiste --------------------------- */
 
-// Die Reiterzeile zeigt nur die Favoriten des Nutzers. Elf Reiter nebeneinander
-// waren schlicht nicht mehr zu überblicken - der Rest hängt im Bereichsmenü.
-function renderTabs() {
-  const leiste = $('#tabs');
+// Alle Bereiche stehen dauerhaft links (auf dem Handy als Leiste oben) - ein
+// Klick, und man ist da. Kein Menü mehr, das man erst aufklappen muss.
+function renderSeitenleiste() {
+  const leiste = $('#seitenleiste');
+  if (!leiste) return;
   leiste.textContent = '';
 
-  const machen = (tab, titel) => {
-    const btn = el('button', { class: 'tab', type: 'button', role: 'tab' }, titel);
-    btn.dataset.tab = tab;
-    if (tab === activeTab) btn.classList.add('is-active');
-    btn.addEventListener('click', () => setTab(tab));
-    leiste.appendChild(btn);
+  const eintrag = (tab, titel, symbol) => {
+    const knopf = el('button', { type: 'button', class: 'leiste-eintrag' });
+    knopf.dataset.tab = tab;
+    if (tab === activeTab) {
+      knopf.classList.add('ist-aktiv');
+      knopf.setAttribute('aria-current', 'page');
+    }
+    const zeichen = el('span', { class: `leiste-symbol dash-symbol dash-${tab}` });
+    zeichen.appendChild(symbolSvg(symbol, { size: 17 }));
+    knopf.append(zeichen, el('span', { class: 'leiste-name' }, titel));
+    knopf.addEventListener('click', () => setTab(tab));
+    return knopf;
   };
 
-  machen('start', 'Start');
-  for (const tab of store.data?.start?.favoriten ?? []) {
-    const b = bereichZu(tab);
-    if (b) machen(b.tab, b.titel);
-  }
-
-  // Ein Bereich, den man gerade offen hat, der aber kein Favorit ist, bekommt
-  // trotzdem einen Reiter - sonst sieht man nicht, wo man ist.
-  if (activeTab !== 'start' && !leiste.querySelector(`[data-tab="${activeTab}"]`)) {
-    const b = bereichZu(activeTab);
-    if (b) machen(b.tab, b.titel);
-  }
-}
-
-function renderBereichsmenue() {
-  const pop = $('#bereiche-pop');
-  pop.textContent = '';
+  leiste.appendChild(eintrag('start', 'Start', 'start'));
 
   for (const gruppe of GRUPPEN) {
     const liste = BEREICHE.filter(b => b.gruppe === gruppe);
     if (!liste.length) continue;
+    const block = el('div', { class: 'leiste-gruppe' });
+    block.appendChild(el('h4', { class: 'leiste-titel' }, gruppe));
+    for (const b of liste) block.appendChild(eintrag(b.tab, b.titel, b.symbol));
+    leiste.appendChild(block);
+  }
 
-    const block = el('div', { class: 'bereiche-gruppe' });
-    block.appendChild(el('h4', {}, gruppe));
-    const gitter = el('div', { class: 'bereiche-gitter' });
-
-    for (const b of liste) {
-      const knopf = el('button', { type: 'button', class: 'bereiche-knopf-eintrag' });
-      const symbol = el('span', { class: `dash-symbol dash-${b.tab}` });
-      symbol.appendChild(symbolSvg(b.symbol, { size: 20 }));
-      const text = el('span', { class: 'bereiche-text' });
-      text.append(el('strong', {}, b.titel), el('span', {}, b.text));
-      knopf.append(symbol, text);
-      knopf.addEventListener('click', () => { bereicheZu(); setTab(b.tab); });
-      gitter.appendChild(knopf);
-    }
-
-    block.appendChild(gitter);
-    pop.appendChild(block);
+  // Auf dem Handy liegt die Leiste quer: den aktiven Bereich in die Mitte
+  // holen. Nur die Leiste scrollt, die Seite selbst bleibt, wo sie ist.
+  const aktiv = leiste.querySelector('.ist-aktiv');
+  if (aktiv && leiste.scrollWidth > leiste.clientWidth) {
+    leiste.scrollLeft = aktiv.offsetLeft - (leiste.clientWidth - aktiv.offsetWidth) / 2;
   }
 }
-
-function bereicheAuf() {
-  renderBereichsmenue();
-  $('#bereiche-pop').hidden = false;
-  $('#btn-bereiche').setAttribute('aria-expanded', 'true');
-}
-
-function bereicheZu() {
-  $('#bereiche-pop').hidden = true;
-  $('#btn-bereiche').setAttribute('aria-expanded', 'false');
-}
-
-$('#btn-bereiche').addEventListener('click', ev => {
-  ev.stopPropagation();
-  if ($('#bereiche-pop').hidden) bereicheAuf();
-  else bereicheZu();
-});
-
-document.addEventListener('click', ev => {
-  if ($('#bereiche-pop').hidden) return;
-  if (ev.target.closest('#bereiche-pop') || ev.target.closest('#btn-bereiche')) return;
-  bereicheZu();
-});
-
-document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') bereicheZu();
-});
-
-/* ------------------------- Immobilien ------------------------- */
-
-$('#btn-immo-add').addEventListener('click', () => immoView?.hinzufuegen());
-$('#btn-immo-copy').addEventListener('click', () => immoView?.duplizieren());
-$('#btn-immo-del').addEventListener('click', () => immoView?.entfernen());
 
 /* --------------------------- Menü --------------------------- */
 
@@ -830,19 +698,17 @@ document.addEventListener('click', ev => {
 function activeSvg() {
   if (activeTab === 'flow') return $('#sankey-host svg');
   if (activeTab === 'accounts') return $('#accounts-host svg');
-  if (activeTab === 'projekte') return $('#projekt-chart svg');
   if (activeTab === 'strom') return $('#strom-chart svg');
   if (activeTab === 'tanken') return $('#tank-chart svg');
-  return $('#immo-chart svg');
+  return null;
 }
 
 function activeName() {
   if (activeTab === 'flow') return store.data.sankey.title || 'geldfluss';
   if (activeTab === 'accounts') return 'kontomodell';
-  if (activeTab === 'projekte') return 'zeitplan';
   if (activeTab === 'strom') return 'stromverbrauch';
   if (activeTab === 'tanken') return 'verbrauch';
-  return `${immoView?.aktiv()?.name || 'immobilie'}-restschuld`;
+  return 'diagramm';
 }
 
 menuPop.addEventListener('click', async ev => {
@@ -952,16 +818,21 @@ $('#btn-theme').addEventListener('click', () => {
   // selbst neu - sichtbar wäre sonst erst die nächste Änderung.
   if (activeTab === 'flow') refreshFlowChart();
   else if (activeTab === 'accounts') refreshAccounts();
-  else if (activeTab === 'immo') immoView?.renderAll();
   else if (activeTab === 'tanken') tankenView?.renderAll();
   else if (activeTab === 'strom') stromView?.renderAll();
-  else if (activeTab === 'gym') gymView?.renderAll();
-  else if (activeTab === 'habits') habitsView?.renderAll();
-  else if (activeTab === 'projekte') projekteView?.renderAll();
 });
 
 theme.anwenden();
 zeigeTheme();
+
+// Die Seitenleiste klebt direkt unter der Kopfzeile. Deren Höhe ändert sich
+// mit der Fensterbreite, deshalb wird sie gemessen statt geraten.
+const kopfzeile = document.querySelector('.topbar');
+if (kopfzeile && 'ResizeObserver' in window) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--kopf-h', `${kopfzeile.offsetHeight}px`);
+  }).observe(kopfzeile);
+}
 $('#favicon').href = faviconDataUri();
 $('#login-marke').appendChild(wortmarke({ size: 56 }));
 $('#btn-brand').appendChild(wortmarke({ size: 24 }));

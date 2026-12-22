@@ -1145,7 +1145,7 @@ button, input, select { font: inherit; color: inherit; }
 .acct-label { cursor: move; }
 .acct-canvas.is-connecting .acct-label { cursor: crosshair; }
 
-@media (max-width: 1040px) {
+@media (max-width: 1250px) {
   .panel { grid-template-columns: minmax(0, 1fr); }
   .editor { position: static; max-height: none; }
 }
@@ -1404,34 +1404,66 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 
-/* --------------------- Bereichsmenü und Reiter --------------------- */
+/* ---------------------------- Seitenleiste ---------------------------- */
 
-.bereiche-knopf { white-space: nowrap; }
+/* Kopfzeile oben, darunter links die Bereiche und rechts der Inhalt. Die
+   Höhe der Kopfzeile setzt app.js in --kopf-h, damit die Leiste genau
+   darunter klebt. */
+.app-koerper { flex: 1; display: flex; align-items: flex-start; min-width: 0; }
+.app-inhalt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-self: stretch; }
 
-/* Volle Breite statt schmalem Dropdown: nur so sind zehn Bereiche mit
-   Beschreibung auch auf dem Handy lesbar. */
-.bereiche-pop {
-  border-bottom: 1px solid var(--border);
+.seitenleiste {
+  flex: none; width: 212px;
+  position: sticky; top: var(--kopf-h, 54px);
+  height: calc(100vh - var(--kopf-h, 54px));
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 14px 10px 20px;
   background: var(--surface);
-  padding: 14px 16px;
-  display: flex; flex-wrap: wrap; gap: 20px;
+  border-right: 1px solid var(--border);
 }
-.bereiche-gruppe { flex: 1 1 280px; min-width: 0; }
-.bereiche-gruppe h4 {
-  margin: 0 0 8px; font-size: 11px; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--muted);
+.leiste-gruppe { display: flex; flex-direction: column; gap: 2px; }
+.leiste-titel {
+  margin: 0 0 4px 9px; font-size: 11px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint);
 }
-.bereiche-gitter { display: flex; flex-direction: column; gap: 4px; }
-.bereiche-knopf-eintrag {
-  display: flex; align-items: flex-start; gap: 10px; text-align: left;
-  padding: 8px; border-radius: 9px; border: 1px solid transparent;
-  background: transparent; color: inherit; cursor: pointer; font: inherit;
-  width: 100%;
+.leiste-eintrag {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 5px 9px 5px 5px;
+  border: 0; border-radius: 9px; background: transparent;
+  color: var(--text-soft); font: inherit; font-size: 14px; text-align: left;
+  cursor: pointer;
 }
-.bereiche-knopf-eintrag:hover { background: var(--surface-2); border-color: var(--border); }
-.bereiche-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.bereiche-text strong { font-size: 13.5px; }
-.bereiche-text span { font-size: 12px; color: var(--muted); }
+.leiste-eintrag:hover { background: var(--surface-2); color: var(--text); }
+.leiste-eintrag:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.leiste-eintrag.ist-aktiv {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--text); font-weight: 600;
+}
+.leiste-symbol.dash-symbol { width: 28px; height: 28px; border-radius: 8px; }
+.leiste-symbol.dash-start { background: color-mix(in srgb, var(--text-soft) 12%, transparent); color: var(--text-soft); }
+.leiste-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  /* Auf dem Handy wäre eine Spalte links zu breit: die Bereiche liegen als
+     wischbare Leiste oben und bleiben beim Scrollen stehen. Die Kopfzeile
+     scrollt dafür mit weg - beides festzuhalten frisst den halben Bildschirm. */
+  .topbar { position: static; }
+  .app-koerper { flex-direction: column; align-items: stretch; }
+  .seitenleiste {
+    width: auto; height: auto; top: 0; z-index: 15;
+    flex-direction: row; gap: 4px;
+    overflow-x: auto; overflow-y: hidden;
+    padding: 7px 10px;
+    border-right: 0; border-bottom: 1px solid var(--border);
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .seitenleiste::-webkit-scrollbar { display: none; }
+  .leiste-gruppe { display: contents; }
+  .leiste-titel { display: none; }
+  .leiste-eintrag { width: auto; flex: none; min-height: 38px; padding: 4px 11px 4px 5px; }
+  .leiste-name { overflow: visible; }
+}
 
 /* ------------------------- Gewohnheiten ------------------------- */
 
@@ -1975,7 +2007,7 @@ button.kal-tag:disabled { cursor: default; }
 
 /* ------------------------------- Auto ------------------------------- */
 
-.dash-auto { background: color-mix(in srgb, #475569 14%, transparent); color: #475569; }
+.dash-auto { background: color-mix(in srgb, #64748b 16%, transparent); color: #64748b; }
 
 .auto-kopf { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .auto-kopf h2 { margin: 0; font-size: 18px; }
