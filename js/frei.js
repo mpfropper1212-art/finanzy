@@ -12,63 +12,37 @@ const TICK_MS = 30000;
 
 export function createFreiWidget({ store, onUebersicht }) {
   const daten = () => store.data.frei;
+  // Bewusst nur eine schmale Zeile: die Zähler sollen auf der Startseite
+  // mitlaufen, aber nicht die Hauptrolle spielen.
   const box = el('section', { class: 'frei-widget' });
 
   function render() {
     clear(box);
+    box.appendChild(el('span', { class: 'frei-widget-titel' }, 'Frei seit'));
 
-    const kopf = el('div', { class: 'habits-kopf' });
-    kopf.appendChild(el('h3', {}, 'Frei seit'));
-    if (onUebersicht) {
-      const mehr = el('button', { class: 'link-btn', type: 'button' }, 'Einstellungen');
-      mehr.addEventListener('click', onUebersicht);
-      kopf.appendChild(mehr);
-    }
-    box.appendChild(kopf);
-
-    const gitter = el('div', { class: 'frei-widget-gitter' });
     const jetzt = new Date();
-
     for (const z of ZAEHLER) {
       const eintrag = daten()[z.id];
       const dauer = dauerSeit(eintrag.seit, jetzt);
-      const text = formatDauerKurz(dauer);
+      const laeuft = Boolean(dauer && !dauer.zukunft);
 
-      const karte = el('div', {
-        class: 'frei-mini' + (dauer && !dauer.zukunft ? ' ist-aktiv' : ''),
+      const chip = el('button', {
+        type: 'button',
+        class: 'frei-chip' + (laeuft ? ' ist-aktiv' : ''),
         style: `--frei: ${z.farbe}`,
+        title: eintrag.seit ? `${z.name} seit ${formatStart(eintrag.seit)}` : `${z.name} einstellen`,
       });
-
-      const titel = el('div', { class: 'frei-mini-kopf' });
-      titel.append(el('span', { class: 'frei-punkt' }), el('span', { class: 'frei-mini-name' }, z.name));
-      karte.appendChild(titel);
-
-      if (eintrag.seit) {
-        karte.append(
-          el('strong', { class: 'frei-mini-wert' }, text.haupt),
-          el('span', { class: 'frei-mini-neben' }, `${text.neben} · seit ${formatStart(eintrag.seit)}`),
-        );
+      chip.append(el('span', { class: 'frei-punkt' }), el('span', { class: 'frei-chip-name' }, z.name));
+      if (laeuft) {
+        const text = formatDauerKurz(dauer);
+        chip.append(el('strong', { class: 'frei-chip-wert' }, text.haupt));
+        if (dauer.tage > 0) chip.append(el('span', { class: 'frei-chip-neben' }, text.neben));
       } else {
-        const aktionen = el('div', { class: 'frei-mini-aktionen' });
-        const startKnopf = el('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, 'Jetzt starten');
-        startKnopf.addEventListener('click', () => {
-          eintrag.seit = lokalZeit();
-          store.commit({ silent: true });
-          render();
-        });
-        aktionen.appendChild(startKnopf);
-        if (onUebersicht) {
-          const datumKnopf = el('button', { class: 'link-btn', type: 'button' }, 'Datum wählen');
-          datumKnopf.addEventListener('click', onUebersicht);
-          aktionen.appendChild(datumKnopf);
-        }
-        karte.append(el('span', { class: 'frei-mini-neben' }, 'Noch nicht gestartet'), aktionen);
+        chip.append(el('span', { class: 'frei-chip-neben' }, dauer?.zukunft ? 'startet bald' : 'nicht gestartet'));
       }
-
-      gitter.appendChild(karte);
+      if (onUebersicht) chip.addEventListener('click', onUebersicht);
+      box.appendChild(chip);
     }
-
-    box.appendChild(gitter);
   }
 
   render();
