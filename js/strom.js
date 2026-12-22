@@ -228,7 +228,7 @@ export function createStromView({ kpiHost, chartHost, tabelleHost, formHost, tar
         a.gesamtTage ? `aus ${a.gesamtTage} Tagen gerechnet` : ''),
       kachel('Kosten je Monat', a.kostenProMonat === null ? '–' : money(Math.round(a.kostenProMonat)),
         a.arbeitProMonat === null
-          ? 'Tarif rechts eintragen'
+          ? (a.proTag === null ? 'zwei Zählerstände nötig' : 'Tarif rechts eintragen')
           : `${money(Math.round(a.arbeitProMonat))} Strom + ${money(Math.round(a.grundpreis))} Grundpreis`),
       kachel('Kosten je Jahr', a.kostenProJahr === null ? '–' : money(Math.round(a.kostenProJahr)),
         a.arbeitspreis ? `${dezimal(a.arbeitspreis * 100, 1)} ct je kWh` : 'Arbeitspreis fehlt'),

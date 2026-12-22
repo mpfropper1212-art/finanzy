@@ -34,7 +34,12 @@ export function zaehleDinge(wert, name = '') {
   }
   if (wert && typeof wert === 'object') {
     let n = 0;
-    for (const [k, v] of Object.entries(wert)) n += zaehleDinge(v, k);
+    for (const [k, v] of Object.entries(wert)) {
+      // data.sankey zeigt nur auf das aktive Szenario, das in data.szenarien
+      // schon gezählt ist – sonst zählte jeder gelöschte Posten doppelt.
+      if (k === 'sankey' && Array.isArray(wert.szenarien)) continue;
+      n += zaehleDinge(v, k);
+    }
     return n;
   }
   return 0;

@@ -94,3 +94,61 @@ export function fitText(text, maxWidth, pxPerChar = 6.6) {
 export function clear(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
+
+// Bereiche, die nach jeder Änderung alles neu zeichnen, reißen dabei das Feld
+// weg, in dem man gerade steht: Tab springt ins Leere, und ein Datum verliert
+// mitten im Tippen den Cursor (Chrome meldet nach Tag und Monat schon eine
+// Änderung). Bei Textfeldern wird deshalb erst neu gezeichnet, wenn der Cursor
+// das Feld verlassen hat. Danach bekommt das Feld an derselben Stelle den
+// Fokus zurück.
+//
+// document.activeElement taugt dafür nicht: Chrome meldet dort während einer
+// Datumseingabe und beim Tab-Wechsel kurz <body>. Deshalb merken wir uns das
+// Feld selbst über focusin/focusout.
+const FOKUSSIERBAR = 'input, select, textarea, button';
+const TIPPFELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea';
+let fokusFeld = null;
+let zeichnetGerade = false;
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusin', e => { fokusFeld = e.target; }, true);
+  document.addEventListener('focusout', e => { if (fokusFeld === e.target) fokusFeld = null; }, true);
+}
+
+export function schonendNeuZeichnen(bereich, zeichnen) {
+  const fertig = () => {
+    if (bereich.__geplant) return;
+    bereich.__geplant = true;
+    // Erst nach dem Wechsel steht fest, wo der Cursor gelandet ist.
+    setTimeout(() => {
+      bereich.__geplant = false;
+      const ziel = document.activeElement !== document.body ? document.activeElement : fokusFeld;
+      const stelle = ziel && bereich.contains(ziel) ? [...bereich.querySelectorAll(FOKUSSIERBAR)].indexOf(ziel) : -1;
+      zeichnetGerade = true;
+      try {
+        zeichnen();
+        const neu = stelle >= 0 ? [...bereich.querySelectorAll(FOKUSSIERBAR)][stelle] : null;
+        if (neu) {
+          neu.focus();
+          // Wie bei Tab: Inhalt markieren, damit man direkt überschreiben kann.
+          try { if (neu.matches(TIPPFELD)) neu.select(); } catch { /* nicht jedes Feld kann markieren */ }
+        }
+      } finally {
+        zeichnetGerade = false;
+      }
+    }, 0);
+  };
+
+  if (zeichnetGerade) return;
+  const feld = fokusFeld;
+  if (!feld || !bereich.contains(feld) || !feld.matches(TIPPFELD)) {
+    fertig();
+    return;
+  }
+  if (feld.__wartet) return;
+  feld.__wartet = true;
+  feld.addEventListener('blur', () => {
+    // Beim Neuzeichnen verschwindet das Feld selbst – das ist kein Verlassen.
+    if (zeichnetGerade) return;
+    fertig();
+  }, { once: true });
+}

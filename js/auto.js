@@ -1,6 +1,6 @@
 // Auto: Stammdaten, Kostenliste und Wartungsplan.
 
-import { el, clear, money } from './util.js';
+import { el, clear, money, schonendNeuZeichnen } from './util.js';
 import { KATEGORIEN, KATEGORIE_IDS, RHYTHMEN, RHYTHMUS_IDS,
   ADAC_PAUSCHALEN } from './auto-daten.js';
 import {
@@ -36,7 +36,7 @@ export function createAutoView({ kpiHost, wartungHost, kostenHost, seiteHost, st
 
   function aenderung() {
     store.commit({ silent: true });
-    renderAll();
+    schonendNeuZeichnen(seiteHost.closest('main') ?? document.body, renderAll);
   }
 
   /* ------------------------------ Kopf ------------------------------ */
@@ -588,13 +588,15 @@ export function createAutoView({ kpiHost, wartungHost, kostenHost, seiteHost, st
   function renderSeite(a) {
     clear(seiteHost);
 
-    seiteHost.appendChild(el('div', { class: 'editor-head' }, 'Fahrzeug'));
+    const fahrzeugKopf = el('div', { class: 'editor-head' });
+    fahrzeugKopf.appendChild(el('h2', {}, 'Fahrzeug'));
+    seiteHost.appendChild(fahrzeugKopf);
 
     const name = el('input', { type: 'text', value: auto().name, 'aria-label': 'Name' });
     name.addEventListener('input', () => { auto().name = name.value; store.commit({ silent: true }); });
     name.addEventListener('change', aenderung);
     const nameRow = el('label', { class: 'feld feld-breit' });
-    nameRow.append(el('span', { class: 'feld-label' }, 'Fahrzeug'), name);
+    nameRow.append(el('span', { class: 'feld-label' }, 'Name'), name);
     seiteHost.appendChild(nameRow);
 
     const paar = el('div', { class: 'auto-paar' });

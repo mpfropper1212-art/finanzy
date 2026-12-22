@@ -53,6 +53,7 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 - **`HUB_ID = 'einnahmen'`:** Graph-Traversierungen im Geldfluss (Löschen in `sankey-editor.js`, Ausblenden in `sankey-sicht.js`) müssen immer an `HUB_ID` stoppen – sonst laufen Einnahmen durch den Knoten hindurch und erfassen alle Ausgaben.
 - **Neuen Bereich anlegen:** Muss an mehreren Stellen verdrahtet werden: `bereiche.js`, `index.html` (`<main>`), `logo.js` (Symbol), `app.js` (Init, `leaveApp`, `rebuildAll`, `setTab`, `btn-theme`, ggf. `activeSvg`/`activeName`; die Seitenleiste liest `bereiche.js` von selbst), `css/style.css` (`.dash-<tab>`-Farbe), `dashboard.js` (Kennzahl), `store.js` (`createDefaultData` + `migrate`).
 - **Dark-Mode-CSS:** Dunkle Tokens stehen in `css/style.css` doppelt (`@media (prefers-color-scheme: dark)` mit `:root:not([data-theme="light"])` und `:root[data-theme="dark"]`) – beide synchron halten.
+- **Neuzeichnen nach Eingaben:** Bereiche, die nach einer Änderung alles neu aufbauen (`renderAll`), reißen sonst das Feld weg, in dem man steht (Tab springt ins Leere, Chrome meldet bei Datumsfeldern schon nach Tag/Monat ein `change`). In Auto und Tanken läuft das deshalb über `schonendNeuZeichnen()` aus `util.js`. Neue Formulare entweder genauso anbinden oder Eingabefelder gar nicht neu aufbauen (Muster `frei.js`).
 - **iOS-Inputs:** Eingabefelder auf Mobilgeräten brauchen mind. `16px` Schriftgröße gegen Auto-Zoom.
 
 ## Offene Baustellen & Hinweise aus dem Code

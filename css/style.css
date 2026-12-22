@@ -1885,7 +1885,8 @@ button.kal-tag:disabled { cursor: default; }
   display: flex; flex-direction: row; align-items: center;
   gap: 9px; cursor: pointer;
 }
-.projekt-schalter input[type="checkbox"] { flex: none; margin: 0; }
+/* width: auto, weil .feld-breit input sonst den Haken auf volle Breite zieht. */
+.projekt-schalter input[type="checkbox"] { flex: none; width: auto; margin: 0; padding: 0; }
 .projekt-schalter span { font-size: 13px; }
 
 @media (max-width: 760px) {
@@ -1933,6 +1934,14 @@ button.kal-tag:disabled { cursor: default; }
 /* Datumsfelder brauchen Mindestbreite, sonst kürzt Safari sie auf das Symbol. */
 .tank-tabelle td:first-child .tabellen-feld { min-width: 118px; }
 .tank-tabelle td:has(.tabellen-feld) { padding: 2px 4px; }
+/* Zahlenfelder nicht unter ihre Ziffern schrumpfen lassen: seit der
+   Seitenleiste ist die Spalte schmaler, und 202300 wurde zu „20230…“. */
+.tank-tabelle .tabellen-feld[type="number"] { min-width: 58px; }
+.tank-tabelle .tabellen-feld[aria-label="Tachostand"] { min-width: 82px; }
+/* iOS zoomt bei Feldern unter 16px beim Antippen in die Seite. */
+@media (max-width: 760px) {
+  .tabellen-feld { font-size: 16px; }
+}
 
 /* ------------------------- PDF verkleinern ------------------------- */
 
@@ -2045,7 +2054,21 @@ button.kal-tag:disabled { cursor: default; }
 .auto-legende-eintrag strong { font-variant-numeric: tabular-nums; }
 .auto-punkt { width: 9px; height: 9px; border-radius: 50%; background: var(--farbe); }
 
+/* Die Kostentabelle ist breiter als ein Handy: seitlich scrollen statt
+   Betrag und Löschknopf abzuschneiden. */
+#auto-kosten { overflow-x: auto; }
+#auto-kosten table { min-width: 480px; }
 .auto-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* HSN und TSN stehen ohne .feld-input-Huelle im Raster - sonst waeren sie
+   ungestylte weisse Browserfelder, die bei schmaler Spalte ueberlaufen. */
+.auto-paar .feld { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.auto-paar input {
+  width: 100%; min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border); border-radius: 7px;
+  background: var(--surface-2);
+}
+.auto-paar input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* Vier Angaben je Wartungsposition - nebeneinander unlesbar, also drei Reihen. */
 .row-wartung {
@@ -2321,28 +2344,25 @@ button.kal-tag:disabled { cursor: default; }
 /* --------------------------- Frei seit --------------------------- */
 
 .frei-widget {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px;
-  padding: 6px 8px 6px 14px;
-  border: 1px solid var(--border); border-radius: 11px;
-  background: var(--surface);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px;
+  padding: 0 2px; font-size: 12px; line-height: 1.3;
 }
 .frei-widget-titel {
-  margin-right: 6px; font-size: 11px; font-weight: 600;
+  margin-right: 2px; font-size: 10.5px; font-weight: 600;
   letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint);
 }
 .frei-chip {
-  display: inline-flex; align-items: baseline; gap: 6px;
-  padding: 5px 10px; border: 0; border-radius: 8px;
-  background: transparent; color: var(--text-soft);
-  font: inherit; font-size: 13px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 6px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text-faint);
+  font: inherit; cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.frei-chip:hover { background: var(--surface-2); color: var(--text); }
+.frei-chip:hover { background: var(--surface-2); color: var(--text-soft); }
 .frei-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.frei-chip .frei-punkt { width: 7px; height: 7px; align-self: center; opacity: .45; }
-.frei-chip.ist-aktiv .frei-punkt { opacity: 1; }
-.frei-chip-wert { color: var(--text); font-weight: 600; }
-.frei-chip-neben { font-size: 12px; color: var(--text-faint); }
+.frei-chip .frei-punkt { width: 6px; height: 6px; opacity: .4; }
+.frei-chip.ist-aktiv .frei-punkt { opacity: .9; }
+.frei-chip-wert { color: var(--text-soft); font-weight: 600; }
 
 .frei-punkt {
   width: 9px; height: 9px; border-radius: 50%;

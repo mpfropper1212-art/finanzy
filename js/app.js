@@ -690,6 +690,11 @@ menuBtn.addEventListener('click', ev => {
   ev.stopPropagation();
   menuPop.hidden = !menuPop.hidden;
   menuBtn.setAttribute('aria-expanded', String(!menuPop.hidden));
+  // Bild-Export nur anbieten, wo gerade ein Diagramm zu sehen ist.
+  const hatDiagramm = Boolean(activeSvg());
+  for (const knopf of menuPop.querySelectorAll('[data-act="export-svg"], [data-act="export-png"], [data-export-trenner]')) {
+    knopf.hidden = !hatDiagramm;
+  }
 });
 document.addEventListener('click', ev => {
   if (!menuPop.hidden && !menuPop.contains(ev.target)) closeMenu();

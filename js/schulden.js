@@ -172,6 +172,8 @@ export function createSchuldenView({ kopfHost, eingabeHost, listeHost, store }) 
     }));
     satz = '';
     aenderung();
+    // Für den nächsten Satz direkt weitertippen können.
+    document.querySelector('.satz-feld')?.focus();
   }
 
   /* ---------------------------- Diktat ---------------------------- */

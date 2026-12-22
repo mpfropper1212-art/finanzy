@@ -206,7 +206,7 @@ export function createGruppenView({ kopfHost, listeHost, seiteHost, store }) {
         ausgleichBox.appendChild(zeile);
       }
       ausgleichBox.appendChild(el('p', { class: 'feld-hinweis' },
-        `${zahlungen.length} ${zahlungen.length === 1 ? 'Zahlung' : 'Zahlungen'} genügen, `
+        (zahlungen.length === 1 ? '1 Zahlung genügt, ' : `${zahlungen.length} Zahlungen genügen, `)
         + 'um alle auszugleichen.'));
     }
     kopfHost.appendChild(ausgleichBox);
@@ -234,7 +234,7 @@ export function createGruppenView({ kopfHost, listeHost, seiteHost, store }) {
       const text = el('div', { class: 'posten-text' });
       text.appendChild(el('span', { class: 'posten-grund' }, a.titel || 'Ohne Titel'));
       text.appendChild(el('span', { class: 'posten-datum' },
-        `${nameVon(gruppe, a.zahlerId)} hat gezahlt · ${teilnehmer.length} von ${gruppe.personen.length} beteiligt · ${datumKurz(a.datum)}`));
+        `${a.zahlerId === gruppe.ichId ? 'Du hast' : nameVon(gruppe, a.zahlerId) + ' hat'} gezahlt · ${teilnehmer.length} von ${gruppe.personen.length} beteiligt · ${datumKurz(a.datum)}`));
       zeile.appendChild(text);
 
       zeile.appendChild(el('span', { class: 'posten-betrag' }, money(Number(a.betrag) || 0)));
@@ -266,7 +266,10 @@ export function createGruppenView({ kopfHost, listeHost, seiteHost, store }) {
     kopf.appendChild(el('h2', {}, 'Wer ist dabei'));
     const neu = el('button', { class: 'btn btn-primary btn-sm', type: 'button' }, '+ Person');
     neu.addEventListener('click', () => {
-      gruppe.personen.push({ id: uid('p'), name: `Person ${gruppe.personen.length + 1}` });
+      const person = { id: uid('p'), name: `Person ${gruppe.personen.length + 1}` };
+      gruppe.personen.push(person);
+      // Wer neu dazukommt, teilt die gerade begonnene Ausgabe mit.
+      if (entwurf && !gruppe.ausgaben.some(a => a.id === entwurf.id)) entwurf.beteiligte.push(person.id);
       aenderung();
     });
     kopf.append(neu);
@@ -275,8 +278,15 @@ export function createGruppenView({ kopfHost, listeHost, seiteHost, store }) {
     for (const p of gruppe.personen) {
       const zeile = el('div', { class: 'row' , style: 'grid-template-columns: 1fr auto 26px' });
       const name = el('input', { type: 'text', value: p.name });
-      name.addEventListener('input', () => { p.name = name.value; store.commit({ silent: true }); });
-      name.addEventListener('change', () => renderAll());
+      // Nicht alles neu aufbauen: sonst geht ein Klick ins nächste Feld verloren.
+      // Nur die Stellen, an denen der Name steht, werden nachgezogen.
+      name.addEventListener('input', () => {
+        p.name = name.value;
+        store.commit({ silent: true });
+        renderKopf();
+        renderListe();
+        for (const ziel of seiteHost.querySelectorAll(`[data-person="${p.id}"]`)) ziel.textContent = p.name;
+      });
 
       const ichKnopf = el('button', {
         type: 'button',
@@ -329,7 +339,7 @@ export function createGruppenView({ kopfHost, listeHost, seiteHost, store }) {
 
     const zahler = el('select');
     for (const p of gruppe.personen) {
-      const opt = el('option', { value: p.id }, p.name);
+      const opt = el('option', { value: p.id, 'data-person': p.id }, p.name);
       if (p.id === e.zahlerId) opt.selected = true;
       zahler.appendChild(opt);
     }
@@ -345,7 +355,7 @@ export function createGruppenView({ kopfHost, listeHost, seiteHost, store }) {
     const chips = el('div', { class: 'tag-chips' });
     for (const p of gruppe.personen) {
       const an = e.beteiligte.includes(p.id);
-      const chip = el('button', { type: 'button', class: 'tag' + (an ? ' is-an' : '') }, p.name);
+      const chip = el('button', { type: 'button', class: 'tag' + (an ? ' is-an' : ''), 'data-person': p.id }, p.name);
       chip.addEventListener('click', () => {
         e.beteiligte = an ? e.beteiligte.filter(id => id !== p.id) : [...e.beteiligte, p.id];
         renderSeite();

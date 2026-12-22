@@ -1,7 +1,7 @@
 // Tanktabelle: je Tankfüllung Datum, Liter, Preis und Tachostand. Alles
 // andere - gefahrene Kilometer, Verbrauch, Preis je Liter - ergibt sich daraus.
 
-import { el, svg, clear, money, uid, isoDatum } from './util.js';
+import { el, svg, clear, money, uid, isoDatum, schonendNeuZeichnen } from './util.js';
 
 const zahl = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -188,7 +188,8 @@ function verbrauchsChart(host, a) {
   clear(host);
   const punkte = a.imZeitraum.filter(z => z.verbrauch !== null);
   if (punkte.length < 2) {
-    host.appendChild(el('p', { class: 'empty' }, 'Ab der zweiten Tankfüllung mit Tachostand erscheint hier der Verlauf.'));
+    // Verbrauch gibt es erst ab der zweiten Füllung, für eine Linie braucht es zwei Werte.
+    host.appendChild(el('p', { class: 'empty' }, 'Ab der dritten Tankfüllung erscheint hier der Verlauf.'));
     return;
   }
 
@@ -401,7 +402,7 @@ export function createTankenView({ kpiHost, chartHost, tabelleHost, formHost, fi
 
   function valueChange() {
     store.commit({ silent: true });
-    renderAll();
+    schonendNeuZeichnen(formHost.closest('main') ?? document.body, renderAll);
   }
 
   function renderKpis(a) {
@@ -645,7 +646,9 @@ export function createTankenView({ kpiHost, chartHost, tabelleHost, formHost, fi
     const feld = (key, label, attrs = {}) => {
       const row = el('label', { class: 'feld' });
       row.appendChild(el('span', { class: 'feld-label' }, label));
-      const input = el('input', { value: entwurf[key] ?? '', ...attrs });
+      // Eine 0 nicht als Wert vorbelegen, sonst tippt man „045“ oder muss sie erst löschen.
+      const leer = attrs.type === 'number' && !zahl(entwurf[key]);
+      const input = el('input', { value: leer ? '' : entwurf[key] ?? '', ...(leer ? { placeholder: '0' } : {}), ...attrs });
       input.addEventListener('input', () => {
         entwurf[key] = attrs.type === 'number' ? input.value : input.value;
       });

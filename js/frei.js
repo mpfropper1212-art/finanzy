@@ -33,13 +33,8 @@ export function createFreiWidget({ store, onUebersicht }) {
         title: eintrag.seit ? `${z.name} seit ${formatStart(eintrag.seit)}` : `${z.name} einstellen`,
       });
       chip.append(el('span', { class: 'frei-punkt' }), el('span', { class: 'frei-chip-name' }, z.name));
-      if (laeuft) {
-        const text = formatDauerKurz(dauer);
-        chip.append(el('strong', { class: 'frei-chip-wert' }, text.haupt));
-        if (dauer.tage > 0) chip.append(el('span', { class: 'frei-chip-neben' }, text.neben));
-      } else {
-        chip.append(el('span', { class: 'frei-chip-neben' }, dauer?.zukunft ? 'startet bald' : 'nicht gestartet'));
-      }
+      // Nur die Hauptzahl, Stunden und Startdatum stehen im Tooltip und im Bereich.
+      chip.append(el('span', { class: 'frei-chip-wert' }, laeuft ? formatDauerKurz(dauer).haupt : '–'));
       if (onUebersicht) chip.addEventListener('click', onUebersicht);
       box.appendChild(chip);
     }
