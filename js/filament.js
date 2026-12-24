@@ -2,13 +2,13 @@
 // im SVG ist ein Millimeter. Gezeichnet ist er von schräg rechts gesehen:
 // Entferntes rückt nach rechts, deshalb sieht man die rechte Scheibe jeder Spule.
 
-import { el, svg, clear, money } from './util.js';
+import { el, svg, clear, money, isoDatum } from './util.js';
 import { symbolSvg } from './logo.js';
 import { downloadJson, readJsonFile, slugFilename } from './export.js';
 import {
   SCHRANK as M, GRIFF_Y, DRUCKER, platzName, allePlaetze, spuleAuf, fuellstand, wickelHoehe,
   belegung, gesamtgewicht, zahlOderNull, saubereSpule, migrateFilament, istBeispiel,
-  verschieben, abziehen, wiegen, ergaenzen,
+  verschieben, abziehen, wiegen, ergaenzen, jeSorte, passtZurSuche, nachkaufliste,
 } from './filament-logik.js';
 
 // Ziel beim Ziehen für Spulen, die nirgends liegen sollen.
@@ -654,15 +654,125 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
 
   /* ----------------------------- Seite ----------------------------- */
 
-  function silicagelZeile(schrank) {
+  // Suchfeld und Filter leben neben dem Neuzeichnen her, damit eine Suche beim
+  // Umräumen stehen bleibt. Gefiltert wird nur durch Verblassen.
+  const suchfeld = el('input', {
+    type: 'search', class: 'fl-suchfeld', placeholder: 'Suchen, z. B. Matte blau',
+    'aria-label': 'Spulen suchen', autocomplete: 'off',
+  });
+  const treffer = el('span', { class: 'fl-leise', role: 'status' });
+  let nurSorte = null;
+
+  function filtern() {
+    const suche = suchfeld.value.trim();
+    const aktiv = Boolean(suche || nurSorte);
+    const gefunden = new Set(L().spulen.filter(s => passtZurSuche(s, suche, nurSorte)).map(s => s.id));
+    for (const k of inhalt.querySelectorAll('[data-spule]')) {
+      k.classList.toggle('ist-weggefiltert', !gefunden.has(k.dataset.spule));
+    }
+    for (const k of inhalt.querySelectorAll('[data-sorte]')) {
+      const an = k.dataset.sorte === nurSorte;
+      k.classList.toggle('is-active', an);
+      k.setAttribute('aria-pressed', String(an));
+    }
+    const orte = L().spulen.filter(s => gefunden.has(s.id)).map(s => platzText(s.platz)).sort();
+    treffer.textContent = !aktiv ? '' : !orte.length ? 'Nichts gefunden'
+      : `${orte.length} gefunden: ${orte.slice(0, 6).join(', ')}${orte.length > 6 ? ' …' : ''}`;
+  }
+  suchfeld.addEventListener('input', filtern);
+
+  function suchleiste() {
+    const leiste = el('div', { class: 'fl-suche' });
+    const sorten = jeSorte(L());
+    if (!sorten.some(([name]) => name === nurSorte)) nurSorte = null;
+    leiste.appendChild(suchfeld);
+    for (const [name, zahl] of sorten) {
+      const k = el('button', { type: 'button', class: 'pill', 'data-sorte': name }, `${name} ${zahl}`);
+      k.addEventListener('click', () => { nurSorte = nurSorte === name ? null : name; filtern(); });
+      leiste.appendChild(k);
+    }
+    leiste.appendChild(treffer);
+    return leiste;
+  }
+
+  function nachkaufKarte() {
+    const e = L().einstellungen;
+    const liste = nachkaufliste(L());
+    const karte = el('section', { class: 'fl-gel-liste', 'aria-label': 'Nachkaufen' });
+    karte.appendChild(el('strong', {}, 'Nachkaufen'));
+    for (const g of liste) {
+      const zeile = el('button', { type: 'button', class: 'fl-zeile fl-kauf' });
+      zeile.append(
+        el('span', { class: 'fl-farbpunkt', style: `background:${g.spule.farbe_hex}` }),
+        el('span', { class: 'fl-kauf-name' }, kurzname(g.spule)),
+        el('span', { class: 'fl-leise' }, `${g.geschaetzt ? 'ca. ' : ''}${gramm(g.rest_g)}`),
+      );
+      zeile.addEventListener('click', () => zeigeDetails(g.spule.id));
+      karte.appendChild(zeile);
+    }
+    if (!liste.length) karte.appendChild(el('span', { class: 'fl-leise' }, 'Von allem ist noch genug da.'));
+
+    const grenze = el('input', { type: 'number', inputmode: 'numeric', min: 0, step: 10, value: e.nachkaufen_unter_g });
+    grenze.addEventListener('change', () => {
+      const g = zahlOderNull(grenze.value);
+      if (g === null) { grenze.value = e.nachkaufen_unter_g; return; }
+      L().einstellungen.nachkaufen_unter_g = g;
+      sichern();
+    });
+    const zeile = el('label', { class: 'fl-grenze' });
+    zeile.append(el('span', {}, 'Auf die Liste unter'), grenze, el('span', {}, 'g'));
+    karte.appendChild(zeile);
+
+    if (liste.length) {
+      karte.appendChild(knopf('Liste kopieren', '', async () => {
+        const text = liste.map(g => `- ${kurzname(g.spule)}`).join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          zeigeToast('Einkaufsliste kopiert.');
+        } catch {
+          window.prompt('Zum Kopieren markieren:', text);
+        }
+      }));
+    }
+    return karte;
+  }
+
+  function klimaZeile(schrank) {
+    const ziel = L().einstellungen.feuchte_ziel_prozent;
     const datum = datumText(schrank.silicagel_getrocknet_am);
-    const zeile = el('div', { class: 'fl-gel' });
-    zeile.append(
-      symbolSvg('silicagel', { size: 20 }),
-      el('strong', {}, schrank.name),
+    const f = schrank.feuchte_prozent;
+    const zuFeucht = f !== null && f > ziel;
+    const zeile = el('button', { type: 'button', class: 'fl-zeile fl-gel' });
+    const text = el('span', { class: 'fl-drucker-text' });
+    text.append(
+      el('strong', { class: zuFeucht ? 'fl-feucht' : '' },
+        `${schrank.name}: ${f === null ? 'Feuchte eintragen' : `${f.toLocaleString('de-DE')} %${zuFeucht ? ' – zu feucht' : ''}`}`),
       el('span', {}, datum ? `Silicagel getrocknet am ${datum}` : 'Silicagel: noch kein Datum'),
     );
+    zeile.append(symbolSvg('silicagel', { size: 20 }), text);
+    zeile.addEventListener('click', () => zeigeKlima(schrank.id));
     return zeile;
+  }
+
+  function zeigeKlima(id) {
+    const schrank = L().schraenke.find(s => s.id === id);
+    const prozent = (text, wert) => feld(text, {
+      type: 'number', inputmode: 'decimal', min: 0, max: 100, step: 'any', value: wert ?? '',
+    });
+    const feuchte = prozent('Luftfeuchte (%)', schrank.feuchte_prozent);
+    const ziel = prozent('Höchstens (%)', L().einstellungen.feuchte_ziel_prozent);
+    const tag = feld('Silicagel getrocknet am', { type: 'date', value: schrank.silicagel_getrocknet_am ?? '' });
+    zeigeDialog(`Schrank ${schrank.name.toLowerCase()}`, 'Feuchte und Silicagel', abschnitt(null, () => {
+      // Der Abgleich mit anderen Geräten kann das Lager inzwischen ersetzt haben.
+      const s = L().schraenke.find(x => x.id === id);
+      s.feuchte_prozent = zahlOderNull(feuchte.input.value);
+      s.silicagel_getrocknet_am = tag.input.value || null;
+      L().einstellungen.feuchte_ziel_prozent = zahlOderNull(ziel.input.value) ?? 20;
+      dialog.close();
+      sichern();
+    }, feuchte.huelle, ziel.huelle, tag.huelle,
+    knopf('Heute getrocknet', '', () => { tag.input.value = isoDatum(new Date()); }),
+    knopf('Speichern', 'btn-primary fl-breit')));
   }
 
   // Spulen außerhalb des Schranks: im Drucker oder gerade ohne Platz.
@@ -714,12 +824,16 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
       inhalt.appendChild(hinweis);
     }
 
+    if (l.spulen.length) inhalt.appendChild(suchleiste());
+
     const seite = el('div', { class: 'fl-seite' });
     seite.appendChild(spulenKarte('Im Drucker', 'Bambu Lab P2S', l.spulen.filter(s => s.platz === DRUCKER), 'Keine Spule eingelegt', DRUCKER));
     const lose = l.spulen.filter(s => s.platz === null);
     if (lose.length) seite.appendChild(spulenKarte('Ohne Platz', 'Nicht im Schrank', lose, '', OHNE_PLATZ));
-    const gel = el('section', { class: 'fl-gel-liste', 'aria-label': 'Silicagel' });
-    for (const s of l.schraenke) gel.appendChild(silicagelZeile(s));
+    if (l.spulen.length) seite.appendChild(nachkaufKarte());
+    const gel = el('section', { class: 'fl-gel-liste', 'aria-label': 'Feuchte und Silicagel' });
+    gel.appendChild(el('strong', {}, 'Feuchte und Silicagel'));
+    for (const s of l.schraenke) gel.appendChild(klimaZeile(s));
     const daten = el('section', { class: 'fl-gel-liste', 'aria-label': 'Daten' });
     const datenKnoepfe = el('div', { class: 'fl-knoepfe' });
     datenKnoepfe.append(knopf('Als Datei sichern', '', exportieren), knopf('Datei einspielen', '', () => dateiFeld.click()));
@@ -764,6 +878,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     const flaeche = el('div', { class: 'fl-flaeche' });
     flaeche.append(seite, rahmen);
     inhalt.appendChild(flaeche);
+    filtern();
   }
 
   return { renderAll };

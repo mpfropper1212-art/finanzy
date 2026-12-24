@@ -75,9 +75,13 @@ Jede Tankfüllung lässt sich **markieren** – Urlaub, Autobahn, Stadt, Anhäng
 
 Die erste Füllung liefert nur den Startpunkt und hat deshalb keinen Verbrauchswert; sie zählt auch nicht in den Gesamtverbrauch hinein. Ein neuer Tachostand muss über dem letzten liegen, sonst wird der Eintrag abgelehnt. Oben stehen die Gesamtwerte, darunter zeigt eine Kurve den Verbrauch je Füllung gegen den Schnitt.
 
-**Filamentlager.** Eine Spule antippen öffnet ihre Angaben: Verbrauch abziehen, wiegen, Platz wechseln, bearbeiten. Umgeräumt wird durch Ziehen auf einen anderen Platz oder auf die Karte „Im Drucker“ – am Handy erst kurz gedrückt halten. Liegt am Ziel schon eine Spule, tauschen beide. Jede Bewegung lässt sich direkt danach rückgängig machen.
+**Filamentlager.** Eine Spule antippen öffnet ihre Angaben: Verbrauch abziehen, wiegen, Platz wechseln, bearbeiten. Umgeräumt wird durch Ziehen auf einen anderen Platz oder auf die Karte „Im Drucker“ – am Handy erst kurz gedrückt halten. Liegt am Ziel schon eine Spule, tauschen beide. Jede Bewegung lässt sich direkt danach rückgängig machen. Darüber sucht ein Feld nach Material, Farbe oder Hersteller; daneben stehen Nachkaufliste (Grenze einstellbar) sowie Feuchte und Silicagel je Schrank.
 
-**Daten-Menü.** Diagramm als SVG oder PNG exportieren, eine Sicherung als JSON herunterladen und wieder einspielen, oder alles auf die Startwerte zurücksetzen.
+**Am Handy.** Über „Teilen → Zum Home-Bildschirm“ liegt Finanzy wie eine App auf dem Handy. Die Zurück-Taste führt durch die zuletzt geöffneten Bereiche.
+
+**Passwort vergessen.** Der Link aus der E-Mail öffnet Finanzy mit einem Formular für das neue Passwort. Damit er dorthin führt, muss die Adresse der Seite in Supabase unter *Authentication → URL Configuration* als *Site URL* und unter *Redirect URLs* eingetragen sein.
+
+**Menü.** Diagramm als SVG oder PNG exportieren, eine Sicherung als JSON herunterladen und wieder einspielen, oder alles auf die Startwerte zurücksetzen.
 
 ## Zeichen und Startseite
 

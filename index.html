@@ -6,6 +6,11 @@
 <title>Finanzy</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" id="favicon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="symbole/finanzy-180.png">
+<meta name="apple-mobile-web-app-title" content="Finanzy">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c2027" media="(prefers-color-scheme: dark)">
 <script>
   /* Vor dem ersten Zeichnen setzen, sonst blitzt kurz das helle Design auf. */
   try {
@@ -24,7 +29,7 @@
     <h1 class="login-title">Finanzy</h1>
     <p class="login-sub">Geldfluss, Konten, Schulden, Auto, Tanken und Strom &#8211; auf allen deinen Geräten.</p>
 
-    <div class="seg" role="tablist">
+    <div class="seg" id="login-wahl" role="tablist">
       <button type="button" class="seg-btn is-active" data-mode="login" role="tab">Anmelden</button>
       <button type="button" class="seg-btn" data-mode="register" role="tab">Konto anlegen</button>
     </div>
@@ -37,7 +42,7 @@
       </label>
 
       <label class="field">
-        <span>Passwort</span>
+        <span id="f-pass-text">Passwort</span>
         <input id="f-pass" name="pass" type="password" autocomplete="current-password" required
                placeholder="Passwort">
       </label>
@@ -53,7 +58,7 @@
       <button id="login-submit" class="btn btn-primary btn-block" type="submit">Anmelden</button>
     </form>
 
-    <p class="forgot">
+    <p class="forgot" id="login-vergessen">
       <button type="button" id="btn-forgot" class="link-btn">Passwort vergessen?</button>
     </p>
 
@@ -85,7 +90,7 @@
       <span id="save-state" class="save-state" aria-live="polite"></span>
       <button class="btn btn-ghost btn-symbol" id="btn-theme" type="button"></button>
       <div class="menu">
-        <button class="btn btn-ghost" id="btn-menu" aria-haspopup="true" aria-expanded="false">Daten &#9662;</button>
+        <button class="btn btn-ghost" id="btn-menu" aria-haspopup="true" aria-expanded="false">Men&uuml; &#9662;</button>
         <div class="menu-pop" id="menu-pop" hidden>
           <button type="button" data-act="export-svg">Diagramm als SVG</button>
           <button type="button" data-act="export-png">Diagramm als PNG</button>
@@ -95,9 +100,10 @@
           <button type="button" data-act="versionen">Frühere Stände …</button>
           <hr>
           <button type="button" data-act="reset">Daten zurücksetzen</button>
+          <button type="button" class="nur-handy" data-act="logout">Abmelden</button>
         </div>
       </div>
-      <button class="btn btn-ghost" id="btn-logout">Abmelden</button>
+      <button class="btn btn-ghost nicht-handy" id="btn-logout">Abmelden</button>
     </div>
   </header>
 
@@ -228,6 +234,7 @@
   <!-- ---- Tanken ---- -->
   <main id="panel-tanken" class="panel" hidden>
     <div class="chart-wrap">
+      <div class="sprung"><button type="button" class="btn btn-primary" data-sprung="tank-form">+ Tankf&uuml;llung</button></div>
       <div id="tank-kpis" class="immo-result"></div>
       <div class="immo-chart-head">Verbrauch je Tankf&uuml;llung</div>
       <div id="tank-chart" class="svg-host"></div>
@@ -255,6 +262,7 @@
   <!-- ---- Strom ---- -->
   <main id="panel-strom" class="panel" hidden>
     <div class="chart-wrap">
+      <div class="sprung"><button type="button" class="btn btn-primary" data-sprung="strom-form">+ Z&auml;hlerstand</button></div>
       <div id="strom-kpis" class="immo-result"></div>
       <div class="immo-chart-head">Verbrauch je Tag im Ablesezeitraum</div>
       <div id="strom-chart" class="svg-host"></div>

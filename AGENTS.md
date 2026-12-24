@@ -1,10 +1,11 @@
 # AGENTS.md – Finanzy
 
 ## Zweck
-Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES-Modulen ohne Build-Schritt, ohne Framework und ohne npm-Abhängigkeiten. Läuft direkt über GitHub Pages aus dem Repo-Root. Aktuelle Version: `js/version.js` (`2.6.0`).
+Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES-Modulen ohne Build-Schritt, ohne Framework und ohne npm-Abhängigkeiten. Läuft direkt über GitHub Pages aus dem Repo-Root. Aktuelle Version: `js/version.js` (`2.7.0`).
 
 ## Ordnerstruktur
 - `index.html` – Login-Maske, App-Shell, alle Bereichs-Panels (`<main id="panel-...">`), Theme-Preload-Skript.
+- `manifest.webmanifest`, `symbole/` – App-Symbol für den Home-Bildschirm (kein Service Worker).
 - `css/style.css` – Gesamtes Styling inkl. Light/Dark-Mode und Mobile-Layout (`< 760px`).
 - `js/` – Alle ES-Module (Einstieg: `js/app.js`).
 - `daten/nachrichten.json` – Täglich per GitHub Action aktualisierte Wirtschaftsmeldungen.
@@ -16,7 +17,7 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 - `app.js` – Bootstrap, Login/Logout, Seitenleiste (`renderSeitenleiste`, am Handy wischbare Leiste oben), Datenmenü (Export/Import/Reset/Versionen), Geldfluss-Szenarien.
 - `store.js` – Zentraler `Store`, `createDefaultData()`, `migrate()`, 400 ms Save-Debounce, `HUB_ID = 'einnahmen'`.
 - `abgleich.js` – DOM-freies Drei-Wege-Zusammenführen (`dreiWege`), Vergleich ohne Schlüsselreihenfolge (`gleich`) und `einspielen()`, das Objekte an Ort und Stelle ändert.
-- `cloud.js` – Supabase Auth & REST direkt per `fetch` (Tabelle `finanzen`; die `gerichte`-Funktionen sind seit 2.4.0 ungenutzt), Token-Refresh, Offline-Backup.
+- `cloud.js` – Supabase Auth & REST direkt per `fetch` (Tabelle `finanzen`), Passwort-Rücksetz-Link (`leseRuecksetzLink`, `setzeNeuesPasswort`), Token-Refresh, Offline-Backup.
 - `vault.js` – Nur noch Lesezugriff (AES-GCM/PBKDF2) zur einmaligen Übernahme alter lokaler Tresore.
 - `versionen.js` – Lokaler Versionsverlauf (`localStorage`, max. 40 Stände) + Lösch-Wächter mit 15 s Undo-Toast.
 - `bereiche.js` – Zentrale Registry aller 9 Bereiche (`BEREICHE`, `GRUPPEN`, `WIDGETS`, `START_VORGABE`).
@@ -26,7 +27,7 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 **Fachbereiche (9 Bereiche in 3 Gruppen):**
 - *Geld:* `sankey.js`, `sankey-editor.js`, `sankey-sicht.js` (Geldfluss-Sankey, Szenarien, probeweises Ausblenden), `accounts.js` (Kontomodell-Graph), `schulden.js` + `schulden-text.js` (regelbasierter Satzparser), `gruppen.js` (Gruppenkasse & Ausgleich).
 - *Alltag:* `tanken.js` (Tanktabelle, Tabellen-Import, Markierungen), `strom.js` (Zählerstände & Tarif), `auto.js` + `auto-logik.js` + `auto-daten.js` (Vollkosten, Wartung, km-Stände).
-- *Alltag, Filamentlager:* `filament.js` + `filament-logik.js` (Schrank maßstäblich als SVG, 1 Einheit = 1 mm; Plätze `Schrank-Reihe-Platz`, `"drucker"` oder `null`). „Datei einspielen“ ergänzt bei `{spulen}` nur (`ergaenzen()`), bei einer vollen Sicherung mit `schraenke` ersetzt es alles. Umräumen per Ziehen (Pointer Events: Maus sofort, Touch nach 260 ms Halten; Ziele tragen `data-ziel`, Quellen `data-spule`). Blickrichtung der Zeichnung ist schräg rechts, Verläufe stehen einmal in `verlaeufe()`. Noch offen: Suche/Filter, Nachkaufliste, Feuchte und Silicagel-Datum bearbeiten.
+- *Alltag, Filamentlager:* `filament.js` + `filament-logik.js` (Schrank maßstäblich als SVG, 1 Einheit = 1 mm; Plätze `Schrank-Reihe-Platz`, `"drucker"` oder `null`). „Datei einspielen“ ergänzt bei `{spulen}` nur (`ergaenzen()`), bei einer vollen Sicherung mit `schraenke` ersetzt es alles. Umräumen per Ziehen (Pointer Events: Maus sofort, Touch nach 260 ms Halten; Ziele tragen `data-ziel`, Quellen `data-spule`). Blickrichtung der Zeichnung ist schräg rechts, Verläufe stehen einmal in `verlaeufe()`. Suche, Nachkaufliste und Klima stehen in `filament.js` (`filtern`, `nachkaufKarte`, `zeigeKlima`).
 - *Gesundheit:* `frei.js` + `frei-logik.js` (Nikotinfrei-/Alkoholfrei-Zähler & Startseiten-Widget).
 - **Stillgelegt in 2.4.0:** Immobilien, Gerichte, Wochenplan, Gewohnheiten, Training, Projektplanung, PDF verkleinern. Die Module sind gelöscht (in der Git-Historie vor 2.4.0 noch vorhanden), ihre Daten reisen über `stillgelegt()` in `store.js` unverändert mit.
 
@@ -57,11 +58,11 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 - **Neuen Bereich anlegen:** Muss an mehreren Stellen verdrahtet werden: `bereiche.js`, `index.html` (`<main>`), `logo.js` (Symbol), `app.js` (Init, `leaveApp`, `rebuildAll`, `setTab`, `btn-theme`, ggf. `activeSvg`/`activeName`; die Seitenleiste liest `bereiche.js` von selbst), `css/style.css` (`.dash-<tab>`-Farbe), `dashboard.js` (Kennzahl), `store.js` (`createDefaultData` + `migrate`).
 - **Dark-Mode-CSS:** Dunkle Tokens stehen in `css/style.css` doppelt (`@media (prefers-color-scheme: dark)` mit `:root:not([data-theme="light"])` und `:root[data-theme="dark"]`) – beide synchron halten.
 - **Neuzeichnen nach Eingaben:** Bereiche, die nach einer Änderung alles neu aufbauen (`renderAll`), reißen sonst das Feld weg, in dem man steht (Tab springt ins Leere, Chrome meldet bei Datumsfeldern schon nach Tag/Monat ein `change`). In Auto und Tanken läuft das deshalb über `schonendNeuZeichnen()` aus `util.js`. Neue Formulare entweder genauso anbinden oder Eingabefelder gar nicht neu aufbauen (Muster `frei.js`).
+- **Adresse:** Der aktive Bereich steht im Hash (`#tanken`), `setTab()` pflegt den Verlauf. Der Hash wird auch vom Passwort-Link benutzt, der beim Start zuerst ausgewertet wird.
 - **iOS-Inputs:** Eingabefelder auf Mobilgeräten brauchen mind. `16px` Schriftgröße gegen Auto-Zoom.
 
 ## Offene Baustellen & Hinweise aus dem Code
 - Keine expliziten `TODO`/`FIXME`-Kommentare im Code vorhanden.
-- **Veraltete Doku/Texte:** In `css/style.css` stehen noch Regeln der stillgelegten Bereiche (`.gym-*`, `.habits-*` etc.); `.habits-kopf` nutzt das Frei-Widget weiter.
-- **Passwort zurücksetzen unvollständig:** Die E-Mail wird verschickt, aber die App wertet den Link (`#access_token…&type=recovery`) nicht aus, es gibt keine Maske für ein neues Passwort.
+- **Passwort zurücksetzen:** Funktioniert nur, wenn die Seitenadresse in Supabase unter Authentication → URL Configuration freigegeben ist. Ob das eingerichtet ist, ist nicht geprüft.
 - **Keine automatisierten Tests:** Reine Logik-Module sind zwar testbar aufgebaut, haben aber noch kein festes Test-Skript.
 - **Persönliche Seed-Daten:** `js/auto-daten.js` enthält konkrete VW-Touran-Daten als Standard-Seed für neue Konten.

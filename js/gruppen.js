@@ -234,7 +234,7 @@ export function createGruppenView({ kopfHost, listeHost, seiteHost, store }) {
     listeHost.appendChild(el('h3', { class: 'dash-ueberschrift' }, 'Ausgaben'));
 
     if (!gruppe.ausgaben.length) {
-      listeHost.appendChild(el('p', { class: 'empty' }, 'Noch nichts eingetragen – rechts die erste Ausgabe erfassen.'));
+      listeHost.appendChild(el('p', { class: 'empty' }, 'Noch nichts eingetragen. Die erste Ausgabe kommt unter „Neue Ausgabe“ rein.'));
       return;
     }
 

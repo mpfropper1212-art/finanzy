@@ -60,19 +60,26 @@ function hideMsg() {
   loginMsg.hidden = true;
 }
 
+// login, register oder neu (neues Passwort über den Link aus der E-Mail).
 function setMode(next) {
   mode = next;
   hideMsg();
-  for (const btn of document.querySelectorAll('.seg-btn')) {
+  const neu = next === 'neu';
+  $('#login-wahl').hidden = neu;
+  $('#login-vergessen').hidden = neu;
+  $('#f-pass-text').textContent = neu ? 'Neues Passwort' : 'Passwort';
+  fUser.readOnly = neu;
+  for (const btn of document.querySelectorAll('.seg-btn[data-mode]')) {
     btn.classList.toggle('is-active', btn.dataset.mode === next);
   }
-  $('#f-pass2-wrap').hidden = next !== 'register';
-  fPass2.required = next === 'register';
-  fPass.autocomplete = next === 'register' ? 'new-password' : 'current-password';
-  submitBtn.textContent = next === 'register' ? 'Konto anlegen' : 'Anmelden';
+  const doppelt = neu || next === 'register';
+  $('#f-pass2-wrap').hidden = !doppelt;
+  fPass2.required = doppelt;
+  fPass.autocomplete = doppelt ? 'new-password' : 'current-password';
+  submitBtn.textContent = neu ? 'Passwort speichern' : next === 'register' ? 'Konto anlegen' : 'Anmelden';
 }
 
-for (const btn of document.querySelectorAll('.seg-btn')) {
+for (const btn of document.querySelectorAll('.seg-btn[data-mode]')) {
   btn.addEventListener('click', () => setMode(btn.dataset.mode));
 }
 
@@ -127,22 +134,38 @@ loginForm.addEventListener('submit', async ev => {
 
   const email = fUser.value.trim();
   const password = fPass.value;
-  if (!email) return showMsg('Bitte eine E-Mail-Adresse eingeben.');
+  if (!email && mode !== 'neu') return showMsg('Bitte eine E-Mail-Adresse eingeben.');
   if (!password) return showMsg('Bitte ein Passwort eingeben.');
-  if (mode === 'register') {
+  if (mode !== 'login') {
     if (password.length < 6) return showMsg('Das Passwort muss mindestens 6 Zeichen haben.');
     if (password !== fPass2.value) return showMsg('Die beiden Passwörter sind nicht gleich.');
   }
 
   submitBtn.disabled = true;
-  const label = submitBtn.textContent;
-  submitBtn.textContent = mode === 'register' ? 'Lege an …' : 'Melde an …';
+  let label = submitBtn.textContent;
+  submitBtn.textContent = mode === 'neu' ? 'Speichere …' : mode === 'register' ? 'Lege an …' : 'Melde an …';
 
   try {
+    if (mode === 'neu') {
+      await cloud.setzeNeuesPasswort(ruecksetzLink, password);
+      // Der Link gilt nur einmal. Hakt es beim Laden, geht es normal weiter.
+      ruecksetzLink = null;
+      label = 'Anmelden';
+      setMode('login');
+      await startSession();
+      zeigeToast('Dein neues Passwort gilt ab jetzt.');
+      return;
+    }
     if (mode === 'register') await cloud.signUp(email, password);
     else await cloud.signIn(email, password);
     await startSession();
   } catch (err) {
+    // Ein abgelaufener Link hilft nicht weiter: zurück zur Anmeldung, wo
+    // „Passwort vergessen“ steht.
+    if (mode === 'neu' && /Link ist abgelaufen/.test(err.message)) {
+      setMode('login');
+      label = 'Anmelden';
+    }
     showMsg(err.message || 'Das hat nicht funktioniert.');
   } finally {
     submitBtn.disabled = false;
@@ -273,7 +296,7 @@ function enterApp(data, cloudStand) {
   accountsEditor.renderAll();
   refreshFlowChart();
   renderSzenarien();
-  setTab('start');
+  setTab(tabAusAdresse(), 'ersetzen');
 }
 
 function leaveApp() {
@@ -289,6 +312,8 @@ function leaveApp() {
   $('#login-view').hidden = false;
   $('#accounts-host').replaceChildren();
   $('#sankey-host').replaceChildren();
+  document.title = 'Finanzy';
+  history.replaceState(null, '', location.pathname + location.search);
   setMode('login');
   fUser.focus();
 }
@@ -377,8 +402,21 @@ function rebuildAll() {
   refreshAccounts();
 }
 
-function setTab(tab) {
+// Der Bereich steht in der Adresse (#tanken). So führt die Zurück-Taste durch
+// Finanzy statt hinaus, und nach dem Neuladen ist man wieder da, wo man war.
+function tabAusAdresse() {
+  const tab = location.hash.slice(1);
+  return BEREICHE.some(b => b.tab === tab) ? tab : 'start';
+}
+
+function setTab(tab, verlauf = 'neu') {
+  const gewechselt = tab !== activeTab;
   activeTab = tab;
+  const titel = BEREICHE.find(b => b.tab === tab)?.titel;
+  document.title = titel ? `${titel} – Finanzy` : 'Finanzy';
+  const adresse = location.pathname + location.search + (tab === 'start' ? '' : `#${tab}`);
+  if (verlauf === 'ersetzen') history.replaceState(null, '', adresse);
+  else if (verlauf === 'neu' && gewechselt) history.pushState(null, '', adresse);
   renderSeitenleiste();
   for (const b of BEREICHE) $(`#${b.panel}`).hidden = tab !== b.tab;
   $('#panel-start').hidden = tab !== 'start';
@@ -392,7 +430,26 @@ function setTab(tab) {
   else if (tab === 'schulden') schuldenView?.renderAll();
   else if (tab === 'gruppen') gruppenView?.renderAll();
   else dashboard?.renderAll();
+  if (gewechselt) window.scrollTo(0, 0);
 }
+
+window.addEventListener('popstate', () => {
+  // Der Link aus der Passwort-E-Mail kann auch in einem offenen Tab landen.
+  if (cloud.leseRuecksetzLink(location.hash)) { location.reload(); return; }
+  if (!store.data) return;
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  document.querySelector('.dialog-huelle')?.remove();
+  setTab(tabAusAdresse(), 'nicht');
+});
+
+// Auf schmalen Bildschirmen stehen die Eingabefelder weit unter der Tabelle.
+document.addEventListener('click', ev => {
+  const ziel = ev.target.closest?.('[data-sprung]')?.dataset.sprung;
+  if (!ziel) return;
+  const form = document.getElementById(ziel);
+  form.closest('.editor').scrollIntoView({ block: 'start' });
+  form.querySelector('input[type="number"]')?.focus({ preventScroll: true });
+});
 
 /* ------------------------- Geldfluss ------------------------- */
 
@@ -684,6 +741,7 @@ $('#btn-tidy').addEventListener('click', () => {
 function renderSeitenleiste() {
   const leiste = $('#seitenleiste');
   if (!leiste) return;
+  const hatteFokus = leiste.contains(document.activeElement);
   leiste.textContent = '';
 
   const eintrag = (tab, titel, symbol) => {
@@ -714,6 +772,7 @@ function renderSeitenleiste() {
   // Auf dem Handy liegt die Leiste quer: den aktiven Bereich in die Mitte
   // holen. Nur die Leiste scrollt, die Seite selbst bleibt, wo sie ist.
   const aktiv = leiste.querySelector('.ist-aktiv');
+  if (hatteFokus) aktiv?.focus({ preventScroll: true });
   if (aktiv && leiste.scrollWidth > leiste.clientWidth) {
     leiste.scrollLeft = aktiv.offsetLeft - (leiste.clientWidth - aktiv.offsetWidth) / 2;
   }
@@ -789,6 +848,8 @@ menuPop.addEventListener('click', async ev => {
         store.commit({ silent: true });
         rebuildAll();
       });
+    } else if (act === 'logout') {
+      await abmelden();
     } else if (act === 'versionen') {
       zeigeVersionen();
     } else if (act === 'reset') {
@@ -805,10 +866,11 @@ menuPop.addEventListener('click', async ev => {
   }
 });
 
-$('#btn-logout').addEventListener('click', async () => {
+async function abmelden() {
   await store.flushNow();
   leaveApp();
-});
+}
+$('#btn-logout').addEventListener('click', abmelden);
 
 /* --------------------------- Datei-Auswahl --------------------------- */
 
@@ -836,12 +898,18 @@ fileInput.addEventListener('change', async () => {
 /* --------------------------- Sonstiges --------------------------- */
 
 let resizeTimer = null;
+let letzteBreite = window.innerWidth;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     if (!store.data) return;
+    // Die Bildschirmtastatur ändert nur die Höhe - dabei nichts neu zeichnen.
+    const breiter = window.innerWidth !== letzteBreite;
+    letzteBreite = window.innerWidth;
     if (activeTab === 'flow') refreshFlowChart();
-    else refreshAccounts();
+    else if (activeTab === 'accounts') refreshAccounts();
+    else if (breiter && !beschaeftigt() && activeTab === 'tanken') tankenView?.renderAll();
+    else if (breiter && !beschaeftigt() && activeTab === 'strom') stromView?.renderAll();
   }, 150);
 });
 
@@ -929,8 +997,20 @@ $('#btn-brand').addEventListener('click', () => setTab('start'));
 
 setMode('login');
 
+// Kommt man über den Link aus der Passwort-E-Mail, geht das vor. Die Schlüssel
+// darin gehören nicht in den Verlauf, deshalb sofort aus der Adresse nehmen.
+const vomLink = cloud.leseRuecksetzLink(location.hash);
+let ruecksetzLink = vomLink?.link ?? null;
+if (vomLink) history.replaceState(null, '', location.pathname + location.search);
+
+if (ruecksetzLink) {
+  setMode('neu');
+  fUser.value = ruecksetzLink.email;
+  fPass.focus();
+} else if (vomLink?.fehler) {
+  showMsg(vomLink.fehler);
 // Eine gespeicherte Sitzung überspringt den Login-Bildschirm.
-if (cloud.restoreSession()) {
+} else if (cloud.restoreSession()) {
   submitBtn.disabled = true;
   showMsg('Lade deine Daten …', 'is-info');
   startSession()

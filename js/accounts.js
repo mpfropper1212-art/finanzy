@@ -378,7 +378,7 @@ export function createAccountsView({ host, store, requestEditor }) {
       layerNodes.appendChild(svg('text', {
         x: width / 2, y: height / 2, 'text-anchor': 'middle',
         fill: 'currentColor', 'font-size': 14, opacity: 0.55,
-      }, 'Noch keine Konten – rechts eines anlegen.'));
+      }, 'Noch keine Konten. Leg mit „+ Konto“ das erste an.'));
       return;
     }
 

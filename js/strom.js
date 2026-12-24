@@ -136,7 +136,8 @@ function verbrauchsChart(host, a) {
     return;
   }
 
-  const width = 800, height = 200;
+  // In echter Breite zeichnen: verkleinert wäre die Schrift am Handy unlesbar.
+  const width = Math.max(300, host.clientWidth || 800), height = 200;
   const pad = { top: 16, right: 14, bottom: 30, left: 52 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
@@ -191,7 +192,7 @@ function verbrauchsChart(host, a) {
     root.appendChild(balken);
 
     // Nicht jede Ablesung beschriften, sonst klebt die Achse zu.
-    if (a.gueltige.length <= 12 || i % Math.ceil(a.gueltige.length / 12) === 0) {
+    if (i % Math.ceil(a.gueltige.length / Math.max(1, Math.floor(plotW / 60))) === 0) {
       root.appendChild(svg('text', {
         x: x + breite / 2, y: height - 10, 'text-anchor': 'middle',
         'font-size': 10, fill: 'currentColor', opacity: 0.55,
@@ -228,7 +229,7 @@ export function createStromView({ kpiHost, chartHost, tabelleHost, formHost, tar
         a.gesamtTage ? `aus ${a.gesamtTage} Tagen gerechnet` : ''),
       kachel('Kosten je Monat', a.kostenProMonat === null ? '–' : money(Math.round(a.kostenProMonat)),
         a.arbeitProMonat === null
-          ? (a.proTag === null ? 'zwei Zählerstände nötig' : 'Tarif rechts eintragen')
+          ? (a.proTag === null ? 'zwei Zählerstände nötig' : 'Tarif noch eintragen')
           : `${money(Math.round(a.arbeitProMonat))} Strom + ${money(Math.round(a.grundpreis))} Grundpreis`),
       kachel('Kosten je Jahr', a.kostenProJahr === null ? '–' : money(Math.round(a.kostenProJahr)),
         a.arbeitspreis ? `${dezimal(a.arbeitspreis * 100, 1)} ct je kWh` : 'Arbeitspreis fehlt'),
@@ -271,7 +272,7 @@ export function createStromView({ kpiHost, chartHost, tabelleHost, formHost, tar
 
     if (!staende().length) {
       tabelleHost.appendChild(el('p', { class: 'empty' },
-        'Noch kein Zählerstand. Trag rechts den ersten ein – ab dem zweiten rechnet die Seite.'));
+        'Noch kein Zählerstand. Trag den ersten unter „Zählerstand erfassen“ ein. Ab dem zweiten rechnet die Seite.'));
       return;
     }
 

@@ -59,6 +59,45 @@ export function gesamtgewicht(lager) {
   };
 }
 
+/** „PLA Matte“ und „PLA Basic“ sind beide PLA. */
+export const sorte = s => s.material.split(/[\s-]/)[0].toUpperCase();
+
+/** Wie viele Spulen es je Sorte gibt, die häufigste zuerst. */
+export function jeSorte(lager) {
+  const zahl = new Map();
+  for (const s of lager.spulen) zahl.set(sorte(s), (zahl.get(sorte(s)) ?? 0) + 1);
+  return [...zahl].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/** Jedes Wort der Suche muss irgendwo vorkommen: „matte blau“ findet beides. */
+export function passtZurSuche(s, suche, nurSorte = null) {
+  if (nurSorte && sorte(s) !== nurSorte) return false;
+  const text = [s.material, s.hersteller, s.farbname, s.notiz, s.platz].join(' ').toLowerCase();
+  return suche.toLowerCase().split(/\s+/).every(wort => text.includes(wort));
+}
+
+/**
+ * Was knapp wird. Gleiche Spulen zählen zusammen: eine fast leere ist egal,
+ * wenn daneben noch eine volle steht. Unbekannte Reste werden nicht geraten.
+ */
+export function nachkaufliste(lager) {
+  const gruppen = new Map();
+  for (const s of lager.spulen) {
+    const schluessel = [s.material, s.hersteller, s.farbname].join('|').toLowerCase();
+    if (!gruppen.has(schluessel)) gruppen.set(schluessel, []);
+    gruppen.get(schluessel).push(s);
+  }
+  return [...gruppen.values()]
+    .filter(g => g.every(s => s.rest_g !== null))
+    .map(g => ({
+      spule: g[0], anzahl: g.length,
+      rest_g: g.reduce((summe, s) => summe + s.rest_g, 0),
+      geschaetzt: g.some(s => s.rest_geschaetzt),
+    }))
+    .filter(g => g.rest_g < lager.einstellungen.nachkaufen_unter_g)
+    .sort((a, b) => a.rest_g - b.rest_g);
+}
+
 /* --------------------------- Aufräumen --------------------------- */
 
 // Number(null) wäre 0 - unbekannt muss aber unbekannt bleiben.

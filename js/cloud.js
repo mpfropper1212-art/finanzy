@@ -75,6 +75,7 @@ function authMessage(json, status) {
     validation_failed: 'Bitte E-Mail und Passwort ausfüllen.',
     over_request_rate_limit: 'Zu viele Versuche. Bitte eine Minute warten.',
     over_email_send_rate_limit: 'Zu viele E-Mails angefordert. Bitte später erneut versuchen.',
+    same_password: 'Das ist dein bisheriges Passwort. Bitte ein anderes wählen.',
     email_not_confirmed: 'Die E-Mail-Adresse ist noch nicht bestätigt.',
   };
   if (map[code]) return map[code];
@@ -85,12 +86,16 @@ function authMessage(json, status) {
   return raw || `Unerwarteter Fehler (${status}).`;
 }
 
-async function post(path, body) {
+async function post(path, body, { method = 'POST', token = null } = {}) {
   let res;
   try {
     res = await fetch(`${BASE}/auth/v1/${path}`, {
-      method: 'POST',
-      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      method,
+      headers: {
+        apikey: KEY,
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(body),
     });
   } catch {
@@ -127,8 +132,50 @@ export async function signIn(email, password) {
   return next;
 }
 
+// Der Link in der E-Mail soll wieder hierher führen. Supabase hält sich nur
+// daran, wenn die Adresse dort unter „Redirect URLs“ freigegeben ist.
 export async function requestPasswordReset(email) {
-  await post('recover', { email });
+  const zurueck = encodeURIComponent(window.location.origin + window.location.pathname);
+  await post(`recover?redirect_to=${zurueck}`, { email });
+}
+
+/**
+ * Wertet aus, was der Link aus der Passwort-E-Mail an die Adresse hängt.
+ * Liefert null, wenn es kein solcher Link ist, sonst { fehler } oder { link }.
+ */
+export function leseRuecksetzLink(hash) {
+  const p = new URLSearchParams(String(hash).replace(/^#/, ''));
+  if (p.get('error') || p.get('error_code')) {
+    return { fehler: 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere unten einen neuen an.' };
+  }
+  if (p.get('type') !== 'recovery' || !p.get('access_token')) return null;
+  let email = '';
+  try {
+    const teil = p.get('access_token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    email = JSON.parse(atob(teil)).email ?? '';
+  } catch { /* nur zur Anzeige, geht auch ohne */ }
+  return {
+    link: {
+      email,
+      access_token: p.get('access_token'),
+      refresh_token: p.get('refresh_token'),
+      expires_in: Number(p.get('expires_in')) || 3600,
+    },
+  };
+}
+
+/** Neues Passwort setzen. Danach ist man damit auch gleich angemeldet. */
+export async function setzeNeuesPasswort(link, password) {
+  let user;
+  try {
+    user = await post('user', { password }, { method: 'PUT', token: link.access_token });
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) {
+      throw new AuthError('Der Link ist abgelaufen. Fordere bitte einen neuen an.');
+    }
+    throw err;
+  }
+  keepSession(toSession({ ...link, user }));
 }
 
 export function signOut() {
@@ -257,36 +304,6 @@ export async function saveData(data, stand) {
   }
   if (!rows?.length) throw new KonfliktError();
   return rows[0].updated_at;
-}
-
-/* --------- Geteilte Gerichte: alle lesen, nur eigene ändern --------- */
-
-const GERICHTE = 'gerichte';
-
-export async function loadGerichte() {
-  const rows = await rest(`${GERICHTE}?select=*&order=created_at.desc&limit=500`);
-  return Array.isArray(rows) ? rows : [];
-}
-
-export async function createGericht(gericht) {
-  const rows = await rest(GERICHTE, {
-    method: 'POST',
-    headers: { Prefer: 'return=representation' },
-    body: { ...gericht, autor: session.user.id },
-  });
-  return rows?.[0] ?? null;
-}
-
-export async function updateGericht(id, felder) {
-  await rest(`${GERICHTE}?id=eq.${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    headers: { Prefer: 'return=minimal' },
-    body: felder,
-  });
-}
-
-export async function deleteGericht(id) {
-  await rest(`${GERICHTE}?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
 
 // Letzter Stand lokal, damit ein Serverausfall mitten im Tippen keine

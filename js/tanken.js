@@ -196,7 +196,8 @@ function verbrauchsChart(host, a) {
     return;
   }
 
-  const width = 800, height = 200;
+  // In echter Breite zeichnen: verkleinert wäre die Schrift am Handy unlesbar.
+  const width = Math.max(300, host.clientWidth || 800), height = 200;
   const pad = { top: 16, right: 14, bottom: 26, left: 48 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
@@ -250,6 +251,14 @@ function verbrauchsChart(host, a) {
     kreis.appendChild(svg('title', {}, `${p.datum}: ${dezimal(p.verbrauch)} l/100 km${beschriftung}`));
     root.appendChild(kreis);
   });
+
+  // Von wann bis wann, sonst sagt die Linie nichts über den Zeitraum.
+  for (const [p, xx, anker] of [[punkte[0], pad.left, 'start'], [punkte.at(-1), width - pad.right, 'end']]) {
+    root.appendChild(svg('text', {
+      x: xx, y: height - 6, 'text-anchor': anker,
+      'font-size': 10.5, fill: 'currentColor', opacity: 0.55,
+    }, p.datum.split('-').reverse().join('.')));
+  }
 
   host.appendChild(root);
 }
@@ -442,7 +451,7 @@ export function createTankenView({ kpiHost, chartHost, tabelleHost, formHost, fi
       kachel('Sprit je Monat', euro(a.spritProMonat),
         a.spritProMonat === null ? '' : `${money(Math.round(a.spritProMonat * 12))} im Jahr`),
       kachel('Fixkosten je Monat', euro(a.fixProMonat),
-        a.fixProJahr ? `${money(Math.round(a.fixProJahr))} im Jahr` : 'rechts eintragen'),
+        a.fixProJahr ? `${money(Math.round(a.fixProJahr))} im Jahr` : 'noch nicht eingetragen'),
       kachel('Alles zusammen', euro(a.gesamtProMonat),
         a.gesamtProJahr === null ? 'je Monat' : `${money(Math.round(a.gesamtProJahr))} im Jahr`),
       kachel('Kosten je km', a.kostenProKm === null ? '–' : `${dezimal(a.kostenProKm, 3)} €`,
@@ -493,7 +502,7 @@ export function createTankenView({ kpiHost, chartHost, tabelleHost, formHost, fi
   function renderTabelle(a) {
     clear(tabelleHost);
     if (!a.zeilen.length) {
-      tabelleHost.appendChild(el('p', { class: 'empty' }, 'Noch keine Tankfüllung erfasst – rechts die erste eintragen.'));
+      tabelleHost.appendChild(el('p', { class: 'empty' }, 'Noch keine Tankfüllung. Trag die erste unter „Tankfüllung erfassen“ ein.'));
       return;
     }
     if (!a.imZeitraum.length) {
