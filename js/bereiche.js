@@ -41,6 +41,11 @@ export const BEREICHE = [
     text: 'Kosten, Kilometer und wann die nächste Wartung fällig ist.',
   },
   {
+    tab: 'filament', panel: 'panel-filament', symbol: 'filament', kennzahl: 'filament', gruppe: 'Alltag',
+    titel: 'Filamentlager',
+    text: 'Dein Filamentschrank von vorn, mit jeder Spule an ihrem Platz.',
+  },
+  {
     tab: 'frei', panel: 'panel-frei', symbol: 'frei', kennzahl: 'frei', gruppe: 'Gesundheit',
     titel: 'Frei seit',
     text: 'Laufende Zähler für Nikotinfrei und Alkoholfrei.',

@@ -55,6 +55,7 @@ export function zusammenfassung(data) {
   teile.push(n(data?.tanken?.eintraege?.length ?? 0, 'Tankfüllung', 'Tankfüllungen'));
   teile.push(n(data?.schulden?.eintraege?.length ?? 0, 'Schuldeneintrag', 'Schuldeneinträge'));
   teile.push(n(data?.auto?.kosten?.length ?? 0, 'Autokosten', 'Autokosten'));
+  teile.push(n(data?.filament?.spulen?.length ?? 0, 'Spule', 'Spulen'));
   return teile.filter(Boolean).join(' · ') || 'leer';
 }
 

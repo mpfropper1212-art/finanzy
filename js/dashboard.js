@@ -6,6 +6,7 @@ import { symbolSvg, wortmarke } from './logo.js';
 import { netWorth } from './accounts.js';
 import { auswerten } from './tanken.js';
 import { auswerten as stromAuswerten } from './strom.js';
+import { belegung, gesamtgewicht } from './filament-logik.js';
 import { auswerten as schuldenAuswerten } from './schulden.js';
 import { salden, ausgleich } from './gruppen.js';
 import { HUB_ID } from './store.js';
@@ -90,6 +91,14 @@ function kennzahlen(data) {
       return {
         wert: `${maxTage} ${maxTage === 1 ? 'Tag' : 'Tage'}`,
         zusatz: teile.join(' · '),
+      };
+    })(),
+    filament: (() => {
+      const { belegt, gesamt } = belegung(data.filament);
+      const g = gesamtgewicht(data.filament);
+      return {
+        wert: `${belegt} von ${gesamt}`,
+        zusatz: `Plätze belegt · ${g.geschaetzt ? 'ca. ' : ''}${dezimal(g.gramm / 1000)} kg`,
       };
     })(),
     strom: {

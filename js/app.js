@@ -8,6 +8,7 @@ import { createFlowEditor } from './sankey-editor.js';
 import { createAccountsView, createAccountsEditor, netWorth, monthlyTransferSum } from './accounts.js';
 import { createTankenView } from './tanken.js';
 import { createStromView } from './strom.js';
+import { createFilamentView } from './filament.js';
 import { BEREICHE, GRUPPEN } from './bereiche.js';
 import { createFreiView } from './frei.js';
 import { createAutoView } from './auto.js';
@@ -30,6 +31,7 @@ let accountsView = null;
 let accountsEditor = null;
 let tankenView = null;
 let stromView = null;
+let filamentView = null;
 let freiView = null;
 let autoView = null;
 let schuldenView = null;
@@ -196,6 +198,8 @@ function enterApp(data) {
     store,
   });
 
+  filamentView = createFilamentView({ host: $('#filament-host'), store });
+
   freiView = createFreiView({
     host: $('#frei-host'),
     store,
@@ -243,7 +247,7 @@ function enterApp(data) {
 function leaveApp() {
   store.detach();
   cloud.signOut();
-  flowEditor = accountsEditor = accountsView = tankenView = stromView = freiView = autoView = schuldenView = gruppenView = dashboard = null;
+  flowEditor = accountsEditor = accountsView = tankenView = stromView = filamentView = freiView = autoView = schuldenView = gruppenView = dashboard = null;
   $('#app-view').hidden = true;
   $('#login-view').hidden = false;
   $('#accounts-host').replaceChildren();
@@ -326,6 +330,7 @@ function rebuildAll() {
   accountsEditor.renderAll();
   tankenView.renderAll();
   stromView.renderAll();
+  filamentView.renderAll();
   freiView.renderAll();
   autoView.renderAll();
   schuldenView.renderAll();
@@ -344,6 +349,7 @@ function setTab(tab) {
   else if (tab === 'accounts') refreshAccounts();
   else if (tab === 'tanken') tankenView?.renderAll();
   else if (tab === 'strom') stromView?.renderAll();
+  else if (tab === 'filament') filamentView?.renderAll();
   else if (tab === 'frei') freiView?.renderAll();
   else if (tab === 'auto') autoView?.renderAll();
   else if (tab === 'schulden') schuldenView?.renderAll();

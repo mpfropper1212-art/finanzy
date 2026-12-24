@@ -6,6 +6,7 @@ import { SEED_AUTO, SEED_KOSTEN, SEED_WARTUNG, SEED_LAUFEND,
   KATEGORIE_IDS, RHYTHMUS_IDS, VOLLKOSTEN_VORGABE } from './auto-daten.js';
 import { BEREICH_IDS, WIDGET_IDS, START_VORGABE } from './bereiche.js';
 import { istLokalZeit } from './frei-logik.js';
+import { beispielLager, migrateFilament } from './filament-logik.js';
 
 export const DATA_VERSION = 2;
 const SAVE_DEBOUNCE_MS = 400;
@@ -67,6 +68,7 @@ export function createDefaultData() {
     start: { ...START_VORGABE, widgets: [...START_VORGABE.widgets], karten: [...START_VORGABE.karten], favoriten: [...START_VORGABE.favoriten] },
     frei: { nikotin: { seit: null }, alkohol: { seit: null } },
     auto: autoVorlage(),
+    filament: beispielLager(),
     strom: { staende: [], tarif: { arbeitspreis: 0.35, grundpreis: 12, abschlag: 0 } },
     tanken: { eintraege: [], zeitraum: 'alle', eigen: { monate: 1, von: '', bis: '' }, ausgeschlosseneTags: [], fixkosten: { versicherung: 0, steuer: 0, wartung: 0, sonstiges: 0 } },
   });
@@ -200,6 +202,7 @@ export function migrate(raw) {
     // Bereiche, die aus der App genommen wurden: ihre Daten reisen unverändert
     // mit, statt beim nächsten Speichern still aus der Cloud zu verschwinden.
     ...stillgelegt(raw),
+    filament: migrateFilament(raw.filament),
     strom: migrateStrom(raw.strom),
     tanken: {
       eintraege: migrateTankungen(raw.tanken?.eintraege),
