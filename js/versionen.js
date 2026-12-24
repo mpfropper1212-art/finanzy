@@ -13,6 +13,9 @@
 
 const MAX_VERSIONEN = 40;
 const ABSTAND_MS = 10 * 60 * 1000;
+// Browser erlauben rund 5 Mio. Zeichen je Seite. Der Verlauf darf nicht alles
+// belegen, sonst passt die Sicherung für den Offline-Fall nicht mehr hinein.
+const MAX_ZEICHEN = 2500000;
 
 // Listen, deren Einträge keine eigenständigen Dinge sind: abgehakte Tage,
 // Merklisten, Markierungen. Die werden beim Zählen übergangen, und auch
@@ -76,8 +79,12 @@ export function lesen(uid) {
 export function ablegen(uid, data, grund) {
   if (!uid || !data) return;
   const liste = lesen(uid);
+  // Denselben Stand nicht zweimal aufheben: sonst verdrängt jedes Öffnen der
+  // App einen echten früheren Stand.
+  if (liste.length && JSON.stringify(liste[liste.length - 1].data) === JSON.stringify(data)) return;
   liste.push({ at: Date.now(), grund, data });
   while (liste.length > MAX_VERSIONEN) liste.shift();
+  while (liste.length > 1 && JSON.stringify(liste).length > MAX_ZEICHEN) liste.shift();
 
   for (;;) {
     try {
@@ -128,6 +135,14 @@ export function createWaechter(uid) {
       vorher = jetzt;
       vorherAnzahl = anzahl;
       return geloescht;
+    },
+
+    // Gleich kommen Änderungen eines anderen Geräts herein. Aufheben, wenn
+    // dabei etwas verschwindet oder beide Seiten etwas geändert hatten.
+    vorFern(data, neu, zusammen) {
+      if (zusammen || zaehleDinge(neu) < zaehleDinge(data)) {
+        ablegen(uid, JSON.parse(JSON.stringify(data)), 'vor dem Abgleich');
+      }
     },
 
     // Nach einem Wiederherstellen gilt der neue Stand als Ausgangspunkt.

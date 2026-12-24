@@ -1,15 +1,16 @@
 # Finanzy
 
-Acht Werkzeuge rund um den eigenen Alltag, als statische Web-App ohne Build-Schritt und ohne Abhängigkeiten. Eine Startseite führt in die Bereiche und zeigt je eine Kennzahl:
+Neun Werkzeuge rund um den eigenen Alltag, als statische Web-App ohne Build-Schritt und ohne Abhängigkeiten. Eine Startseite führt in die Bereiche und zeigt je eine Kennzahl:
 
-- **Geldfluss** – ein Sankey-Diagramm im Finanzfluss-Stil: alle Einnahmequellen laufen in einen Einnahmen-Knoten und von dort in Ausgabenkategorien und deren Unterposten.
-- **Konten** – das eigene Kontomodell: Konten als frei verschiebbare Knoten mit Kontostand, Bank und Notiz, verbunden durch Pfeile mit Beträgen.
-- **Immobilien** – ein Renditerechner für Kapitalanlagen: Kaufnebenkosten, Annuitätendarlehen, Mietrenditen, Cashflow vor und nach Steuern. Beliebig viele Objekte nebeneinander.
-- **Gerichte** – eine Sammlung günstiger, eiweißreicher Gerichte mit Nährwerten, Preis je Portion, Kochzeit sowie Skalen für Kochaufwand und Abwasch. Gerichte lassen sich merken und selbst anlegen; selbst angelegte sind für alle Nutzer sichtbar.
-- **Wochenplan** – Essen für die Woche einteilen; die Einkaufsliste entsteht daraus, mit zusammengerechneten Mengen je Portionenzahl.
-- **Schulden** – wer dir was schuldet und was du schuldest, erfasst über einen ganzen Satz statt über ein Formular.
+- **Geldfluss** – ein Sankey-Diagramm: alle Einnahmequellen laufen in einen Einnahmen-Knoten und von dort in Ausgabenkategorien und deren Unterposten. Mehrere Szenarien nebeneinander.
+- **Konten** – Konten als frei verschiebbare Knoten mit Kontostand, Bank und Notiz, verbunden durch Pfeile mit Beträgen.
+- **Schulden** – wer dir was schuldet und was du schuldest, erfasst über einen ganzen Satz.
 - **Gruppenkasse** – gemeinsame Ausgaben einer Reise oder WG, mit Ausgleichsrechnung am Ende.
-- **Tanken** – eine Tanktabelle: je Füllung Datum, Liter, Preis und Tachostand; Verbrauch, Preis je Liter und Kosten je Kilometer ergeben sich daraus.
+- **Tanken** – je Füllung Datum, Liter, Preis und Tachostand; Verbrauch und Kosten ergeben sich daraus.
+- **Strom** – Zählerstände eintragen, Verbrauch und Kosten werden hochgerechnet.
+- **Auto** – Kosten, Kilometerstände und Wartungsplan.
+- **Filamentlager** – der Filamentschrank maßstäblich gezeichnet, jede Spule an ihrem Platz.
+- **Frei seit** – Zähler für nikotin- und alkoholfreie Zeit.
 
 Alles wird direkt in der Oberfläche eingetippt. Hinter einem Login mit E-Mail und Passwort liegen die Daten in einem eigenen Konto, sodass auf jedem Gerät dieselben Zahlen stehen.
 
@@ -52,30 +53,6 @@ Für eine Umbuchung auf **Verbinden** klicken, dann Quell- und Zielkonto anklick
 
 Die **Beschriftung einer Umbuchung lässt sich frei verschieben**, wenn sie auf einer Linie liegt oder eine andere überdeckt. Weiter entfernte Beschriftungen bekommen eine gestrichelte Linie zu ihrem Pfeil. „Anordnen“ setzt Konten und Beschriftungen wieder auf die Standardpositionen.
 
-**Immobilien.** Oben die angelegten Objekte als Reiter, daneben *+ Immobilie*, *Duplizieren* und *Löschen* – Duplizieren eignet sich, um zwei Finanzierungsvarianten desselben Objekts zu vergleichen. Rechts die Eingaben in fünf Blöcken (Objekt, Kaufpreis und Nebenkosten, Finanzierung, Miete und Bewirtschaftung, Steuer).
-
-Zwei Felder füllen sich von selbst und lassen sich trotzdem überschreiben: Die Wahl des **Bundeslands** setzt die Grunderwerbsteuer, das **Baujahr** den AfA-Satz (2,5 % vor 1925, 2 % bis 2022, 3 % ab 2023).
-
-Berechnet werden Bruttomietrendite (Jahresmiete ÷ Kaufpreis), Nettomietrendite (nach Bewirtschaftung, auf die Gesamtinvestition), Kaufpreisfaktor, Cashflow vor und nach Steuern sowie die Eigenkapitalrendite. Das Darlehen wird als Annuitätendarlehen monatsgenau durchgerechnet; darunter zeigt eine Kurve die Restschuld bis zum Ende der Zinsbindung.
-
-Die Zahlen sind eine Überschlagsrechnung, keine Steuerberatung. Vereinfacht gilt: gezeigt ist jeweils das erste Jahr, die Instandhaltungsrücklage wirkt steuerlich eigentlich erst beim tatsächlichen Ausgeben, und das Mietausfallwagnis mindert den Cashflow, ist aber keine Werbungskostenposition.
-
-**Gerichte.** Die Startdatenbank enthält 48 einfache Gerichte, ausgewählt nach viel Eiweiß für wenig Geld. Jedes bringt Zutatenliste und Schritt-für-Schritt-Anleitung mit, aufklappbar über „Zutaten und Zubereitung". Oben wird gefiltert (Suche, vegan / vegetarisch / mit Fleisch und Fisch, Höchstpreis, Höchstzeit, Mindest-Eiweiß) und sortiert – voreingestellt nach **Eiweiß je Euro**, der Kennzahl, um die es hier geht. Ein Filter auf „Vegetarisch" zeigt vegane Gerichte mit an.
-
-Das Herz merkt ein Gericht; „Nur gemerkte" blendet auf die eigene Auswahl ein. Die gemerkten Gerichte hängen am Konto und sind auf jedem Gerät dieselben.
-
-Die Teller-Abbildungen sind **gezeichnet, keine Fotos**: Fotos müssten gehostet und lizenziert werden, und ein beliebiges Bild wäre irreführender als gar keins. Die Anordnung leitet sich aus dem Namen ab, dasselbe Gericht sieht also immer gleich aus.
-
-Rechts lassen sich eigene Gerichte anlegen. **Diese sind für alle Nutzer der Seite sichtbar** – ein eigenes Gericht kann nur sein Urheber wieder löschen. Die Startgerichte stehen im Code (`js/gerichte-daten.js`) und lassen sich dort erweitern; nur selbst angelegte liegen in der Datenbank.
-
-**Wochenplan.** Sieben Tage mit je einem Platz für Mittag und Abend, dazu die Zahl der Portionen. Rechts entsteht daraus die **Einkaufsliste**: Mengen werden über alle Gerichte und Portionen zusammengerechnet (`250 g Magerquark` dreimal eingeplant werden zu `750 g`), alphabetisch sortiert und zum Abhaken. Zeilen ohne Zahl wie „Salz, Pfeffer" werden gezählt statt addiert.
-
-Jedes Gericht trägt zusätzlich, ob es **warm gemacht werden muss, kalt essbar ist oder beides geht**. Beim Mittagessen steht darum unter der Einkaufsliste, welche Gerichte eine Mikrowelle brauchen – ein Linsensalat geht kalt, eine Bolognese nicht. Im Gerichte-Bereich lässt sich danach filtern.
-
-**Rezept einfügen.** Im Formular unter „Rezept als Text einfügen" lässt sich ein ganzes Rezept hineinkopieren; Name, Zutaten und Schritte werden erkannt und oben eingetragen. Überschriften wie „Zutaten" und „Zubereitung" trennen die Abschnitte, nummerierte Zeilen gelten als Schritte, Zeilen mit Mengenangabe als Zutaten. Nährwerte und Preis bleiben Handarbeit.
-
-Aus einem **Screenshot** geht es über den Umweg des Telefons: auf dem iPhone lange auf den Text im Bild tippen, kopieren, einfügen. Die App selbst liest keine Bilder – dafür bräuchte sie Texterkennung samt Sprachmodell.
-
 **Schulden.** Erfasst wird über einen Satz: *„Max schuldet mir 20 Euro fürs Kino"*. Daraus liest die App Name, Betrag, Richtung, Grund und Datum und zeigt das Ergebnis zur Kontrolle an, bevor es eingetragen wird. Auf dem Handy kann der Satz diktiert werden – entweder über den Aufnahmeknopf oder über das Mikrofon der eigenen Tastatur.
 
 Dahinter steckt **kein Sprachmodell, sondern ein Regelwerk** (`js/schulden-text.js`). Ein Modell bräuchte einen Schlüssel im Browser, der in einem öffentlichen Repo für jeden lesbar wäre; für den engen Satzbau reichen Regeln, und sie laufen ohne Netz, ohne Kosten und ohne dass ein Satz das Gerät verlässt. Erkannt werden unter anderem „schuldet mir", „ich schulde", „hat mir geliehen", „für X bezahlt", „gestern" sowie Beträge mit Komma und Tausenderpunkt.
@@ -98,6 +75,8 @@ Jede Tankfüllung lässt sich **markieren** – Urlaub, Autobahn, Stadt, Anhäng
 
 Die erste Füllung liefert nur den Startpunkt und hat deshalb keinen Verbrauchswert; sie zählt auch nicht in den Gesamtverbrauch hinein. Ein neuer Tachostand muss über dem letzten liegen, sonst wird der Eintrag abgelehnt. Oben stehen die Gesamtwerte, darunter zeigt eine Kurve den Verbrauch je Füllung gegen den Schnitt.
 
+**Filamentlager.** Eine Spule antippen öffnet ihre Angaben: Verbrauch abziehen, wiegen, Platz wechseln, bearbeiten. Umgeräumt wird durch Ziehen auf einen anderen Platz oder auf die Karte „Im Drucker“ – am Handy erst kurz gedrückt halten. Liegt am Ziel schon eine Spule, tauschen beide. Jede Bewegung lässt sich direkt danach rückgängig machen.
+
 **Daten-Menü.** Diagramm als SVG oder PNG exportieren, eine Sicherung als JSON herunterladen und wieder einspielen, oder alles auf die Startwerte zurücksetzen.
 
 ## Zeichen und Startseite
@@ -106,7 +85,7 @@ Das Zeichen ist ein **F**, dessen beide Querbalken keine Striche sind, sondern B
 
 Für Browser-Tab und Home-Bildschirm gibt es dieselbe Form im abgerundeten Quadrat (`blockSvg`). Das ist kein zweites Logo, sondern nötig, weil ein freistehendes Zeichen auf einem bunten Hintergrundbild untergeht. Beides steht in `js/logo.js`; Kopfzeile, Startseite, Login und Favicon greifen auf dieselben Pfade zu.
 
-Die **Startseite** beantwortet zuerst „wie steht der Monat" und dann „wo will ich hin": oben Einnahmen, Ausgaben und was übrig bleibt, dazu ein Balken, wie viel der Einnahmen die Ausgaben auffressen, und ein Satz zur Sparquote. Darunter die fünf Bereiche als Kacheln mit je einer Kennzahl.
+Die **Startseite** beantwortet zuerst „wie steht der Monat" und dann „wo will ich hin": oben Einnahmen, Ausgaben und was übrig bleibt, dazu ein Balken, wie viel der Einnahmen die Ausgaben auffressen, und ein Satz zur Sparquote. Darunter die gewählten Bereiche als Kacheln mit je einer Kennzahl.
 
 ## Nachrichten auf der Startseite
 
@@ -154,7 +133,8 @@ Was das heißt:
 - **Passwort vergessen funktioniert** über „Passwort vergessen?" auf dem Login-Bildschirm.
 - **Die Daten liegen unverschlüsselt in der Datenbank**, geschützt durch die Zugriffsregeln und TLS. Der Betreiber der Datenbank könnte technisch hineinsehen. Das war der bewusste Tausch gegen einen funktionierenden Passwort-Reset.
 - Der im Code stehende `sb_publishable_…`-Schlüssel ist **zur Veröffentlichung gedacht**. Er identifiziert das Projekt, er autorisiert nichts – das tun die Zugriffsregeln. Der `service_role`-Schlüssel darf dagegen niemals in den Code.
-- Scheitert ein Speichervorgang (kein Netz), bleibt der letzte Stand unter `finanzsankey.backup.<id>` im Browser liegen und wird beim nächsten erfolgreichen Speichern wieder entfernt.
+- Scheitert ein Speichervorgang (kein Netz), bleibt der letzte Stand unter `finanzsankey.backup.<id>` im Browser liegen. Er wird hochgeladen, sobald wieder Netz da ist, spätestens beim nächsten Öffnen.
+- **Zwei Geräte überschreiben sich nicht.** Gespeichert wird nur, wenn in der Datenbank noch der Stand liegt, auf dem die Änderung beruht (`updated_at`). Sonst führt `js/abgleich.js` beide Seiten zusammen. Offene Seiten sehen einmal je Minute und beim Zurückkehren nach, ob es Neues gibt.
 
 ### Einrichtung eines eigenen Supabase-Projekts
 
@@ -173,38 +153,6 @@ create policy "Eigene Daten anlegen" on public.finanzen for insert with check (a
 create policy "Eigene Daten aendern" on public.finanzen for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 ```
 
-Für die geteilten Gerichte zusätzlich:
-
-```sql
-create table if not exists public.gerichte (
-  id uuid primary key default gen_random_uuid(),
-  autor uuid not null references auth.users on delete cascade,
-  autor_name text,
-  name text not null check (char_length(name) between 1 and 120),
-  beschreibung text check (beschreibung is null or char_length(beschreibung) <= 1000),
-  art text not null default 'vegetarisch' check (art in ('vegan','vegetarisch','fisch','fleisch')),
-  zutaten text[] not null default '{}' check (array_length(zutaten, 1) is null or array_length(zutaten, 1) <= 40),
-  schritte text[] not null default '{}' check (array_length(schritte, 1) is null or array_length(schritte, 1) <= 40),
-  kcal int not null default 0 check (kcal between 0 and 5000),
-  protein int not null default 0 check (protein between 0 and 500),
-  kh int not null default 0 check (kh between 0 and 1000),
-  fett int not null default 0 check (fett between 0 and 500),
-  preis numeric(6,2) not null default 0 check (preis between 0 and 999),
-  zeit int not null default 0 check (zeit between 0 and 1440),
-  aufwand int not null default 1 check (aufwand between 1 and 5),
-  abwasch int not null default 1 check (abwasch between 1 and 5),
-  created_at timestamptz not null default now()
-);
-alter table public.gerichte enable row level security;
-grant select, insert, update, delete on public.gerichte to authenticated;
-create policy "Gerichte lesen"   on public.gerichte for select to authenticated using (true);
-create policy "Gericht anlegen"  on public.gerichte for insert to authenticated with check (auth.uid() = autor);
-create policy "Eigenes aendern"  on public.gerichte for update to authenticated using (auth.uid() = autor) with check (auth.uid() = autor);
-create policy "Eigenes loeschen" on public.gerichte for delete to authenticated using (auth.uid() = autor);
-```
-
-Anders als bei `finanzen` darf hier jeder jede Zeile **lesen** – das ist der Zweck der geteilten Sammlung. Ändern und löschen kann weiterhin nur, wem die Zeile gehört. Die CHECK-Bedingungen begrenzen, was eine fremde Eingabe anrichten kann.
-
 Zum Schluss unter *Authentication → Email* die Bestätigungsmail abschalten und `BASE` sowie `KEY` oben in `js/cloud.js` eintragen.
 
 ## Aufbau
@@ -215,14 +163,19 @@ css/style.css         Design-Tokens, Light/Dark über prefers-color-scheme
 js/app.js             Bootstrap, Tabs, Datenmenü, Export-Aktionen
 js/cloud.js           Supabase: Anmeldung, Token-Erneuerung, Laden/Speichern
 js/vault.js           Lesezugriff auf den alten lokalen Tresor (nur Übernahme)
+js/abgleich.js        Zusammenführen von Änderungen zweier Geräte
 js/store.js           Zustand, Startdaten, Migration, gebündeltes Speichern
 js/sankey.js          Sankey-Layout und SVG-Rendering
 js/sankey-editor.js   Einnahmen/Ausgaben-Editor und Farbzuweisung
 js/accounts.js        Kontengraph (Ziehen, Verbinden) und dessen Editor
-js/immobilien.js      Immobilienrechner: Berechnung, Kennzahlen, Tilgungskurve
-js/gerichte.js        Gerichte: Filter, Karten, Merken, Formular
-js/gerichte-daten.js  Startdatenbank der Gerichte
 js/tanken.js          Tanktabelle: Auswertung, Verbrauchskurve, Eingabe
+js/strom.js           Zählerstände und Tarif
+js/auto*.js           Auto: Ansicht, Rechenlogik, Startdaten
+js/filament*.js       Filamentlager: Ansicht und Logik
+js/frei*.js           Zähler für nikotin- und alkoholfreie Zeit
+js/schulden*.js       Schulden und Satzparser
+js/gruppen.js         Gruppenkasse und Ausgleich
+js/versionen.js       Frühere Stände und Rückgängig
 js/dashboard.js       Startseite mit den Bereichskacheln
 js/logo.js            Wortmarke, Bereichssymbole und Favicon als Inline-SVG
 js/export.js          SVG-, PNG- und JSON-Download

@@ -22,6 +22,14 @@ export class OfflineError extends Error {
   }
 }
 
+/** Der Stand in der Cloud ist neuer als der, auf dem die Änderung beruht. */
+export class KonfliktError extends Error {
+  constructor() {
+    super('Die Daten wurden inzwischen auf einem anderen Gerät geändert.');
+    this.name = 'KonfliktError';
+  }
+}
+
 let session = null;
 
 export function restoreSession() {
@@ -89,7 +97,13 @@ async function post(path, body) {
     throw new OfflineError();
   }
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new AuthError(authMessage(json, res.status));
+  // Ein Aussetzer des Servers sagt nichts über die Anmeldung aus.
+  if (res.status >= 500) throw new OfflineError();
+  if (!res.ok) {
+    const fehler = new AuthError(authMessage(json, res.status));
+    fehler.status = res.status;
+    throw fehler;
+  }
   return json;
 }
 
@@ -130,15 +144,33 @@ export function signOut() {
 
 // Zugriffstoken laufen nach einer Stunde ab; rechtzeitig erneuern, sonst
 // scheitert mitten im Tippen der nächste Speichervorgang.
+const laeuftAb = s => Math.floor(Date.now() / 1000) >= s.expires_at - 60;
+let erneuerung = null;
+
 async function freshToken() {
   if (!session) throw new AuthError('Nicht angemeldet.');
-  if (Math.floor(Date.now() / 1000) < session.expires_at - 60) return session.access_token;
+  if (!laeuftAb(session)) return session.access_token;
 
+  // Ein zweiter offener Tab hat vielleicht schon erneuert. Jeder
+  // Erneuerungsschlüssel gilt nur einmal, der alte würde beide abmelden.
+  try {
+    const andere = JSON.parse(localStorage.getItem(SESSION_KEY));
+    if (andere?.user?.id === session.user.id && !laeuftAb(andere)) {
+      session = andere;
+      return session.access_token;
+    }
+  } catch { /* dann eben selbst erneuern */ }
+
+  erneuerung ??= erneuere().finally(() => { erneuerung = null; });
+  return erneuerung;
+}
+
+async function erneuere() {
   let json;
   try {
     json = await post('token?grant_type=refresh_token', { refresh_token: session.refresh_token });
   } catch (err) {
-    if (err instanceof OfflineError) throw err;
+    if (err instanceof OfflineError || err.status === 429) throw new OfflineError();
     keepSession(null);
     throw new AuthError('Die Sitzung ist abgelaufen. Bitte neu anmelden.');
   }
@@ -152,6 +184,7 @@ async function freshToken() {
 }
 
 async function rest(path, { method = 'GET', body, headers } = {}) {
+  const inhalt = body === undefined ? undefined : JSON.stringify(body);
   const token = await freshToken();
   let res;
   try {
@@ -163,7 +196,10 @@ async function rest(path, { method = 'GET', body, headers } = {}) {
         'Content-Type': 'application/json',
         ...headers,
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: inhalt,
+      // Wird die Seite gerade verlassen, soll das Speichern trotzdem noch
+      // ankommen. Browser erlauben das nur bis 64 KB.
+      keepalive: document.visibilityState === 'hidden' && (inhalt?.length ?? 0) < 50000,
     });
   } catch {
     throw new OfflineError();
@@ -174,23 +210,53 @@ async function rest(path, { method = 'GET', body, headers } = {}) {
   }
   if (!res.ok) {
     const json = await res.json().catch(() => ({}));
-    throw new Error(authMessage(json, res.status));
+    const fehler = new Error(authMessage(json, res.status));
+    fehler.status = res.status;
+    throw fehler;
   }
   if (res.status === 204) return null;
   return res.json().catch(() => null);
 }
 
+/** Daten samt Zeitstempel, oder null für ein neues Konto. */
 export async function loadData() {
-  const rows = await rest(`${TABLE}?select=data`);
-  return rows?.[0]?.data ?? null;
+  const rows = await rest(`${TABLE}?select=data,updated_at`);
+  const zeile = rows?.[0];
+  return zeile?.data ? { data: zeile.data, stand: zeile.updated_at } : null;
 }
 
-export async function saveData(data) {
-  await rest(TABLE, {
-    method: 'POST',
-    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: { user_id: session.user.id, data, updated_at: new Date().toISOString() },
-  });
+/** Nur der Zeitstempel - billig genug, um regelmäßig nachzusehen. */
+export async function loadStand() {
+  const rows = await rest(`${TABLE}?select=updated_at`);
+  return rows?.[0]?.updated_at ?? null;
+}
+
+/**
+ * Speichert nur, wenn in der Cloud noch der Stand liegt, den wir kennen.
+ * Sonst KonfliktError, statt fremde Änderungen zu überschreiben.
+ * Gibt den neuen Zeitstempel zurück.
+ */
+export async function saveData(data, stand) {
+  const zeile = { data, updated_at: new Date().toISOString() };
+  const headers = { Prefer: 'return=representation' };
+  const id = session?.user?.id;
+  let rows;
+  if (stand === null) {
+    try {
+      rows = await rest(`${TABLE}?select=updated_at`, {
+        method: 'POST', headers, body: { user_id: id, ...zeile },
+      });
+    } catch (err) {
+      if (err.status === 409) throw new KonfliktError();
+      throw err;
+    }
+  } else {
+    rows = await rest(
+      `${TABLE}?user_id=eq.${id}&updated_at=eq.${encodeURIComponent(stand)}&select=updated_at`,
+      { method: 'PATCH', headers, body: zeile });
+  }
+  if (!rows?.length) throw new KonfliktError();
+  return rows[0].updated_at;
 }
 
 /* --------- Geteilte Gerichte: alle lesen, nur eigene ändern --------- */
@@ -227,15 +293,19 @@ export async function deleteGericht(id) {
 // Eingaben kostet. Wird beim nächsten erfolgreichen Speichern überflüssig.
 const backupKey = () => `finanzsankey.backup.${session?.user?.id}`;
 
-export function writeBackup(data) {
+// `basis` und `stand` sagen, worauf die Änderungen beruhen. Damit lassen sie
+// sich beim nächsten Start sauber mit der Cloud zusammenführen.
+export function writeBackup(data, { basis = null, stand = null } = {}) {
+  if (!session) return;
   try {
-    localStorage.setItem(backupKey(), JSON.stringify({ data, at: Date.now() }));
+    localStorage.setItem(backupKey(), JSON.stringify({ data, basis, stand, at: Date.now() }));
   } catch { /* Speicher voll oder gesperrt - kein Grund abzubrechen */ }
 }
 
 export function readBackup() {
   try {
-    return JSON.parse(localStorage.getItem(backupKey()))?.data ?? null;
+    const b = JSON.parse(localStorage.getItem(backupKey()));
+    return b?.data ? b : null;
   } catch {
     return null;
   }

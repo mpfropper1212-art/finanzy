@@ -106,7 +106,7 @@ export function createSchuldenView({ kopfHost, eingabeHost, listeHost, store }) 
         title: hoert ? 'Aufnahme beenden' : 'Sprechen',
         'aria-label': hoert ? 'Aufnahme beenden' : 'Sprechen',
       }, hoert ? '■' : '●');
-      mikro.addEventListener('click', () => (hoert ? stoppen() : starten(feld)));
+      mikro.addEventListener('click', () => (hoert ? stoppen() : starten()));
       zeile.appendChild(mikro);
     }
 
@@ -178,7 +178,7 @@ export function createSchuldenView({ kopfHost, eingabeHost, listeHost, store }) 
 
   /* ---------------------------- Diktat ---------------------------- */
 
-  function starten(feld) {
+  function starten() {
     if (!ERKENNER) return;
     erkennung = new ERKENNER();
     erkennung.lang = 'de-DE';
@@ -188,7 +188,9 @@ export function createSchuldenView({ kopfHost, eingabeHost, listeHost, store }) 
     erkennung.onresult = ev => {
       // Zwischenergebnisse direkt anzeigen, damit man beim Sprechen mitliest.
       satz = [...ev.results].map(r => r[0].transcript).join(' ').trim();
-      feld.value = satz;
+      // Der Start der Aufnahme baut die Eingabe neu, also das aktuelle Feld suchen.
+      const jetzt = eingabeHost.querySelector('.satz-feld');
+      if (jetzt) jetzt.value = satz;
       zeigeVorschau();
     };
     erkennung.onerror = ev => {

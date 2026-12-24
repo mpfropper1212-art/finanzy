@@ -418,7 +418,7 @@ button, input, select { font: inherit; color: inherit; }
 .login-sub { text-align: center; }
 
 /* ---------- Dashboard ---------- */
-.panel-voll { grid-template-columns: minmax(0, 1fr); }
+.panel-voll { grid-template-columns: minmax(0, 1fr); align-content: start; }
 
 .dash-kopf {
   padding: 26px 2px 10px;
@@ -2456,28 +2456,34 @@ button.kal-tag:disabled { cursor: default; }
 /* Der Schrank ist weiß, auch im dunklen Modus - dort nur etwas gedimmt. */
 .fl-schrank { display: block; width: 100%; height: auto; overflow: visible; }
 .fl-korpus { fill: #f4f3ee; stroke: #c4c1b5; }
-.fl-innen { fill: #e4e1d7; }
 .fl-schatten { fill: #000; opacity: .07; }
-.fl-stange { fill: #d9b382; stroke: #b08a58; }
-.fl-glanz { fill: #fff; opacity: .3; }
+.fl-stange { fill: url(#fl-v-stange); stroke: #9a7443; stroke-width: .8; }
+.fl-stange-hinten { fill: #b9945f; opacity: .75; }
 .fl-druckteil { fill: #e8762c; }
 .fl-halter { fill: #1f1f22; }
 .fl-tuer { fill: #fff; stroke: #c4c1b5; }
+.fl-tuer-innen { fill: url(#fl-v-tuer); stroke: #c4c1b5; }
 .fl-griff { fill: #c9a26b; stroke: #a17c48; }
-.fl-kern { fill: #6a7079; }
 /* Die Kante hält weißes und transparentes Filament sichtbar. */
 .fl-wickel { stroke: #3f444b; stroke-opacity: .55; }
-.fl-lage { stroke: #000; stroke-opacity: .1; }
-.fl-rand { fill: #3f444b; }
+.fl-lage { fill: none; stroke: #000; stroke-opacity: .13; }
+.fl-kante { fill: #1b1d21; }
+.fl-scheibe { fill: url(#fl-v-scheibe); stroke: #7d848e; stroke-width: 1.1; }
+.fl-scheibe-innen { fill: url(#fl-v-innen); }
+.fl-schimmer { opacity: .34; }
+.fl-nabe { fill: #2a2d32; stroke: #6d747e; stroke-width: .8; }
+.fl-loch { fill: #0f1113; }
+.fl-schild-schatten { fill: #000; opacity: .22; }
 /* Außerhalb des hellen Schranks braucht der dunkle Rand eine Kante. */
-.fl-drucker-spule .fl-rand { stroke: var(--text-faint); }
+.fl-drucker-spule .fl-kante, .fl-geist-spule .fl-kante { stroke: #7d848e; stroke-width: 1; }
+.fl-verlaeufe { position: absolute; }
 .fl-schild { fill: #fff; stroke: #3f444b; stroke-opacity: .35; }
-.fl-schrank text, .fl-drucker-spule text { text-anchor: middle; dominant-baseline: central; fill: #1d2126; }
+.fl-schrank text, .fl-drucker-spule text, .fl-geist-spule text { text-anchor: middle; dominant-baseline: central; fill: #1d2126; }
 .fl-material { font-weight: 700; }
 .fl-rest { font-weight: 500; }
 .fl-balken { fill: #d8dbe0; }
 .fl-balken-voll { fill: #3f444b; }
-.fl-leer { fill: #fff; fill-opacity: .3; stroke: #8d8a7d; stroke-dasharray: 6 5; }
+.fl-leer { fill: #fff; fill-opacity: .22; stroke: #9a9789; stroke-dasharray: 5 6; }
 .fl-schrank .fl-leer-name { font-size: 15px; fill: #5f5c51; }
 .fl-schrank .fl-nummer { font-size: 12px; font-weight: 600; fill: #6b685d; }
 
@@ -2486,6 +2492,32 @@ button.kal-tag:disabled { cursor: default; }
 .fl-platz { outline: none; }
 .fl-platz:hover .fl-flaeche-tipp { fill: #fff; fill-opacity: .35; }
 .fl-platz:focus-visible .fl-flaeche-tipp { stroke: #2f6feb; stroke-width: 4; }
+
+/* Ziehen: Quelle verblasst, Ziel leuchtet, die Spule hängt am Zeiger. */
+.fl-ziehhinweis { margin: 10px 0 0; text-align: center; }
+[data-spule] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fl-spule-innen { transition: transform .16s ease; }
+@media (hover: hover) {
+  .fl-platz[data-spule], .fl-zeile { cursor: grab; }
+  .fl-platz:hover .fl-spule-innen { transform: translateY(-5px); }
+}
+.ist-gezogen .fl-spule { opacity: .22; }
+.fl-platz.ist-ziel .fl-flaeche-tipp { fill: #2f6feb; fill-opacity: .25; stroke: #2f6feb; stroke-width: 3; }
+.fl-drucker.ist-ziel { outline: 3px solid var(--accent); }
+body.fl-zieht, body.fl-zieht * { cursor: grabbing !important; }
+body.fl-zieht .toast { pointer-events: none; opacity: .3; }
+.fl-geist {
+  position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center;
+}
+.fl-geist-spule { width: 100%; overflow: visible; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .4)); rotate: -4deg; scale: 1.08; }
+.fl-geist-text {
+  position: absolute; top: calc(100% + 10px); white-space: nowrap; padding: 4px 10px; border-radius: 8px;
+  background: var(--text); color: var(--surface); font-size: 13px; font-weight: 600;
+}
+.fl-geist-text:empty { display: none; }
+.ist-gelandet .fl-spule-innen { animation: fl-landen .32s ease-out; }
+@keyframes fl-landen { from { transform: translateY(-16px); } 65% { transform: translateY(3px); } to { transform: none; } }
 
 .fl-dialog {
   width: min(480px, calc(100% - 24px)); max-height: 88dvh; overflow-y: auto; padding: 18px;
@@ -2531,7 +2563,7 @@ button.kal-tag:disabled { cursor: default; }
 .fl-tuer-offen { transition: opacity .2s; }
 .fl-schrank.ist-zu .fl-tuer-zu { transform: scaleX(1); }
 .fl-schrank.ist-zu .fl-tuer-offen { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .fl-tuer-zu, .fl-tuer-offen { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fl-tuer-zu, .fl-tuer-offen, .fl-spule-innen { transition: none; animation: none; } }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .fl-schrank { filter: brightness(.88); }

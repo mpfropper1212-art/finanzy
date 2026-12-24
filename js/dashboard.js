@@ -50,7 +50,7 @@ function kennzahlen(data) {
     },
     konten: {
       wert: money(Math.round(netWorth(data.accounts))),
-      zusatz: `${data.accounts.nodes.length} Konten`,
+      zusatz: data.accounts.nodes.length === 1 ? '1 Konto' : `${data.accounts.nodes.length} Konten`,
     },
     gruppen: (() => {
       const g = data.gruppen.items.find(x => x.id === data.gruppen.activeId) ?? data.gruppen.items[0];
@@ -58,9 +58,10 @@ function kennzahlen(data) {
       const liste = salden(g);
       const ich = liste.find(p => p.id === g.ichId);
       const gesamt = g.ausgaben.reduce((s, a) => s + (Number(a.betrag) || 0), 0);
+      const offen = ausgleich(liste).length;
       return {
         wert: ich ? money(Math.round(ich.saldo * 100) / 100) : money(Math.round(gesamt * 100) / 100),
-        zusatz: `${g.name} · ${money(Math.round(gesamt))} · ${ausgleich(liste).length} Zahlungen offen`,
+        zusatz: `${g.name} · ${money(Math.round(gesamt))} · ${offen === 1 ? '1 Zahlung' : `${offen} Zahlungen`} offen`,
       };
     })(),
     schulden: {

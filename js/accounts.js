@@ -124,7 +124,7 @@ export function createAccountsView({ host, store, requestEditor }) {
     root.append(defs, layerLinks, layerNodes);
     host.appendChild(root);
 
-    host.addEventListener('wheel', onWheel, { passive: false });
+    root.addEventListener('wheel', onWheel, { passive: false });
     root.addEventListener('pointerdown', onPointerDown);
     root.addEventListener('pointermove', onPointerMove);
     root.addEventListener('pointerup', onPointerUp);

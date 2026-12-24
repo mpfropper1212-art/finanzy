@@ -214,7 +214,8 @@ export function kmVerlauf(auto, tankEintraege = []) {
 
   for (const e of tankEintraege) {
     const km = zahl(e.tacho);
-    if (!e.datum || km <= 0) continue;
+    // Zweimal am selben Tag getankt: der höhere Stand ist der spätere.
+    if (!e.datum || km <= 0 || (punkte.get(e.datum)?.km ?? 0) > km) continue;
     punkte.set(e.datum, { datum: e.datum, km, quelle: 'tanken' });
   }
   for (const s of auto?.kmStaende ?? []) {

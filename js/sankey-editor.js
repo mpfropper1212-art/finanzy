@@ -20,6 +20,9 @@ const incomeFlows = data => data.sankey.flows.filter(f => f.to === HUB_ID);
 const expenseFlows = data => data.sankey.flows.filter(f => f.from === HUB_ID);
 const childFlows = (data, id) => data.sankey.flows.filter(f => f.from === id);
 
+// Auf Cent runden, sonst steht nach 0,10 + 0,20 ein 0.30000000000000004 im Feld.
+const summe = flows => Math.round(flows.reduce((s, f) => s + (Number(f.amount) || 0), 0) * 100) / 100;
+
 // Der Einnahmen-Knoten bleibt immer stehen, auch wenn gerade nichts an ihm hängt.
 function pruneNodes(data) {
   const referenced = new Set([HUB_ID]);
@@ -68,22 +71,21 @@ export function createFlowEditor({ incomeHost, expenseHost, colorHost, store, re
     for (const flow of expenseFlows(data())) {
       const subs = childFlows(data(), flow.to);
       if (!subs.length) continue;
-      flow.amount = subs.reduce((s, f) => s + Number(f.amount), 0);
+      flow.amount = summe(subs);
     }
   }
 
   // Summen hängen an Beträgen, die im Feld geändert werden - sie werden im Text
   // nachgezogen, statt die Zeilen unter dem Cursor neu zu bauen.
   function refreshTotals() {
-    const sum = flows => flows.reduce((s, f) => s + Number(f.amount), 0);
     const sicht = sichtbarerSankey(data().sankey);
     const zeile = (alle, sichtbar) => (alle === sichtbar
       ? `Summe ${money(alle)}`
       : `Summe ${money(alle)} · ohne Ausgeblendete ${money(sichtbar)}`);
     incomeHost.querySelector('[data-sum]')?.replaceChildren(
-      zeile(sum(incomeFlows(data())), sicht.nachher.ein));
+      zeile(summe(incomeFlows(data())), sicht.nachher.ein));
     expenseHost.querySelector('[data-sum]')?.replaceChildren(
-      zeile(sum(expenseFlows(data())), sicht.nachher.aus));
+      zeile(summe(expenseFlows(data())), sicht.nachher.aus));
 
     for (const flow of expenseFlows(data())) {
       if (!childFlows(data(), flow.to).length) continue;

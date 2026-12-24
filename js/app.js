@@ -2,7 +2,8 @@
 
 import * as vault from './vault.js';
 import * as cloud from './cloud.js';
-import { Store, createDefaultData, migrate } from './store.js';
+import { Store, createDefaultData, migrate, stillgelegt } from './store.js';
+import { schlicht, gleich, dreiWege } from './abgleich.js';
 import { computeLayout, renderSankey } from './sankey.js';
 import { createFlowEditor } from './sankey-editor.js';
 import { createAccountsView, createAccountsEditor, netWorth, monthlyTransferSum } from './accounts.js';
@@ -76,18 +77,48 @@ for (const btn of document.querySelectorAll('.seg-btn')) {
 }
 
 async function startSession() {
-  let data = await cloud.loadData();
-
-  // Ein liegengebliebener lokaler Stand ist neuer als das, was der Server hat,
-  // wenn beim letzten Mal das Hochladen scheiterte.
+  const fern = await cloud.loadData();
   const backup = cloud.readBackup();
-  if (backup && !data) data = backup;
 
-  if (!data) {
-    data = createDefaultData();
-    await cloud.saveData(data);
+  if (!fern) {
+    const data = backup ? migrate(backup.data) : createDefaultData();
+    const stand = await cloud.saveData(data, null);
+    cloud.clearBackup();
+    enterApp(data, { stand });
+    return;
   }
-  enterApp(migrate(data));
+
+  const basis = schlicht(migrate(fern.data));
+  const offen = backup ? nachholen(backup, fern, basis) : null;
+  if (!offen) {
+    cloud.clearBackup();
+    enterApp(migrate(fern.data), { stand: fern.stand, basis });
+    return;
+  }
+  versionen.ablegen(cloud.currentUser()?.id, fern.data, 'vor dem Abgleich');
+  enterApp(migrate(offen), { stand: fern.stand, basis });
+  store.commit({ silent: true });
+  zeigeToast('Änderungen, die noch nicht hochgeladen waren, sind wieder da.');
+}
+
+// Ein liegengebliebener lokaler Stand heißt: beim letzten Mal scheiterte das
+// Hochladen. Liefert den Stand, der jetzt gelten soll, oder null, wenn der
+// Server schon alles hat.
+function nachholen(backup, fern, basis) {
+  const lokal = schlicht(migrate(backup.data));
+  let vorher = backup.basis;
+  if (backup.stand === fern.stand) vorher = basis;
+  if (!vorher) {
+    // Sicherung aus einer älteren Fassung, ohne Angabe, worauf sie beruht:
+    // sie gilt nur, wenn danach niemand mehr gespeichert hat.
+    if (!(backup.at > Date.parse(fern.stand))) {
+      versionen.ablegen(cloud.currentUser()?.id, backup.data, 'nicht hochgeladen');
+      return null;
+    }
+    vorher = basis;
+  }
+  const neu = dreiWege(vorher, lokal, basis);
+  return gleich(neu, basis) ? null : neu;
 }
 
 loginForm.addEventListener('submit', async ev => {
@@ -137,9 +168,10 @@ $('#btn-forgot').addEventListener('click', async () => {
 
 let waechter = null;
 
-function enterApp(data) {
-  store.attach(data);
+function enterApp(data, cloudStand) {
+  store.attach(data, cloudStand);
   store.onStatus(onSaveStatus);
+  store.onFern(zeigeFerneAenderung);
 
   // Jede Sitzung beginnt mit einem Wiederherstellungspunkt, und vor jedem
   // Löschen wird der Stand davor aufgehoben.
@@ -198,7 +230,7 @@ function enterApp(data) {
     store,
   });
 
-  filamentView = createFilamentView({ host: $('#filament-host'), store });
+  filamentView = createFilamentView({ host: $('#filament-host'), store, zeigeToast });
 
   freiView = createFreiView({
     host: $('#frei-host'),
@@ -245,6 +277,11 @@ function enterApp(data) {
 }
 
 function leaveApp() {
+  // Ein offenes Fenster würde sonst auch die Anmeldung blockieren.
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  document.querySelector('.dialog-huelle')?.remove();
+  if ($('#toast')) $('#toast').hidden = true;
+  $('#save-state').textContent = '';
   store.detach();
   cloud.signOut();
   flowEditor = accountsEditor = accountsView = tankenView = stromView = filamentView = freiView = autoView = schuldenView = gruppenView = dashboard = null;
@@ -755,9 +792,10 @@ menuPop.addEventListener('click', async ev => {
     } else if (act === 'versionen') {
       zeigeVersionen();
     } else if (act === 'reset') {
-      if (!window.confirm('Alle Posten, Konten und Umbuchungen auf die Startwerte zurücksetzen?')) return;
+      if (!window.confirm('Wirklich ALLES in Finanzy auf die Startwerte zurücksetzen? Das betrifft jeden Bereich, auch Tanken, Auto, Strom, Schulden und Filament. Der jetzige Stand bleibt auf diesem Gerät unter „Frühere Stände“.')) return;
       versionen.ablegen(cloud.currentUser()?.id, store.data, 'vor dem Zurücksetzen');
-      store.data = createDefaultData();
+      // Daten stillgelegter Bereiche sieht man nicht, also auch nicht still löschen.
+      store.data = Object.assign(createDefaultData(), stillgelegt(store.data));
       waechter?.zuruecksetzen(store.data);
       store.commit({ silent: true });
       rebuildAll();
@@ -812,6 +850,45 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') store.flushNow();
 });
 window.addEventListener('beforeunload', () => { store.flushNow(); });
+
+/* ------------------- Änderungen anderer Geräte ------------------- */
+
+const NACHSEHEN_MS = 60000;
+let neuBauen = false;
+
+// Wer gerade tippt, zieht oder ein Fenster offen hat, dem wird nichts
+// unter der Hand neu gezeichnet.
+const beschaeftigt = () => Boolean(
+  document.activeElement?.matches('input, textarea, select')
+  || document.querySelector('dialog[open], .dialog-huelle')
+  || document.body.classList.contains('fl-zieht'));
+
+function nachsehen() {
+  if (!store.data || document.visibilityState !== 'visible') return;
+  store.aktualisieren(() => !beschaeftigt());
+}
+
+function zeigeFerneAenderung({ zusammen }) {
+  neuBauen = true;
+  versucheNeubau();
+  zeigeToast(zusammen
+    ? 'Auf einem anderen Gerät wurde auch etwas geändert. Beides ist jetzt zusammengeführt.'
+    : 'Neue Daten von einem anderen Gerät geladen.');
+}
+
+function versucheNeubau() {
+  if (!neuBauen || !store.data || beschaeftigt()) return;
+  neuBauen = false;
+  rebuildAll();
+}
+
+document.addEventListener('visibilitychange', nachsehen);
+window.addEventListener('online', nachsehen);
+setInterval(nachsehen, NACHSEHEN_MS);
+// `close` steigt nicht auf, lässt sich aber abfangen.
+for (const art of ['focusout', 'close']) {
+  document.addEventListener(art, () => setTimeout(versucheNeubau, 0), true);
+}
 
 function zeigeTheme() {
   const modus = theme.aktuellerModus();
@@ -890,22 +967,27 @@ function zeigeRueckgaengig(anzahl) {
   const liste = versionen.lesen(uid);
   const vorher = liste[liste.length - 1];
   if (!vorher) return;
+  zeigeToast(anzahl === 1 ? '1 Eintrag gelöscht.' : `${anzahl} Einträge gelöscht.`,
+    { text: 'Rückgängig', tun: () => standZurueckholen(vorher) }, 15000);
+}
 
+function zeigeToast(text, aktion = null, dauer = 6000) {
   let toast = $('#toast');
   if (!toast) {
     toast = el('div', { id: 'toast', class: 'toast', role: 'status' });
     document.body.appendChild(toast);
   }
   clear(toast);
-  toast.append(el('span', {},
-    anzahl === 1 ? '1 Eintrag gelöscht.' : `${anzahl} Einträge gelöscht.`));
+  toast.appendChild(el('span', {}, text));
 
-  const knopf = el('button', { type: 'button', class: 'toast-knopf' }, 'Rückgängig');
-  knopf.addEventListener('click', () => {
-    standZurueckholen(vorher);
-    toast.hidden = true;
-  });
-  toast.appendChild(knopf);
+  if (aktion) {
+    const knopf = el('button', { type: 'button', class: 'toast-knopf' }, aktion.text);
+    knopf.addEventListener('click', () => {
+      toast.hidden = true;
+      aktion.tun();
+    });
+    toast.appendChild(knopf);
+  }
 
   const zu = el('button', { type: 'button', class: 'toast-zu', 'aria-label': 'Schließen' }, '×');
   zu.addEventListener('click', () => { toast.hidden = true; });
@@ -914,7 +996,7 @@ function zeigeRueckgaengig(anzahl) {
   toast.hidden = false;
   // Lang genug stehen lassen, um den Schreck zu verdauen und zu reagieren.
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 15000);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, dauer);
 }
 
 const GRUENDE = {
@@ -924,6 +1006,8 @@ const GRUENDE = {
   'vor dem Einspielen': 'vor dem Einspielen einer Sicherung',
   'vor dem Zurücksetzen': 'vor dem Zurücksetzen',
   'vor dem Wiederherstellen': 'vor dem Wiederherstellen',
+  'vor dem Abgleich': 'vor dem Abgleich mit einem anderen Gerät',
+  'nicht hochgeladen': 'war nicht hochgeladen worden',
 };
 
 function zeigeVersionen() {

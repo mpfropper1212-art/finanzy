@@ -12,9 +12,12 @@ const zahl = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 // dann die Quelle, sonst das Ziel.
 const postenVon = flow => (flow.to === HUB_ID ? flow.from : flow.to);
 
+// Auf Cent gerundet, damit keine Fließkomma-Reste in den Summen stehen.
+const addiere = flows => Math.round(flows.reduce((s, f) => s + zahl(f.amount), 0) * 100) / 100;
+
 function summen(flows) {
-  const ein = flows.filter(f => f.to === HUB_ID).reduce((s, f) => s + zahl(f.amount), 0);
-  const aus = flows.filter(f => f.from === HUB_ID).reduce((s, f) => s + zahl(f.amount), 0);
+  const ein = addiere(flows.filter(f => f.to === HUB_ID));
+  const aus = addiere(flows.filter(f => f.from === HUB_ID));
   return { ein, aus, rest: ein - aus };
 }
 
@@ -47,7 +50,7 @@ export function sichtbarerSankey(sankey) {
     .map(f => {
       if (f.from !== HUB_ID || !hatKinder.has(f.to)) return f;
       const kinder = sichtbar.filter(k => k.from === f.to);
-      return { ...f, amount: kinder.reduce((s, k) => s + zahl(k.amount), 0) };
+      return { ...f, amount: addiere(kinder) };
     })
     // Eine Kategorie, deren Unterposten alle ausgeblendet sind, ist leer.
     .filter(f => !(f.from === HUB_ID && hatKinder.has(f.to) && zahl(f.amount) === 0));

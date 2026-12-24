@@ -1,6 +1,8 @@
-// Zustand der App: halten, verteilen, in die Cloud zurückschreiben.
+// Zustand der App: halten, verteilen, in die Cloud zurückschreiben und mit
+// Änderungen anderer Geräte abgleichen.
 
 import * as cloud from './cloud.js';
+import { schlicht, gleich, dreiWege, einspielen } from './abgleich.js';
 import { uid, isoDatum } from './util.js';
 import { SEED_AUTO, SEED_KOSTEN, SEED_WARTUNG, SEED_LAUFEND,
   KATEGORIE_IDS, RHYTHMUS_IDS, VOLLKOSTEN_VORGABE } from './auto-daten.js';
@@ -73,8 +75,6 @@ export function createDefaultData() {
     tanken: { eintraege: [], zeitraum: 'alle', eigen: { monate: 1, von: '', bis: '' }, ausgeschlosseneTags: [], fixkosten: { versicherung: 0, steuer: 0, wartung: 0, sonstiges: 0 } },
   });
 }
-
-
 
 
 // Ein einzelnes Geldfluss-Diagramm aufräumen.
@@ -427,6 +427,10 @@ export class Store {
     this._pending = false;
     this._waechter = null;
     this._onGeloescht = () => {};
+    this._onFern = () => {};
+    this._laeuft = null;
+    this._stand = null;
+    this._basis = null;
   }
 
   // Merkt sich vor jedem Speichern den vorigen Stand, wenn etwas gelöscht
@@ -436,16 +440,26 @@ export class Store {
     this._onGeloescht = onGeloescht ?? (() => {});
   }
 
-  attach(data) {
+  // `stand` ist der Zeitstempel der Cloud, `basis` der Inhalt dazu.
+  attach(data, { stand = null, basis = null } = {}) {
     this.data = data;
+    this._stand = stand;
+    this._basis = basis ?? schlicht(data);
+    this._pending = false;
   }
 
+  // Gespeichert wird hier nicht mehr: wer sich abmeldet, ruft vorher
+  // flushNow(). Nach einer abgelaufenen Sitzung ginge es ohnehin nicht.
   detach() {
-    this.flushNow();
+    clearTimeout(this._timer);
+    this._pending = false;
     this.data = null;
     this._listeners.clear();
     this._waechter = null;
   }
+
+  // Wird gerufen, wenn Daten von einem anderen Gerät dazugekommen sind.
+  onFern(cb) { this._onFern = cb; }
 
   onStatus(cb) { this._statusCb = cb; }
 
@@ -468,22 +482,102 @@ export class Store {
     this._timer = null;
     if (!this._pending || !this.data) return;
 
+    // Erst lokal sichern, dann hochladen: schlägt der Upload fehl, ist der
+    // Stand trotzdem nicht verloren.
+    this._sichereLokal();
+
+    // Nie zwei Uploads gleichzeitig, sonst könnte der ältere zuletzt ankommen.
+    while (this._laeuft) await this._laeuft;
+    if (!this._pending || !this.data) return;
+    this._laeuft = this._speichern().finally(() => { this._laeuft = null; });
+    await this._laeuft;
+  }
+
+  _sichereLokal() {
+    cloud.writeBackup(this.data, { basis: this._basis, stand: this._stand });
+  }
+
+  async _speichern() {
     // Bevor der neue Stand den alten in der Cloud überschreibt: war das ein
     // Löschen, wird der alte Stand lokal aufgehoben.
     const geloescht = this._waechter ? this._waechter.vorSpeichern(this.data) : 0;
     if (geloescht > 0) this._onGeloescht(geloescht);
 
-    // Erst lokal sichern, dann hochladen: schlägt der Upload fehl, ist der
-    // Stand trotzdem nicht verloren.
-    cloud.writeBackup(this.data);
-    this._pending = false;
     try {
-      await cloud.saveData(this.data);
-      cloud.clearBackup();
+      for (let versuch = 0; ; versuch += 1) {
+        const kopie = JSON.parse(JSON.stringify(this.data));
+        this._pending = false;
+        try {
+          this._stand = await cloud.saveData(kopie, this._stand);
+          this._basis = schlicht(kopie);
+          break;
+        } catch (err) {
+          if (!(err instanceof cloud.KonfliktError) || versuch >= 3) throw err;
+          const fern = await cloud.loadData();
+          if (!this.data) return;
+          this._zusammenfuehren(fern);
+        }
+      }
+      // Inzwischen weitergetippt? Dann beschreibt die Sicherung schon mehr.
+      if (this._pending) this._sichereLokal();
+      else cloud.clearBackup();
       this._statusCb('saved');
     } catch (err) {
+      if (!this.data) return;
       this._pending = true;
       this._statusCb('error', err);
+    }
+  }
+
+  _zusammenfuehren(fern) {
+    this._stand = fern?.stand ?? null;
+    // Gar keine Zeile mehr da: dann wird sie einfach neu angelegt.
+    if (!fern) return;
+    const lokal = schlicht(this.data);
+    const dort = schlicht(migrate(fern.data));
+    const neu = schlicht(migrate(dreiWege(this._basis, lokal, dort)));
+    this._basis = dort;
+    if (gleich(neu, lokal)) return;
+    this._uebernehmen(neu, true);
+  }
+
+  _uebernehmen(neu, zusammen) {
+    this._waechter?.vorFern(this.data, neu, zusammen);
+    const { sankey, ...rest } = neu;
+    // `sankey` bleibt stehen, es ist nur der Zeiger auf das aktive Szenario.
+    for (const k of Object.keys(this.data)) {
+      if (k !== 'sankey' && !(k in rest)) delete this.data[k];
+    }
+    for (const [k, v] of Object.entries(rest)) {
+      if (v && typeof v === 'object' && this.data[k] && typeof this.data[k] === 'object') einspielen(this.data[k], v);
+      else this.data[k] = v;
+    }
+    this._waechter?.zuruecksetzen(this.data);
+    this._onFern({ zusammen });
+  }
+
+  /**
+   * Nachsehen, ob ein anderes Gerät etwas geändert hat. Liegt hier selbst
+   * noch etwas ungespeichert, wird stattdessen das hochgeladen.
+   */
+  async aktualisieren(darf = () => true) {
+    if (!this.data || this._laeuft) return;
+    if (this._pending) { await this.flushNow(); return; }
+    const data = this.data;
+    const frei = () => this.data === data && !this._pending && !this._laeuft && darf();
+    if (!frei()) return;
+    try {
+      if (await cloud.loadStand() === this._stand || !frei()) return;
+      const fern = await cloud.loadData();
+      if (!fern || !frei()) return;
+      const neu = schlicht(migrate(fern.data));
+      const anders = !gleich(neu, schlicht(data));
+      this._stand = fern.stand;
+      this._basis = neu;
+      if (anders) this._uebernehmen(JSON.parse(JSON.stringify(neu)), false);
+    } catch (err) {
+      // Kein Netz ist hier egal, es gibt ja nichts zu retten.
+      if (err instanceof cloud.AuthError && this.data === data) this._statusCb('error', err);
     }
   }
 }
@@ -492,7 +586,7 @@ export class Store {
 // aber auch nicht weggeworfen - falls ein Bereich später zurückkommt.
 const STILLGELEGT = ['immobilien', 'gerichte', 'wochenplan', 'habits', 'gym', 'projekte', 'pdf'];
 
-function stillgelegt(raw) {
+export function stillgelegt(raw) {
   const raus = {};
   for (const schluessel of STILLGELEGT) {
     if (raw[schluessel] !== undefined) raus[schluessel] = raw[schluessel];

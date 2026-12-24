@@ -1,7 +1,7 @@
 # AGENTS.md – Finanzy
 
 ## Zweck
-Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES-Modulen ohne Build-Schritt, ohne Framework und ohne npm-Abhängigkeiten. Läuft direkt über GitHub Pages aus dem Repo-Root. Aktuelle Version: `js/version.js` (`2.5.0`).
+Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES-Modulen ohne Build-Schritt, ohne Framework und ohne npm-Abhängigkeiten. Läuft direkt über GitHub Pages aus dem Repo-Root. Aktuelle Version: `js/version.js` (`2.6.0`).
 
 ## Ordnerstruktur
 - `index.html` – Login-Maske, App-Shell, alle Bereichs-Panels (`<main id="panel-...">`), Theme-Preload-Skript.
@@ -15,6 +15,7 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 **Kern & Infrastruktur:**
 - `app.js` – Bootstrap, Login/Logout, Seitenleiste (`renderSeitenleiste`, am Handy wischbare Leiste oben), Datenmenü (Export/Import/Reset/Versionen), Geldfluss-Szenarien.
 - `store.js` – Zentraler `Store`, `createDefaultData()`, `migrate()`, 400 ms Save-Debounce, `HUB_ID = 'einnahmen'`.
+- `abgleich.js` – DOM-freies Drei-Wege-Zusammenführen (`dreiWege`), Vergleich ohne Schlüsselreihenfolge (`gleich`) und `einspielen()`, das Objekte an Ort und Stelle ändert.
 - `cloud.js` – Supabase Auth & REST direkt per `fetch` (Tabelle `finanzen`; die `gerichte`-Funktionen sind seit 2.4.0 ungenutzt), Token-Refresh, Offline-Backup.
 - `vault.js` – Nur noch Lesezugriff (AES-GCM/PBKDF2) zur einmaligen Übernahme alter lokaler Tresore.
 - `versionen.js` – Lokaler Versionsverlauf (`localStorage`, max. 40 Stände) + Lösch-Wächter mit 15 s Undo-Toast.
@@ -25,14 +26,14 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 **Fachbereiche (9 Bereiche in 3 Gruppen):**
 - *Geld:* `sankey.js`, `sankey-editor.js`, `sankey-sicht.js` (Geldfluss-Sankey, Szenarien, probeweises Ausblenden), `accounts.js` (Kontomodell-Graph), `schulden.js` + `schulden-text.js` (regelbasierter Satzparser), `gruppen.js` (Gruppenkasse & Ausgleich).
 - *Alltag:* `tanken.js` (Tanktabelle, Tabellen-Import, Markierungen), `strom.js` (Zählerstände & Tarif), `auto.js` + `auto-logik.js` + `auto-daten.js` (Vollkosten, Wartung, km-Stände).
-- *Alltag, Filamentlager:* `filament.js` + `filament-logik.js` (Schrank maßstäblich als SVG, 1 Einheit = 1 mm; Plätze `Schrank-Reihe-Platz`, `"drucker"` oder `null`). „Datei einspielen“ ergänzt bei `{spulen}` nur (`ergaenzen()`), bei einer vollen Sicherung mit `schraenke` ersetzt es alles. Noch offen: Suche/Filter, Nachkaufliste, Feuchte und Silicagel-Datum bearbeiten.
+- *Alltag, Filamentlager:* `filament.js` + `filament-logik.js` (Schrank maßstäblich als SVG, 1 Einheit = 1 mm; Plätze `Schrank-Reihe-Platz`, `"drucker"` oder `null`). „Datei einspielen“ ergänzt bei `{spulen}` nur (`ergaenzen()`), bei einer vollen Sicherung mit `schraenke` ersetzt es alles. Umräumen per Ziehen (Pointer Events: Maus sofort, Touch nach 260 ms Halten; Ziele tragen `data-ziel`, Quellen `data-spule`). Blickrichtung der Zeichnung ist schräg rechts, Verläufe stehen einmal in `verlaeufe()`. Noch offen: Suche/Filter, Nachkaufliste, Feuchte und Silicagel-Datum bearbeiten.
 - *Gesundheit:* `frei.js` + `frei-logik.js` (Nikotinfrei-/Alkoholfrei-Zähler & Startseiten-Widget).
 - **Stillgelegt in 2.4.0:** Immobilien, Gerichte, Wochenplan, Gewohnheiten, Training, Projektplanung, PDF verkleinern. Die Module sind gelöscht (in der Git-Historie vor 2.4.0 noch vorhanden), ihre Daten reisen über `stillgelegt()` in `store.js` unverändert mit.
 
 ## Datenmodell & Speicherung
 - **Supabase (`cloud.js`):** Projekt `finanzy` (Frankfurt), kein SDK. Tabelle `finanzen`: 1 Zeile pro `user_id` mit gesamtem JSON-Zustand in `data` (RLS: `auth.uid() = user_id`, unverschlüsselt für Passwort-Reset). Tabelle `gerichte` (geteilte Rezepte) existiert noch, wird aber nicht mehr genutzt.
 - **Root-Schema (`DATA_VERSION = 2`):** `szenarien` + `szenarioId` (+ aufzählbarer Getter/Setter `data.sankey` auf aktives Szenario), `accounts`, `schulden`, `gruppen`, `start`, `frei`, `auto`, `strom`, `filament`, `tanken`. Dazu, falls vorhanden, unverändert durchgereicht: `immobilien`, `gerichte`, `wochenplan`, `habits`, `gym`, `projekte`, `pdf` (`STILLGELEGT` in `store.js` – nie wegwerfen, sonst verschwinden sie beim nächsten Speichern aus der Cloud).
-- **Speicherfluss:** Mutationen rufen `store.commit()` → nach 400 ms `flushNow()` → `versionen.js` prüft auf gelöschte `id`-Objekte → lokales Backup in `localStorage` → `cloud.saveData()` → Backup löschen. Bei Tab-Wechsel/`beforeunload` wird sofort geflusht.
+- **Speicherfluss:** Mutationen rufen `store.commit()` → nach 400 ms `flushNow()` → `versionen.js` prüft auf gelöschte `id`-Objekte → lokales Backup (mit `basis` und `stand`) in `localStorage` → `cloud.saveData(data, stand)` → Backup löschen. `saveData` schreibt nur, wenn `updated_at` noch dem bekannten `stand` entspricht, sonst `KonfliktError` → laden, `dreiWege()`, erneut speichern. `store.aktualisieren()` sieht jede Minute und beim Zurückkehren nach Neuem; `app.js` zeichnet erst neu, wenn niemand tippt oder zieht. Bei Tab-Wechsel/`beforeunload` wird sofort geflusht.
 - **`localStorage`-Keys:** `finanzsankey.session` (Auth), `finanzsankey.backup.<uid>` (Offline-Fallback), `finanzy.versionen.<uid>` (Verlauf), `finanzsankey.theme` (Geräte-Theme), `finanzsankey.vault.<id>` (Alt-Tresor).
 
 ## Konventionen
@@ -45,10 +46,11 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 ## Starten & Testen
 - **Lokal starten:** `python3 -m http.server 8000` im Repo-Root, dann `http://localhost:8000` öffnen (ES-Module funktionieren nicht über `file://`).
 - **Nachrichten manuell testen:** `python3 scripts/nachrichten.py`.
-- **Logik-Tests:** Keine automatisierte Test-Suite vorhanden. DOM-freie Module (`auto-logik.js`, `filament-logik.js`, `frei-logik.js`, `schulden-text.js`, `sankey-sicht.js`) lassen sich direkt mit `node --input-type=module` testen. Temporäre Prüfdateien passen auf `.gitignore` (`_t/`, `_v/`, `_probe*.html`), ebenso `privat/` für persönliche Dateien (Repo ist öffentlich).
+- **Logik-Tests:** Keine automatisierte Test-Suite vorhanden. DOM-freie Module (`auto-logik.js`, `filament-logik.js`, `frei-logik.js`, `abgleich.js`, `schulden-text.js`, `sankey-sicht.js`) lassen sich direkt mit `node --input-type=module` testen. Temporäre Prüfdateien passen auf `.gitignore` (`_t/`, `_v/`, `_probe*.html`), ebenso `privat/` für persönliche Dateien (Repo ist öffentlich).
 
 ## Stolperfallen
 - **Datenverlust-Risiko:** Änderungen an `store.js`, `cloud.js` und `vault.js` sehr vorsichtig vornehmen. `migrate()` muss Altbestände rückwärtskompatibel auffangen.
+- **Nie blind speichern:** `stand` und `basis` im `Store` gehören zusammen. Wer nur `stand` erneuert, überschreibt beim nächsten Speichern fremde Änderungen. Neue Listen brauchen Einträge mit `id`, sonst gewinnt beim Zusammenführen die ganze lokale Liste.
 - **`undefined` vs. `[]` in `migrate()`:** In `auto`, `start` und `filament` bedeutet `undefined` „Feld fehlte → Seed/Vorgabe füllen“, ein leeres Array `[]` dagegen „Nutzer hat bewusst geleert → nicht wiederherstellen“.
 - **`data.sankey` ist ein Getter/Setter (`mitSzenarien`):** Zeigt auf das aktive Szenario in `data.szenarien` und ist bewusst `enumerable: true`, damit `JSON.stringify` und `import-json` (`raw.sankey`) funktionieren. Nicht versehentlich durch ein normales Property überschreiben.
 - **`HUB_ID = 'einnahmen'`:** Graph-Traversierungen im Geldfluss (Löschen in `sankey-editor.js`, Ausblenden in `sankey-sicht.js`) müssen immer an `HUB_ID` stoppen – sonst laufen Einnahmen durch den Knoten hindurch und erfassen alle Ausgaben.
@@ -59,6 +61,7 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 
 ## Offene Baustellen & Hinweise aus dem Code
 - Keine expliziten `TODO`/`FIXME`-Kommentare im Code vorhanden.
-- **Veraltete Doku/Texte:** `README.md` beschreibt noch einen alten Stand (8 Bereiche, 17 JS-Dateien; aktuell 8 andere Bereiche, 28 JS-Dateien). In `css/style.css` stehen noch Regeln der stillgelegten Bereiche (`.gym-*`, `.habits-*` etc.); `.habits-kopf` nutzt das Frei-Widget weiter.
+- **Veraltete Doku/Texte:** In `css/style.css` stehen noch Regeln der stillgelegten Bereiche (`.gym-*`, `.habits-*` etc.); `.habits-kopf` nutzt das Frei-Widget weiter.
+- **Passwort zurücksetzen unvollständig:** Die E-Mail wird verschickt, aber die App wertet den Link (`#access_token…&type=recovery`) nicht aus, es gibt keine Maske für ein neues Passwort.
 - **Keine automatisierten Tests:** Reine Logik-Module sind zwar testbar aufgebaut, haben aber noch kein festes Test-Skript.
 - **Persönliche Seed-Daten:** `js/auto-daten.js` enthält konkrete VW-Touran-Daten als Standard-Seed für neue Konten.

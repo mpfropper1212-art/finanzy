@@ -140,6 +140,18 @@ export function createGruppenView({ kopfHost, listeHost, seiteHost, store }) {
     });
     kopfHost.appendChild(titel);
 
+    if (alle().length > 1) {
+      const loeschen = el('button', { class: 'link-btn', type: 'button' }, 'Gruppe löschen');
+      loeschen.addEventListener('click', () => {
+        if (!window.confirm(`Gruppe „${gruppe.name || 'Ohne Namen'}“ mit allen Ausgaben löschen?`)) return;
+        store.data.gruppen.items = alle().filter(g => g.id !== gruppe.id);
+        store.data.gruppen.activeId = alle()[0].id;
+        entwurf = null;
+        aenderung();
+      });
+      kopfHost.appendChild(loeschen);
+    }
+
     const liste = salden(gruppe);
     const gesamt = gruppe.ausgaben.reduce((s, a) => s + (Number(a.betrag) || 0), 0);
     const ich = liste.find(p => p.id === gruppe.ichId);

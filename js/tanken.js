@@ -50,13 +50,15 @@ export function auswerten(eintraege, optionen = {}) {
 
   const zeilen = sortiert.map((e, i) => {
     const vorher = i > 0 ? zahl(sortiert[i - 1].tacho) : null;
+    const letztes = i > 0 ? sortiert[i - 1].datum : '';
+    const tage = letztes && e.datum ? (new Date(e.datum) - new Date(letztes)) / 86400000 : null;
     const tacho = zahl(e.tacho);
     const km = vorher !== null && tacho > vorher ? tacho - vorher : null;
     const liter = zahl(e.liter);
     const euro = zahl(e.euro);
     return {
       ...e,
-      liter, euro, tacho, km,
+      liter, euro, tacho, km, tage,
       verbrauch: km && liter > 0 ? (liter / km) * 100 : null,
       preisProLiter: liter > 0 ? euro / liter : null,
       kostenProKm: km ? euro / km : null,
@@ -88,19 +90,20 @@ export function auswerten(eintraege, optionen = {}) {
   // die allererste Füllung legt bloß den Startpunkt fest.
   const literMitKm = mitKm.reduce((s, z) => s + z.liter, 0);
 
-  const daten = imFenster.map(z => z.datum).filter(Boolean).sort();
-  let monate = null;
-  if (daten.length > 1) {
-    const tage = (new Date(daten[daten.length - 1]) - new Date(daten[0])) / 86400000;
-    if (tage > 0) monate = tage / 30.44;
-  }
+  // Dasselbe gilt für das Geld. Zeit und Kosten zählen deshalb nur über
+  // Abschnitte zwischen zwei Füllungen - sonst stünde eine Füllung zu viel
+  // auf der Rechnung, und eine ausgeschlossene Urlaubsfahrt ließe ihre Tage da.
+  const euroMitKm = mitKm.reduce((s, z) => s + z.euro, 0);
+  const mitZeit = mitKm.filter(z => z.tage !== null);
+  const tage = mitZeit.reduce((s, z) => s + z.tage, 0);
+  const monate = tage > 0 ? tage / 30.44 : null;
 
   const fix = optionen.fixkosten ?? {};
   const fixProJahr = FIXKOSTEN_FELDER.reduce((s, [key]) => s + (Number(fix[key]) || 0), 0);
   const fixProMonat = fixProJahr / 12;
 
-  const spritProMonat = monate ? summeEuro / monate : null;
-  const kmProMonat = monate ? summeKm / monate : null;
+  const spritProMonat = monate ? mitZeit.reduce((s, z) => s + z.euro, 0) / monate : null;
+  const kmProMonat = monate ? mitZeit.reduce((s, z) => s + z.km, 0) / monate : null;
   const gesamtProMonat = spritProMonat === null ? null : spritProMonat + fixProMonat;
 
   return {
@@ -117,7 +120,7 @@ export function auswerten(eintraege, optionen = {}) {
     monate,
     verbrauch: summeKm > 0 ? (literMitKm / summeKm) * 100 : null,
     preisProLiter: summeLiter > 0 ? summeEuro / summeLiter : null,
-    spritProKm: summeKm > 0 ? summeEuro / summeKm : null,
+    spritProKm: summeKm > 0 ? euroMitKm / summeKm : null,
     spritProMonat,
     fixProJahr,
     fixProMonat,
@@ -126,9 +129,9 @@ export function auswerten(eintraege, optionen = {}) {
     kmProMonat,
     kmProJahr: kmProMonat === null ? null : kmProMonat * 12,
     // Vollkosten je Kilometer: Sprit plus anteilige Fixkosten.
-    kostenProKm: summeKm > 0 && monate
-      ? (summeEuro + fixProMonat * monate) / summeKm
-      : (summeKm > 0 ? summeEuro / summeKm : null),
+    kostenProKm: summeKm > 0
+      ? euroMitKm / summeKm + (kmProMonat ? fixProMonat / kmProMonat : 0)
+      : null,
   };
 }
 
@@ -262,7 +265,9 @@ export function zelleZuZahl(text) {
   if (zelleZuDatum(text) !== null) return null;
   const roh = String(text ?? '').replace(/€|eur/gi, '').replace(/\s/g, '').trim();
   if (!roh || !/^-?[\d.,]+$/.test(roh)) return null;
-  const normal = roh.includes(',') ? roh.replace(/\./g, '').replace(',', '.') : roh.replace(/\./g, '');
+  // "82.39" ist eine Dezimalzahl, "196.529" sind Tausender.
+  const normal = roh.includes(',') ? roh.replace(/\./g, '').replace(',', '.')
+    : /^-?\d+\.\d{1,2}$/.test(roh) ? roh : roh.replace(/\./g, '');
   const n = Number(normal);
   return Number.isFinite(n) ? n : null;
 }
