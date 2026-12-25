@@ -1,7 +1,7 @@
 # AGENTS.md – Finanzy
 
 ## Zweck
-Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES-Modulen ohne Build-Schritt, ohne Framework und ohne npm-Abhängigkeiten. Läuft direkt über GitHub Pages aus dem Repo-Root. Aktuelle Version: `js/version.js` (`2.7.0`).
+Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES-Modulen ohne Build-Schritt, ohne Framework und ohne npm-Abhängigkeiten. Läuft direkt über GitHub Pages aus dem Repo-Root. Aktuelle Version: `js/version.js` (`2.8.0`).
 
 ## Ordnerstruktur
 - `index.html` – Login-Maske, App-Shell, alle Bereichs-Panels (`<main id="panel-...">`), Theme-Preload-Skript.
@@ -27,7 +27,7 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 **Fachbereiche (9 Bereiche in 3 Gruppen):**
 - *Geld:* `sankey.js`, `sankey-editor.js`, `sankey-sicht.js` (Geldfluss-Sankey, Szenarien, probeweises Ausblenden), `accounts.js` (Kontomodell-Graph), `schulden.js` + `schulden-text.js` (regelbasierter Satzparser), `gruppen.js` (Gruppenkasse & Ausgleich).
 - *Alltag:* `tanken.js` (Tanktabelle, Tabellen-Import, Markierungen), `strom.js` (Zählerstände & Tarif), `auto.js` + `auto-logik.js` + `auto-daten.js` (Vollkosten, Wartung, km-Stände).
-- *Alltag, Filamentlager:* `filament.js` + `filament-logik.js` (Schrank maßstäblich als SVG, 1 Einheit = 1 mm; Plätze `Schrank-Reihe-Platz`, `"drucker"` oder `null`). „Datei einspielen“ ergänzt bei `{spulen}` nur (`ergaenzen()`), bei einer vollen Sicherung mit `schraenke` ersetzt es alles. Umräumen per Ziehen (Pointer Events: Maus sofort, Touch nach 260 ms Halten; Ziele tragen `data-ziel`, Quellen `data-spule`). Blickrichtung der Zeichnung ist schräg rechts, Verläufe stehen einmal in `verlaeufe()`. Suche, Nachkaufliste und Klima stehen in `filament.js` (`filtern`, `nachkaufKarte`, `zeigeKlima`).
+- *Alltag, Filamentlager:* `filament.js` + `filament-logik.js` + `filament-daten.js` (Schrank und P2S mit AMS 2 Pro maßstäblich als SVG, 1 Einheit = 1 mm). Plätze: `Schrank-Reihe-Platz`, `AMS-1` bis `AMS-4`, `"drucker"` (externe Spule) mit je einer Spule; `"lager"` (externes Lager für Ungeöffnetes) mit beliebig vielen; `null` = ohne Platz. `filament.version` 2; bei Version 1 zieht `"drucker"` ins AMS um. `filament-daten.js` enthält Leergewichte und Richtpreise mit Quelle und Stand. Richtpreise werden nie an der Spule gespeichert, nur `preis_eur` vom Nutzer; geschätzte Beträge immer mit „ca.“ zeigen. „Datei einspielen“ ergänzt bei `{spulen}` nur (`ergaenzen()`), bei einer vollen Sicherung mit `schraenke` ersetzt es alles. Umräumen per Ziehen (Pointer Events: Maus sofort, Touch nach 260 ms Halten; Ziele tragen `data-ziel`, Quellen `data-spule`). Blickrichtung der Zeichnung ist schräg rechts, Verläufe stehen einmal in `verlaeufe()`. Suche, Nachkaufliste und Klima stehen in `filament.js` (`filtern`, `nachkaufKarte`, `zeigeKlima`).
 - *Gesundheit:* `frei.js` + `frei-logik.js` (Nikotinfrei-/Alkoholfrei-Zähler & Startseiten-Widget).
 - **Stillgelegt in 2.4.0:** Immobilien, Gerichte, Wochenplan, Gewohnheiten, Training, Projektplanung, PDF verkleinern. Die Module sind gelöscht (in der Git-Historie vor 2.4.0 noch vorhanden), ihre Daten reisen über `stillgelegt()` in `store.js` unverändert mit.
 
@@ -59,6 +59,7 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 - **Dark-Mode-CSS:** Dunkle Tokens stehen in `css/style.css` doppelt (`@media (prefers-color-scheme: dark)` mit `:root:not([data-theme="light"])` und `:root[data-theme="dark"]`) – beide synchron halten.
 - **Neuzeichnen nach Eingaben:** Bereiche, die nach einer Änderung alles neu aufbauen (`renderAll`), reißen sonst das Feld weg, in dem man steht (Tab springt ins Leere, Chrome meldet bei Datumsfeldern schon nach Tag/Monat ein `change`). In Auto und Tanken läuft das deshalb über `schonendNeuZeichnen()` aus `util.js`. Neue Formulare entweder genauso anbinden oder Eingabefelder gar nicht neu aufbauen (Muster `frei.js`).
 - **Adresse:** Der aktive Bereich steht im Hash (`#tanken`), `setTab()` pflegt den Verlauf. Der Hash wird auch vom Passwort-Link benutzt, der beim Start zuerst ausgewertet wird.
+- **Gestaltung:** Bewusst nüchtern: Linien statt Kästchen, kleine Rundungen (`--radius`, `--radius-klein`), keine Schatten auf Flächen, keine Großbuchstaben-Überschriften, ein dunkler Hauptknopf je Formular. Felder nutzen `--feld`; Einheiten stehen im Feld (`.feld-input` + `.feld-einheit`).
 - **iOS-Inputs:** Eingabefelder auf Mobilgeräten brauchen mind. `16px` Schriftgröße gegen Auto-Zoom.
 
 ## Offene Baustellen & Hinweise aus dem Code

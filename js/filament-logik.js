@@ -1,7 +1,8 @@
 // Filamentlager ohne DOM: Schrankmaße, Platznamen, Füllstand und die
 // Beispielspulen. Alle Maße in Millimetern, wie am echten Schrank gemessen.
 
-import { uid } from './util.js';
+import { uid, isoDatum } from './util.js';
+import { LEERGEWICHTE, KATALOG, SORTENPREIS, DRUCKER_WATT } from './filament-daten.js';
 
 export const SCHRANK = {
   breite: 400,
@@ -24,7 +25,14 @@ export const SCHRANK = {
 // Der Türgriff sitzt jeweils dort, wo sich die beiden Schränke treffen.
 export const GRIFF_Y = { O: 97, U: 650 };
 
+// Der Halter hinten am Drucker, für Spulen, die nicht durchs AMS laufen.
 export const DRUCKER = 'drucker';
+// Die vier Plätze im AMS 2 Pro, von links.
+export const AMS = ['AMS-1', 'AMS-2', 'AMS-3', 'AMS-4'];
+// Externes Lager für ungeöffnete Packungen. Der einzige Ort ohne feste Plätze.
+export const LAGER = 'lager';
+
+export const imDrucker = platz => platz === DRUCKER || AMS.includes(platz);
 
 export const platzName = (schrank, reihe, platz) => `${schrank}-${reihe}-${platz}`;
 
@@ -40,6 +48,11 @@ export function allePlaetze(lager) {
   }
   return liste;
 }
+
+/** Jeder Ort, an dem genau eine Spule Platz hat. */
+const einzelplaetze = lager => [...allePlaetze(lager).map(p => p.name), ...AMS, DRUCKER];
+
+export const freierAmsPlatz = lager => AMS.find(p => !spuleAuf(lager, p)) ?? null;
 
 export const spuleAuf = (lager, platz) => lager.spulen.find(s => s.platz === platz) ?? null;
 
@@ -98,6 +111,84 @@ export function nachkaufliste(lager) {
     .sort((a, b) => a.rest_g - b.rest_g);
 }
 
+/* --------------------- Preise und Leergewichte --------------------- */
+
+const gleich = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Richtpreis für 1 kg: genau dieses Material, sonst die Sorte, sonst allgemein. */
+export function richtpreisJeKilo(s) {
+  const vomHersteller = KATALOG.filter(k => gleich(k.hersteller, s.hersteller));
+  const k = vomHersteller.find(x => gleich(x.material, s.material))
+    ?? vomHersteller.find(x => sorte(x) === sorte(s));
+  if (k) return s.refill ? k.refill ?? k.preis : k.preis;
+  return SORTENPREIS[sorte(s)] ?? null;
+}
+
+/** Was die volle Spule gekostet hat. Ohne eigene Angabe der Richtpreis. */
+export function preisVoll(s) {
+  if (s.preis_eur !== null) return { euro: s.preis_eur, geschaetzt: false };
+  const jeKilo = richtpreisJeKilo(s);
+  if (jeKilo === null) return null;
+  return { euro: jeKilo * ((s.fuellgewicht_g || 1000) / 1000), geschaetzt: true };
+}
+
+/** Euro für eine Menge von dieser Spule, oder null, wenn kein Preis da ist. */
+export function kostenFuer(s, gramm) {
+  const p = preisVoll(s);
+  return p && { euro: (p.euro / (s.fuellgewicht_g || 1000)) * gramm, geschaetzt: p.geschaetzt };
+}
+
+/** Wert aller Reste zusammen. */
+export function gesamtwert(spulen) {
+  let euro = 0;
+  let geschaetzt = false;
+  for (const s of spulen) {
+    const k = s.rest_g === null ? null : kostenFuer(s, s.rest_g);
+    if (!k) continue;
+    euro += k.euro;
+    geschaetzt ||= k.geschaetzt || s.rest_geschaetzt;
+  }
+  return { euro, geschaetzt };
+}
+
+/** Material und Strom eines Drucks. `posten` ist [{ spule, gramm }]. */
+export function druckkosten(posten, { stunden = 0, watt = 0, strompreis = 0 } = {}) {
+  const teile = posten.map(p => kostenFuer(p.spule, p.gramm));
+  const material = teile.reduce((summe, k) => summe + (k?.euro ?? 0), 0);
+  const strom = (watt / 1000) * stunden * strompreis;
+  return {
+    material, strom, gesamt: material + strom,
+    geschaetzt: teile.some(k => k?.geschaetzt),
+    ohnePreis: teile.some(k => !k),
+  };
+}
+
+/** Bekannte Leerspulen, die passenden zuerst. */
+export function leerspulen(s) {
+  const rang = l => (!gleich(l.hersteller, s.hersteller) || !l.hersteller ? 2
+    : l.sorten?.includes(sorte(s)) ? 0 : l.sorten ? 1.5 : 1);
+  return LEERGEWICHTE.map(l => ({ ...l, passt: rang(l) < 2, rang: rang(l) })).sort((a, b) => a.rang - b.rang);
+}
+
+/** Selbst gewogen schlägt Tabelle. */
+export function leergewichtFuer(lager, s) {
+  if (s.leergewicht_spule_g !== null) return s.leergewicht_spule_g;
+  if (s.hersteller && lager.leergewichte[s.hersteller] !== undefined) return lager.leergewichte[s.hersteller];
+  const beste = leerspulen(s)[0];
+  return beste.passt ? beste.g : null;
+}
+
+/** Gleiche Packungen im externen Lager zusammenfassen. */
+export function packungen(lager) {
+  const gruppen = new Map();
+  for (const s of lager.spulen.filter(x => x.platz === LAGER)) {
+    const k = [s.hersteller, s.material, s.farbname, s.farbe_hex, s.refill, s.ungeoeffnet, s.fuellgewicht_g, s.rest_g].join('|');
+    if (!gruppen.has(k)) gruppen.set(k, []);
+    gruppen.get(k).push(s);
+  }
+  return [...gruppen.values()];
+}
+
 /* --------------------------- Aufräumen --------------------------- */
 
 // Number(null) wäre 0 - unbekannt muss aber unbekannt bleiben.
@@ -119,6 +210,8 @@ export function saubereSpule(roh = {}) {
     farbname: text(roh.farbname),
     farbe_hex: /^#[0-9a-f]{6}$/i.test(roh.farbe_hex ?? '') ? roh.farbe_hex : '#9a9a9a',
     ungeoeffnet: roh.ungeoeffnet === true,
+    // Nur der Wickel, ohne eigene Spule. Kostet weniger.
+    refill: roh.refill === true,
     fuellgewicht_g: zahlOderNull(roh.fuellgewicht_g),
     rest_g: zahlOderNull(roh.rest_g),
     rest_geschaetzt: roh.rest_geschaetzt === true,
@@ -137,10 +230,11 @@ export function migrateFilament(roh) {
   if (!roh || typeof roh !== 'object') return beispielLager();
   const vorlage = beispielLager();
   const lager = {
-    version: 1,
+    version: 2,
     einstellungen: {
       nachkaufen_unter_g: zahlOderNull(roh.einstellungen?.nachkaufen_unter_g) ?? 150,
       feuchte_ziel_prozent: zahlOderNull(roh.einstellungen?.feuchte_ziel_prozent) ?? 20,
+      drucker_watt: zahlOderNull(roh.einstellungen?.drucker_watt) ?? DRUCKER_WATT,
     },
     schraenke: vorlage.schraenke.map(v => {
       const s = Array.isArray(roh.schraenke) ? roh.schraenke.find(x => x?.id === v.id) : null;
@@ -157,18 +251,22 @@ export function migrateFilament(roh) {
   for (const [hersteller, g] of Object.entries(roh.leergewichte ?? {})) {
     if (zahlOderNull(g) !== null) lager.leergewichte[hersteller] = zahlOderNull(g);
   }
-  const erlaubt = new Set(allePlaetze(lager).map(p => p.name));
+  const einzeln = new Set(einzelplaetze(lager));
   const belegtePlaetze = new Set();
+  // Bis 2.7.0 gab es nur „im Drucker“, für beliebig viele Spulen. Die ziehen
+  // der Reihe nach ins AMS um.
+  const amsFrei = roh.version >= 2 ? [] : [...AMS];
   const ids = new Set();
   for (const x of Array.isArray(roh.spulen) ? roh.spulen : []) {
     if (!x || typeof x !== 'object') continue;
     const s = saubereSpule(x);
     if (ids.has(s.id)) s.id = uid('spule-');
     ids.add(s.id);
-    // Auf jedem Schrankplatz höchstens eine Spule - eine zweite verschwindet
+    if (s.platz === DRUCKER && amsFrei.length) s.platz = amsFrei.shift();
+    // Auf jedem festen Platz höchstens eine Spule - eine zweite verschwindet
     // nicht, sondern steht dann ohne Platz da.
-    if (s.platz !== DRUCKER && (!erlaubt.has(s.platz) || belegtePlaetze.has(s.platz))) s.platz = null;
-    if (s.platz && s.platz !== DRUCKER) belegtePlaetze.add(s.platz);
+    if (s.platz !== LAGER && (!einzeln.has(s.platz) || belegtePlaetze.has(s.platz))) s.platz = null;
+    if (s.platz && s.platz !== LAGER) belegtePlaetze.add(s.platz);
     lager.spulen.push(s);
   }
   return lager;
@@ -178,16 +276,35 @@ export function migrateFilament(roh) {
 
 export const istBeispiel = s => s.id.startsWith('beispiel-') && s.hersteller === 'Beispiel';
 
-/** Verschieben. Liegt am Ziel schon eine Spule, tauschen die beiden. */
+/** Wer in den Drucker kommt, ist ausgepackt. */
+function auspacken(spule) {
+  if (!spule.ungeoeffnet) return;
+  spule.ungeoeffnet = false;
+  spule.geoeffnet_am ??= isoDatum();
+}
+
+function hinlegen(spule, ziel) {
+  const vorher = spule.platz;
+  if (imDrucker(ziel)) {
+    if (!imDrucker(vorher)) spule.letzter_platz = vorher === LAGER ? null : vorher;
+    auspacken(spule);
+  }
+  spule.platz = ziel;
+}
+
+/**
+ * Verschieben. Liegt am Ziel schon eine Spule, tauschen die beiden. Nur ins
+ * externe Lager wandert dabei keine angebrochene: sie geht an ihren alten
+ * Platz, falls der frei ist.
+ */
 export function verschieben(lager, spule, ziel) {
   const vorher = spule.platz;
   if (vorher === ziel) return null;
-  const andere = ziel && ziel !== DRUCKER ? spuleAuf(lager, ziel) : null;
-  if (ziel === DRUCKER) spule.letzter_platz = vorher;
-  spule.platz = ziel;
+  const andere = ziel && ziel !== LAGER ? spuleAuf(lager, ziel) : null;
+  hinlegen(spule, ziel);
   if (andere) {
-    andere.platz = vorher;
-    if (vorher === DRUCKER) andere.letzter_platz = ziel;
+    const alt = andere.letzter_platz;
+    hinlegen(andere, vorher !== LAGER ? vorher : alt && !spuleAuf(lager, alt) ? alt : null);
   }
   return andere;
 }
@@ -195,7 +312,7 @@ export function verschieben(lager, spule, ziel) {
 /** Ein Druck: nur abziehen. Eine Schätzung bleibt dabei eine Schätzung. */
 export function abziehen(spule, gramm) {
   spule.rest_g = Math.max(0, spule.rest_g - gramm);
-  spule.ungeoeffnet = false;
+  auspacken(spule);
 }
 
 /** Gewogen: danach ist der Rest echt. Das Leergewicht gilt je Hersteller. */
@@ -216,7 +333,7 @@ export function wiegen(lager, spule, gewogen, leer) {
 export function ergaenzen(lager, rohSpulen) {
   const beispiele = lager.spulen.filter(istBeispiel).length;
   lager.spulen = lager.spulen.filter(s => !istBeispiel(s));
-  const erlaubt = new Set([DRUCKER, ...allePlaetze(lager).map(p => p.name)]);
+  const erlaubt = new Set([LAGER, ...einzelplaetze(lager)]);
   const ergebnis = { beispiele, neu: 0, aktualisiert: 0, konflikte: [] };
   for (const roh of rohSpulen) {
     if (!roh || typeof roh !== 'object') continue;
@@ -224,7 +341,7 @@ export function ergaenzen(lager, rohSpulen) {
     if (istBeispiel(s)) continue;
     if (!erlaubt.has(s.platz)) s.platz = null;
     const da = lager.spulen.find(x => x.id === s.id)
-      ?? lager.spulen.find(x => x.platz && x.platz === s.platz && x.material === s.material
+      ?? lager.spulen.find(x => x.platz && x.platz !== LAGER && x.platz === s.platz && x.material === s.material
         && x.hersteller === s.hersteller && x.farbname === s.farbname);
     if (da) {
       da.rest_g = s.rest_g;
@@ -232,7 +349,7 @@ export function ergaenzen(lager, rohSpulen) {
       ergebnis.aktualisiert += 1;
       continue;
     }
-    const belegt = s.platz && s.platz !== DRUCKER ? spuleAuf(lager, s.platz) : null;
+    const belegt = s.platz && s.platz !== LAGER ? spuleAuf(lager, s.platz) : null;
     if (belegt) {
       ergebnis.konflikte.push({ neu: s, vorhanden: belegt });
       continue;
@@ -265,7 +382,7 @@ const BEISPIELE = [
   ['O-2-4', 'PLA', 'Schwarz', '#1d1f22', 120],
   ['U-2-4', 'PETG', 'Orange', '#e8762c', 640],
   ['U-3-1', 'ASA', 'Blau', '#2b6cb8', 1000],
-  [DRUCKER, 'TPU', 'Grün', '#3f9a54', 410],
+  ['AMS-1', 'PLA', 'Grün', '#3f9a54', 410],
 ];
 
 export function beispielLager() {
@@ -273,8 +390,8 @@ export function beispielLager() {
     id, name, reihen: 3, plaetze: 5, feuchte_prozent: null, silicagel_getrocknet_am: null,
   });
   return {
-    version: 1,
-    einstellungen: { nachkaufen_unter_g: 150, feuchte_ziel_prozent: 20 },
+    version: 2,
+    einstellungen: { nachkaufen_unter_g: 150, feuchte_ziel_prozent: 20, drucker_watt: DRUCKER_WATT },
     schraenke: [schrank('O', 'Oben'), schrank('U', 'Unten')],
     leergewichte: {},
     spulen: BEISPIELE.map(([platz, material, farbname, farbe_hex, rest_g], i) => saubereSpule({

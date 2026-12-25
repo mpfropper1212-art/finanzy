@@ -2,14 +2,17 @@
 // im SVG ist ein Millimeter. Gezeichnet ist er von schräg rechts gesehen:
 // Entferntes rückt nach rechts, deshalb sieht man die rechte Scheibe jeder Spule.
 
-import { el, svg, clear, money, isoDatum } from './util.js';
+import { el, svg, clear, moneyShort, isoDatum } from './util.js';
 import { symbolSvg } from './logo.js';
 import { downloadJson, readJsonFile, slugFilename } from './export.js';
 import {
-  SCHRANK as M, GRIFF_Y, DRUCKER, platzName, allePlaetze, spuleAuf, fuellstand, wickelHoehe,
+  SCHRANK as M, GRIFF_Y, DRUCKER, AMS, LAGER, imDrucker, freierAmsPlatz,
+  platzName, allePlaetze, spuleAuf, fuellstand, wickelHoehe,
   belegung, gesamtgewicht, zahlOderNull, saubereSpule, migrateFilament, istBeispiel,
   verschieben, abziehen, wiegen, ergaenzen, jeSorte, passtZurSuche, nachkaufliste,
+  richtpreisJeKilo, preisVoll, kostenFuer, gesamtwert, druckkosten, leerspulen, leergewichtFuer, packungen,
 } from './filament-logik.js';
+import { KATALOG } from './filament-daten.js';
 
 // Ziel beim Ziehen für Spulen, die nirgends liegen sollen.
 const OHNE_PLATZ = 'ohne';
@@ -20,7 +23,11 @@ const restText = s => (s.rest_g !== null && s.rest_geschaetzt ? 'ca. ' : '') + g
 const restVonVoll = s => restText(s) + (s.fuellgewicht_g === null ? '' : ` von ${gramm(s.fuellgewicht_g)}`);
 const kurzname = s => [s.hersteller, s.material, s.farbname].filter(Boolean).join(' ');
 const rufname = s => [s.material, s.farbname].filter(Boolean).join(' ');
-const platzText = p => (p === DRUCKER ? 'Im Drucker' : p ?? 'Ohne Platz');
+const platzText = p => (p === DRUCKER ? 'Externe Spule' : p === LAGER ? 'Externes Lager' : p?.startsWith('AMS-') ? `AMS ${p.slice(4)}` : p ?? 'Ohne Platz');
+// Mitten im Satz: „jetzt auf O-1-2“.
+const platzSatz = p => (p === DRUCKER ? 'hinten am Drucker' : p === LAGER ? 'im externen Lager' : p?.startsWith('AMS-') ? `in ${platzText(p)}` : p ? `auf ${p}` : 'ohne Platz');
+const euro = n => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+const circa = (k, text) => (k.geschaetzt ? 'ca. ' : '') + text;
 const datumText = iso => (iso ? iso.split('-').reverse().join('.') : null);
 
 // Lange Namen wie PETG-CF kleiner setzen, statt sie abzuschneiden.
@@ -49,6 +56,10 @@ function verlaeufe() {
   verlauf('fl-v-rueck', 'hoch', [[0, '#cfcbbe'], [0.12, '#e3e0d6'], [1, '#ebe8df']]);
   verlauf('fl-v-boden', 'hoch', [[0, '#cbc7ba'], [1, '#f1efe8']]);
   verlauf('fl-v-tuer', 'quer', [[0, '#ffffff'], [1, '#d8d5cb']]);
+  verlauf('fl-v-drucker', 'hoch', [[0, '#8b8d8c'], [0.12, '#777978'], [1, '#626463']]);
+  verlauf('fl-v-glas', 'hoch', [[0, '#1b1d1e'], [0.5, '#0c0d0e'], [1, '#141617']]);
+  verlauf('fl-v-haube', 'hoch', [[0, '#fff', 0.42], [0.25, '#fff', 0.1], [0.7, '#fff', 0.03], [1, '#fff', 0.14]]);
+  verlauf('fl-v-ams', 'hoch', [[0, '#3a3d3f'], [0.1, '#232527'], [1, '#17191a']]);
   bild.appendChild(defs);
   return bild;
 }
@@ -61,7 +72,7 @@ const TIEFE = 11;
 const DICKE = 4;
 
 /** Eine Spule, um die Mitte (x, y) herum gezeichnet. */
-function zeichneSpule(spule, x, y) {
+function zeichneSpule(spule, x, y, mitSchild = true) {
   const aussen = svg('g', { class: 'fl-spule', transform: `translate(${x} ${y})` });
   const g = svg('g', { class: 'fl-spule-innen' });
   aussen.appendChild(g);
@@ -92,12 +103,22 @@ function zeichneSpule(spule, x, y) {
   g.appendChild(svg('ellipse', { cx: RECHTS, cy: 0, rx: TIEFE * 0.36, ry: r * 0.32, class: 'fl-nabe' }));
   g.appendChild(svg('ellipse', { cx: RECHTS + 0.6, cy: 0, rx: TIEFE * 0.24, ry: r * 0.24, class: 'fl-loch' }));
 
-  // Schild: Material und Rest immer als Text, dazu der Füllstand als Balken.
-  // "PLA Matte" steht auf zwei Zeilen, sonst würde die Schrift winzig.
+  if (mitSchild) zeichneSchild(g, spule);
+  if (spule.ungeoeffnet) {
+    g.appendChild(svg('rect', { x: -26, y: -22, width: 34, height: 18, rx: 4, class: 'fl-schild' }));
+    g.appendChild(svg('text', { x: -9, y: -13, 'font-size': 12.5, class: 'fl-material' }, 'neu'));
+  }
+  return aussen;
+}
+
+// Schild: Material und Rest immer als Text, dazu der Füllstand als Balken.
+// "PLA Matte" steht auf zwei Zeilen, sonst würde die Schrift winzig.
+function zeichneSchild(g, spule) {
+  const anteil = fuellstand(spule);
   const sb = 62;
   const [, sorte, zusatz] = spule.material.match(/^(\S+?)[\s-]+(.+)$/) ?? [null, spule.material, ''];
-  g.appendChild(svg('rect', { x: -sb / 2 + 1, y: 6, width: sb, height: 70, rx: 6, class: 'fl-schild-schatten' }));
-  g.appendChild(svg('rect', { x: -sb / 2, y: 4, width: sb, height: 70, rx: 6, class: 'fl-schild' }));
+  g.appendChild(svg('rect', { x: -sb / 2 + 1, y: 6, width: sb, height: 70, rx: 3, class: 'fl-schild-schatten' }));
+  g.appendChild(svg('rect', { x: -sb / 2, y: 4, width: sb, height: 70, rx: 3, class: 'fl-schild' }));
   g.appendChild(svg('text', { y: zusatz ? 16 : 23, 'font-size': passend(sorte, sb - 6, 16), class: 'fl-material' }, sorte));
   if (zusatz) g.appendChild(svg('text', { y: 32, 'font-size': passend(zusatz, sb - 6, 13.5), class: 'fl-material' }, zusatz));
 
@@ -115,11 +136,6 @@ function zeichneSpule(spule, x, y) {
       g.appendChild(svg('rect', { x: -bb / 2, y: 62, width: Math.max(6, bb * anteil), height: 6, rx: 3, class: 'fl-balken-voll' }));
     }
   }
-  if (spule.ungeoeffnet) {
-    g.appendChild(svg('rect', { x: -26, y: -22, width: 34, height: 18, rx: 9, class: 'fl-schild' }));
-    g.appendChild(svg('text', { x: -9, y: -13, 'font-size': 12.5, class: 'fl-material' }, 'neu'));
-  }
-  return aussen;
 }
 
 /** Dieselbe Spule als eigenes kleines Bild. */
@@ -210,6 +226,104 @@ function zeichneSchrank(lager, schrank, oben) {
   return g;
 }
 
+// Der P2S mit dem AMS 2 Pro obendrauf, von vorn und im selben Maßstab wie der
+// Schrank. Maße laut Bambu Lab: Drucker 392 x 478, AMS 372 x 226.
+const D = { breite: 392, hoehe: 478, amsBreite: 372, amsHoehe: 226, sockel: 90 };
+const AMS_X = AMS.map((_, i) => D.breite / 2 + (i - 1.5) * 82);
+
+function zeichneDrucker(lager) {
+  const bild = svg('svg', {
+    viewBox: `0 0 ${D.breite} ${D.amsHoehe + D.hoehe + 8}`, class: 'fl-p2s',
+    role: 'group', 'aria-label': 'Bambu Lab P2S mit AMS 2 Pro',
+  });
+  const teil = (tag, attrs, text) => bild.appendChild(svg(tag, attrs, text));
+  const oben = D.amsHoehe;
+  const amsX = (D.breite - D.amsBreite) / 2;
+  const sockelY = D.amsHoehe - D.sockel;
+
+  // Haube: hinten dunkel, davor die Spulen, vorn das klare Plastik.
+  const haube = `M${amsX + 14},${sockelY + 6} V74 Q${amsX + 14},6 ${amsX + 82},6 H${D.breite - amsX - 82} Q${D.breite - amsX - 14},6 ${D.breite - amsX - 14},74 V${sockelY + 6} Z`;
+  teil('path', { d: haube, class: 'fl-haube-hinten' });
+  teil('rect', { x: amsX, y: sockelY, width: D.amsBreite, height: D.sockel, rx: 4, class: 'fl-ams-front' });
+  AMS.forEach((name, i) => {
+    const spule = spuleAuf(lager, name);
+    const x = AMS_X[i];
+    const platz = svg('g', {
+      class: 'fl-platz', role: 'button', tabindex: 0, 'data-platz': name, 'data-ziel': name, 'data-spule': spule?.id,
+      'aria-label': `AMS ${i + 1}: ${spule ? beschreibung(spule) : 'leer, Spule hinzufügen'}`,
+    });
+    platz.appendChild(svg('title', {}, `AMS ${i + 1} · ${spule ? beschreibung(spule) : 'leer'}`));
+    if (spule) platz.appendChild(zeichneSpule(spule, x, 118, false));
+    else platz.appendChild(svg('path', { d: `M${x - 24},${sockelY} V44 Q${x - 24},26 ${x - 8},26 H${x + 8} Q${x + 24},26 ${x + 24},44 V${sockelY}`, class: 'fl-ams-leer' }));
+    // Der Sockel liegt vor der Spule, darauf das Schild.
+    platz.appendChild(svg('rect', { x: x - 41, y: sockelY, width: 82, height: D.sockel - 6, class: 'fl-ams-front' }));
+    const schild = svg('g', { transform: `translate(${x} ${sockelY + 6})` });
+    if (spule) zeichneSchild(schild, spule);
+    else schild.appendChild(svg('text', { y: 40, 'font-size': 14, class: 'fl-ams-frei' }, 'frei'));
+    platz.appendChild(schild);
+    platz.appendChild(svg('rect', { x: x - 40, y: 14, width: 80, height: D.amsHoehe - 22, rx: 4, class: 'fl-flaeche-tipp' }));
+    bild.appendChild(platz);
+  });
+  teil('path', { d: `M${amsX},${sockelY} H${D.breite - amsX} V${D.amsHoehe - 4} Q${D.breite - amsX},${D.amsHoehe} ${D.breite - amsX - 4},${D.amsHoehe} H${amsX + 4} Q${amsX},${D.amsHoehe} ${amsX},${D.amsHoehe - 4} Z`, class: 'fl-ams-rahmen' });
+  teil('path', { d: haube, class: 'fl-haube' });
+
+  // Gehäuse, Glastür und Innenraum.
+  teil('rect', { x: 14, y: oben + D.hoehe - 2, width: 60, height: 8, rx: 2, class: 'fl-fuss' });
+  teil('rect', { x: D.breite - 74, y: oben + D.hoehe - 2, width: 60, height: 8, rx: 2, class: 'fl-fuss' });
+  teil('rect', { x: 0.5, y: oben, width: D.breite - 1, height: D.hoehe, rx: 12, class: 'fl-gehaeuse' });
+  const t = { x: 22, y: oben + 62, b: D.breite - 44, h: D.hoehe - 92 };
+  teil('rect', { x: t.x, y: t.y, width: t.b, height: t.h, rx: 6, class: 'fl-glastuer' });
+  teil('rect', { x: t.x + 22, y: t.y + 48, width: t.b - 44, height: 7, class: 'fl-schiene' });
+  for (const x of [t.x + 30, t.x + t.b - 34]) teil('rect', { x, y: t.y + 60, width: 4, height: t.h - 84, class: 'fl-schiene' });
+  const bettY = t.y + 262;
+  // Auf dem Bett steht ein Druck in der Farbe der ersten eingelegten Spule.
+  const farbe = [...AMS, DRUCKER].map(p => spuleAuf(lager, p)).find(Boolean)?.farbe_hex;
+  const mitte = D.breite / 2;
+  if (farbe) {
+    const vase = `M${mitte - 26},${bettY} C${mitte - 52},${bettY - 44} ${mitte - 40},${bettY - 66} ${mitte - 20},${bettY - 92} H${mitte + 20} C${mitte + 40},${bettY - 66} ${mitte + 52},${bettY - 44} ${mitte + 26},${bettY} Z`;
+    teil('path', { d: vase, fill: farbe, class: 'fl-druck' });
+    teil('path', { d: vase, fill: 'url(#fl-v-tuer)', opacity: 0.12 });
+    for (let y = bettY - 84; y < bettY; y += 8) {
+      teil('path', { d: `M${mitte - 46},${y} H${mitte + 46}`, class: 'fl-schicht' });
+    }
+  }
+  const kopfY = farbe ? bettY - 176 : t.y + 34;
+  teil('rect', { x: mitte - 32, y: kopfY, width: 64, height: 66, rx: 6, class: 'fl-kopfteil' });
+  teil('circle', { cx: mitte, cy: kopfY + 30, r: 19, class: 'fl-luefter' });
+  teil('path', { d: `M${mitte - 9},${kopfY + 66} H${mitte + 9} L${mitte + 3},${kopfY + 80} H${mitte - 3} Z`, class: 'fl-duese' });
+  teil('rect', { x: mitte - 128, y: bettY, width: 256, height: 9, rx: 2, class: 'fl-bett' });
+  teil('path', { d: `M${t.x + 6},${t.y + t.h - 60} L${t.x + 170},${t.y + 6} H${t.x + 236} L${t.x + 40},${t.y + t.h - 6} H${t.x + 6} Z`, class: 'fl-spiegelung' });
+  teil('rect', { x: t.x + t.b - 18, y: t.y + t.h / 2 - 30, width: 26, height: 14, rx: 5, class: 'fl-tuergriff' });
+  // Bildschirm vorn links, rechts daneben der Name.
+  teil('rect', { x: 18, y: oben - 8, width: 108, height: 62, rx: 7, class: 'fl-schirm' });
+  teil('rect', { x: 24, y: oben - 2, width: 96, height: 50, rx: 3, class: 'fl-schirm-bild' });
+  AMS.forEach((name, i) => {
+    const spule = spuleAuf(lager, name);
+    teil('circle', { cx: 40 + i * 21, cy: oben + 34, r: 7, class: 'fl-schirm-punkt', fill: spule?.farbe_hex ?? 'none' });
+  });
+  teil('text', { x: 32, y: oben + 13, class: 'fl-schirm-text' }, 'AMS 2 Pro');
+  teil('text', { x: D.breite - 24, y: oben + 34, class: 'fl-schriftzug' }, 'P2S');
+  return bild;
+}
+
+/** Eine Schachtel, wie sie mit dem Rücken nach vorn im Regal steht. */
+function packungsBild(s) {
+  const bild = svg('svg', { viewBox: '0 0 76 212', class: 'fl-packung', 'aria-hidden': 'true' });
+  const teil = (tag, attrs, text) => bild.appendChild(svg(tag, attrs, text));
+  teil('path', { d: 'M4,8 L12,1 H75 L68,8 Z', class: 'fl-karton-oben' });
+  teil('path', { d: 'M68,8 L75,1 V203 L68,211 Z', class: 'fl-karton-seite' });
+  teil('rect', { x: 1, y: 8, width: 67, height: 203, class: 'fl-karton' });
+  teil('rect', { x: 1, y: 24, width: 67, height: 62, fill: s.farbe_hex });
+  teil('path', { d: 'M1,24 H68 M1,86 H68', class: 'fl-karton-linie' });
+  const [erstes, ...rest] = s.material.split(/[\s]+/);
+  const zeile = (y, text, gross, klasse) => text && teil('text', { x: 34.5, y, 'font-size': passend(text, 60, gross), class: klasse }, text);
+  zeile(110, erstes, 18, 'fl-material');
+  zeile(128, rest.join(' '), 14, 'fl-material');
+  zeile(154, s.hersteller, 12, 'fl-rest');
+  zeile(188, s.refill ? 'Refill' : gramm(s.fuellgewicht_g), 13, 'fl-rest');
+  return bild;
+}
+
 export function createFilamentView({ host, store, zeigeToast = () => {} }) {
   let tuerenOffen = true;
   const L = () => store.data.filament;
@@ -254,15 +368,69 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     return k;
   }
 
-  function feld(text, attrs = {}) {
+  function feld(text, { einheit, ...attrs } = {}) {
     const huelle = el('label', { class: 'field' });
     const input = el('input', { type: 'text', autocomplete: 'off', ...attrs });
-    huelle.append(el('span', {}, text), input);
+    huelle.append(el('span', {}, text), einheit ? mitEinheit(input, einheit) : input);
     return { huelle, input };
   }
 
-  const grammFeld = (text, wert, attrs = {}) =>
-    feld(text, { type: 'number', inputmode: 'decimal', min: 0, step: 'any', value: wert ?? '', ...attrs });
+  function mitEinheit(input, einheit) {
+    const kasten = el('span', { class: 'feld-input' });
+    kasten.append(input, el('span', { class: 'feld-einheit' }, einheit));
+    return kasten;
+  }
+
+  const zahlFeld = (text, wert, einheit, attrs = {}) =>
+    feld(text, { type: 'number', inputmode: 'decimal', min: 0, step: 'any', value: wert ?? '', einheit, ...attrs });
+  const grammFeld = (text, wert, attrs) => zahlFeld(text, wert, 'g', attrs);
+
+  function wahlFeld(text, gruppen, wert) {
+    const huelle = el('label', { class: 'field' });
+    const wahl = el('select');
+    for (const [titel, optionen] of gruppen) {
+      if (!optionen.length) continue;
+      const ziel = titel ? wahl.appendChild(el('optgroup', { label: titel })) : wahl;
+      for (const [w, t] of optionen) ziel.appendChild(el('option', { value: w, selected: w === wert }, t));
+    }
+    huelle.append(el('span', {}, text), wahl);
+    return { huelle, input: wahl };
+  }
+
+  /** Zugeklappter Teil eines Fensters. */
+  function klappe(titel, zusatz, ...teile) {
+    const d = el('details', { class: 'fl-klappe' });
+    const kopf = el('summary');
+    kopf.append(el('span', {}, titel), el('span', { class: 'fl-leise' }, zusatz));
+    d.append(kopf, ...teile);
+    return d;
+  }
+
+  // Leergewicht aus der Liste wählen oder selbst eintragen.
+  function leerspulenFelder(s, wert) {
+    const liste = leerspulen(s);
+    const name = l => `${[l.hersteller, l.art].filter(Boolean).join(', ')} – ${l.g} g`;
+    const passend = liste.filter(l => l.passt);
+    const treffer = liste.findIndex(l => l.g === wert && (l.passt || !passend.length));
+    const eintrag = l => [String(liste.indexOf(l)), name(l)];
+    const art = wahlFeld('Leere Spule', [
+      ['', [['', wert === null ? 'Bitte wählen' : 'Eigenes Gewicht']]],
+      [`Passend zu ${s.hersteller}`, passend.map(eintrag)],
+      ['Andere Spulen', liste.filter(l => !l.passt).map(eintrag)],
+    ], treffer < 0 ? '' : String(treffer));
+    const leer = grammFeld('Leergewicht', wert);
+    art.input.addEventListener('change', () => {
+      if (art.input.value === '') { leer.input.focus(); return; }
+      leer.input.value = liste[Number(art.input.value)].g;
+      leer.input.dispatchEvent(new Event('input'));
+    });
+    leer.input.addEventListener('input', ev => {
+      if (!ev.isTrusted) return;
+      art.input.value = '';
+      art.input.options[0].textContent = 'Eigenes Gewicht';
+    });
+    return { art, leer };
+  }
 
   function abschnitt(titel, beiAbsenden, ...teile) {
     const f = el('form', { class: 'fl-abschnitt' });
@@ -274,10 +442,10 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
 
   /* ----------------------------- Details ----------------------------- */
 
-  function zeigeDetails(id, meldung) {
+  function zeigeDetails(id, meldung, zurueck) {
     const s = L().spulen.find(x => x.id === id);
     if (!s) { dialog.close(); return; }
-    const fertig = text => { sichern(); zeigeDetails(id, text); };
+    const fertig = (text, rueckweg) => { sichern(); zeigeDetails(id, text, rueckweg); };
     // Ohne Neuaufbau, damit das schon Eingetippte stehen bleibt.
     const fehler = text => {
       dialog.querySelector('.msg')?.remove();
@@ -286,87 +454,119 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     };
 
     const hinweis = meldung
-      ? el('p', { class: 'msg is-info', role: 'status' }, meldung)
+      ? el('p', { class: 'msg is-info fl-meldung', role: 'status' }, meldung)
       : null;
+    if (hinweis && zurueck) {
+      const k = el('button', { type: 'button', class: 'link-btn' }, 'Rückgängig');
+      k.addEventListener('click', zurueck);
+      hinweis.appendChild(k);
+    }
 
+    const wert = s.rest_g === null ? null : kostenFuer(s, s.rest_g);
+    const voll = preisVoll(s);
     const stand = el('div', { class: 'fl-stand' });
-    const farbe = el('input', { type: 'color', value: s.farbe_hex, 'aria-label': 'Farbe ändern' });
-    farbe.addEventListener('change', () => { s.farbe_hex = farbe.value; fertig('Farbe geändert.'); });
-    const farbFeld = el('label', { class: 'fl-farbe' });
-    farbFeld.append(farbe, el('span', {}, 'Farbe ändern'));
-    const rest = el('div', { class: 'fl-stand-rest' });
-    rest.append(el('strong', {}, restText(s)), el('span', { class: 'fl-leise' },
-      s.fuellgewicht_g === null ? 'Rest' : `Rest von ${gramm(s.fuellgewicht_g)}`));
-    stand.append(rest, farbFeld);
+    const zahlen = el('div', { class: 'fl-stand-rest' });
+    const anteil = fuellstand(s);
+    const zeile = el('div', { class: 'fl-stand-zeile' });
+    zeile.append(el('strong', {}, restText(s)), el('span', { class: 'fl-leise' },
+      s.fuellgewicht_g === null ? 'übrig' : `von ${gramm(s.fuellgewicht_g)} übrig`));
+    zahlen.appendChild(zeile);
+    if (anteil !== null) {
+      const balken = el('div', { class: 'fl-meter' });
+      balken.appendChild(el('span', { style: `width:${anteil * 100}%;background:${s.farbe_hex}` }));
+      zahlen.appendChild(balken);
+    }
+    if (voll) {
+      zahlen.appendChild(el('span', { class: 'fl-leise' },
+        (wert ? `Noch ${circa({ geschaetzt: wert.geschaetzt || s.rest_geschaetzt }, euro(wert.euro))} wert, ` : '')
+        + `voll ${circa(voll, euro(voll.euro))}${voll.geschaetzt ? ' (Richtpreis)' : ''}`));
+    }
+    stand.append(spulenBild(s, 'fl-drucker-spule'), zahlen);
 
     const angaben = [
       s.rest_geschaetzt && 'Der Rest ist geschätzt. Nach dem Wiegen stimmt er genau.',
-      s.ungeoeffnet && 'Noch ungeöffnet',
+      s.ungeoeffnet && `Noch ungeöffnet${s.refill ? ', Refill ohne Spule' : ''}`,
       s.geoeffnet_am && `Geöffnet am ${datumText(s.geoeffnet_am)}`,
       s.getrocknet_am && `Getrocknet am ${datumText(s.getrocknet_am)}`,
-      s.preis_eur !== null && `Preis ${money(s.preis_eur)}`,
       s.notiz && `Notiz: ${s.notiz}`,
     ].filter(Boolean);
     const liste = el('ul', { class: 'fl-angaben' });
     for (const a of angaben) liste.appendChild(el('li', {}, a));
 
-    const druck = grammFeld('Verbraucht (g)', null, { placeholder: 'z. B. 84' });
-    const verbrauch = abschnitt('Verbrauch abziehen', () => {
-      const g = zahlOderNull(druck.input.value);
+    const weg = g => {
       if (!g) return fehler('Trag ein, wie viel Gramm der Druck gebraucht hat.');
       if (s.rest_g === null) return fehler('Der Rest ist noch unbekannt. Wieg die Spule zuerst.');
+      const vorher = { rest_g: s.rest_g, ungeoeffnet: s.ungeoeffnet, geoeffnet_am: s.geoeffnet_am };
       const zuViel = g > s.rest_g;
+      const k = kostenFuer(s, Math.min(g, s.rest_g));
       abziehen(s, g);
-      return fertig(zuViel ? 'Mehr abgezogen, als noch da war. Der Rest steht jetzt auf 0 g.' : `${gramm(g)} abgezogen.`);
-    }, druck.huelle, knopf('Abziehen', 'btn-primary'));
+      return fertig(zuViel ? 'Mehr abgezogen, als noch da war. Der Rest steht jetzt auf 0 g.'
+        : `${gramm(g)} abgezogen${k ? `, das waren ${circa(k, euro(k.euro))}` : ''}.`, () => {
+        const x = L().spulen.find(y => y.id === id);
+        if (x) Object.assign(x, vorher);
+        fertig('Abzug zurückgenommen.');
+      });
+    };
+    const druck = grammFeld('Verbraucht', null, { placeholder: 'z. B. 84', 'aria-label': 'Verbrauchte Gramm' });
+    const schnell = el('div', { class: 'fl-schnell fl-breit', role: 'group', 'aria-label': 'Schnell abziehen' });
+    for (const g of [10, 25, 50, 100, 250]) schnell.appendChild(knopf(`−${g} g`, '', () => weg(g)));
+    const verbrauch = abschnitt('Verbrauch abziehen', () => weg(zahlOderNull(druck.input.value)),
+      schnell, druck.huelle, knopf('Abziehen', 'btn-primary'));
 
-    const gewogen = grammFeld('Gewicht mit Spule (g)');
-    const leer = grammFeld('Leere Spule (g)', s.leergewicht_spule_g ?? L().leergewichte[s.hersteller]);
-    const waage = abschnitt('Wiegen', () => {
+    const { art, leer } = leerspulenFelder(s, leergewichtFuer(L(), s));
+    const gewogen = grammFeld('Gewicht auf der Waage', null, { placeholder: 'mit Spule' });
+    const ergebnis = el('p', { class: 'fl-leise fl-breit', role: 'status' });
+    const rechne = () => {
+      const g = zahlOderNull(gewogen.input.value);
+      const l = zahlOderNull(leer.input.value);
+      ergebnis.textContent = g === null || l === null
+        ? `Dein Wert gilt danach für alle Spulen von ${s.hersteller || 'diesem Hersteller'}.`
+        : g < l ? 'Das ist weniger, als die leere Spule wiegt.' : `${gramm(g)} − ${gramm(l)} = ${gramm(g - l)} Filament`;
+    };
+    for (const f of [gewogen, leer]) f.input.addEventListener('input', rechne);
+    rechne();
+    art.huelle.classList.add('fl-breit');
+    const waage = klappe('Wiegen', s.rest_geschaetzt ? 'macht den Rest genau' : 'Rest neu bestimmen', abschnitt(null, () => {
       const g = zahlOderNull(gewogen.input.value);
       const l = zahlOderNull(leer.input.value);
       if (g === null || l === null) return fehler('Zum Berechnen brauche ich beide Gewichte.');
       if (!wiegen(L(), s, g, l)) return fehler('Das Gewicht ist kleiner als das der leeren Spule.');
       return fertig(`Gewogen: noch ${gramm(s.rest_g)}.`);
-    }, gewogen.huelle, leer.huelle, knopf('Rest berechnen', 'btn-primary'),
-    el('p', { class: 'fl-leise fl-breit' }, `Das Leergewicht merke ich mir für ${s.hersteller || 'diese Spule'}.`));
+    }, art.huelle, leer.huelle, gewogen.huelle, ergebnis, knopf('Rest übernehmen', 'btn-primary fl-breit')));
 
-    const wahl = el('select');
-    const option = (wert, text) => wahl.appendChild(el('option', { value: wert, selected: (s.platz ?? '') === wert }, text));
-    for (const p of allePlaetze(L())) {
-      const da = spuleAuf(L(), p.name);
-      option(p.name, da === s ? `${p.name} (hier)` : da ? `${p.name} – tauschen mit ${kurzname(da)}` : `${p.name} – frei`);
-    }
-    option(DRUCKER, 'Im Drucker');
-    option('', 'Ohne Platz');
-    const wahlFeld = el('label', { class: 'field' });
-    wahlFeld.append(el('span', {}, 'Neuer Platz'), wahl);
+    const da = p => spuleAuf(L(), p);
+    const ort = p => [p, `${platzText(p)}${da(p) === s ? ' (hier)' : da(p) ? ` – tauschen mit ${kurzname(da(p))}` : ' – frei'}`];
+    const wohinFeld = wahlFeld('Neuer Platz', [
+      ['Drucker', [...AMS, DRUCKER].map(ort)],
+      ...L().schraenke.map(k => [`Schrank ${k.name.toLowerCase()}`, allePlaetze(L()).filter(p => p.schrank === k.id).map(p => ort(p.name))]),
+      ['Sonst', [[LAGER, 'Externes Lager'], ['', 'Ohne Platz']]],
+    ], s.platz ?? '');
     const wohin = ziel => {
       const andere = verschieben(L(), s, ziel);
-      fertig(andere ? `Getauscht mit ${kurzname(andere)}.` : `Jetzt: ${platzText(s.platz)}.`);
+      fertig(andere ? `Getauscht mit ${kurzname(andere)}.` : `Jetzt ${platzSatz(s.platz)}.`);
     };
-    const umzug = abschnitt('Platz wechseln', () => {
-      if (wahl.value === (s.platz ?? '')) return fehler('Die Spule ist schon dort. Wähl einen anderen Platz.');
-      return wohin(wahl.value || null);
-    }, wahlFeld, knopf('Verschieben', 'btn-primary'));
-    if (s.platz !== DRUCKER) {
-      umzug.appendChild(knopf('In den Drucker', '', () => wohin(DRUCKER)));
-    } else if (s.letzter_platz && !spuleAuf(L(), s.letzter_platz)) {
-      umzug.appendChild(knopf(`Zurück auf ${s.letzter_platz}`, '', () => wohin(s.letzter_platz)));
-    }
+    const umzug = klappe('Platz', platzText(s.platz), abschnitt(null, () => {
+      if (wohinFeld.input.value === (s.platz ?? '')) return fehler('Die Spule ist schon dort. Wähl einen anderen Platz.');
+      return wohin(wohinFeld.input.value || null);
+    }, wohinFeld.huelle, knopf('Verschieben', 'btn-primary')));
 
     const unten = el('div', { class: 'fl-knoepfe' });
+    const ams = freierAmsPlatz(L());
+    if (!imDrucker(s.platz) && ams) unten.appendChild(knopf('Ins AMS', '', () => wohin(ams)));
+    if (imDrucker(s.platz) && s.letzter_platz && !da(s.letzter_platz)) {
+      unten.appendChild(knopf(`Zurück auf ${s.letzter_platz}`, '', () => wohin(s.letzter_platz)));
+    }
     unten.append(
       knopf('Bearbeiten', '', () => zeigeFormular(s)),
-      knopf('Als leer markieren', '', () => { s.rest_g = 0; s.rest_geschaetzt = false; s.ungeoeffnet = false; fertig('Als leer markiert.'); }),
-      knopf('Löschen', 'fl-loeschen', () => {
+      knopf('Leer', '', () => { s.rest_g = 0; s.rest_geschaetzt = false; s.ungeoeffnet = false; fertig('Als leer markiert.'); }),
+      knopf('Löschen', 'btn-ghost fl-loeschen', () => {
         if (!window.confirm(`${kurzname(s)} löschen?`)) return;
         L().spulen = L().spulen.filter(x => x !== s);
         dialog.close();
         sichern();
       }),
     );
-    zeigeDialog(`${s.material} · ${s.farbname || 'ohne Farbname'}`,
+    zeigeDialog(`${s.material} ${s.farbname || 'ohne Farbname'}`,
       `${s.hersteller || 'Hersteller unbekannt'} · ${platzText(s.platz)}`,
       hinweis, stand, angaben.length ? liste : null, verbrauch, waage, umzug, unten);
   }
@@ -379,59 +579,241 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     return d;
   }
 
+  // Fertige Vorlagen: erst, was schon mal da war, dann der Katalog.
+  function vorlagen() {
+    const eigene = new Map();
+    for (const s of L().spulen.filter(x => !istBeispiel(x))) {
+      const k = [s.hersteller, s.material, s.farbname].join('|').toLowerCase();
+      if (!eigene.has(k)) eigene.set(k, s);
+    }
+    return {
+      eigene: [...eigene.values()].sort((a, b) => kurzname(a).localeCompare(kurzname(b))),
+      katalog: KATALOG,
+    };
+  }
+
   function zeigeFormular(s, platz = null) {
-    const v = s ?? saubereSpule({ platz, fuellgewicht_g: 1000, rest_g: 1000 });
-    const material = feld('Material', { value: s ? v.material : '', required: true, list: 'fl-materialien', placeholder: 'z. B. PLA' });
-    const hersteller = feld('Hersteller', { value: v.hersteller, list: 'fl-hersteller' });
-    const farbname = feld('Farbname', { value: v.farbname });
-    const farbe = feld('Farbe', { type: 'color', value: v.farbe_hex });
-    const voll = grammFeld('Füllgewicht (g)', v.fuellgewicht_g);
-    const rest = grammFeld('Rest (g)', v.rest_g);
-    const leer = grammFeld('Leere Spule (g)', v.leergewicht_spule_g);
-    const preis = grammFeld('Preis (€)', v.preis_eur);
+    const insLager = !s && platz === LAGER;
+    const v = s ?? saubereSpule({ platz, fuellgewicht_g: 1000, rest_g: 1000, farbe_hex: '#8a8f94', ungeoeffnet: insLager });
+    const material = feld('Material', { value: s ? v.material : '', required: true, list: 'fl-materialien', placeholder: 'z. B. PLA Matte' });
+    const hersteller = feld('Hersteller', { value: v.hersteller, list: 'fl-hersteller', placeholder: 'z. B. Bambu Lab' });
+    // Farbe und Name gehören zusammen, also ein Feld.
+    const farbname = feld('Farbe', { value: v.farbname, placeholder: 'Name der Farbe' });
+    const farbe = el('input', { type: 'color', value: v.farbe_hex, 'aria-label': 'Farbton wählen' });
+    const farbKasten = el('span', { class: 'feld-input fl-farbfeld' });
+    farbKasten.append(farbe, farbname.input);
+    farbname.huelle.appendChild(farbKasten);
+    const voll = grammFeld('Inhalt, wenn voll', v.fuellgewicht_g);
+    const rest = grammFeld('Noch drauf', v.rest_g);
+    const leerWert = s ? v.leergewicht_spule_g : null;
+    const leer = grammFeld('Leere Spule wiegt', leerWert);
+    const preis = zahlFeld('Bezahlt', v.preis_eur, '€');
     const auf = feld('Geöffnet am', { type: 'date', value: v.geoeffnet_am ?? '' });
     const trocken = feld('Getrocknet am', { type: 'date', value: v.getrocknet_am ?? '' });
     const notiz = feld('Notiz', { value: v.notiz });
-    notiz.huelle.classList.add('fl-breit');
+    const anzahl = feld('Wie viele Packungen', { type: 'number', inputmode: 'numeric', min: 1, max: 50, step: 1, value: 1 });
     const haken = (text, an) => {
-      const h = el('label', { class: 'fl-haken fl-breit' });
+      const h = el('label', { class: 'fl-haken' });
       const input = el('input', { type: 'checkbox', checked: an });
       h.append(input, el('span', {}, text));
       return { huelle: h, input };
     };
     const geschaetzt = haken('Rest ist nur geschätzt', v.rest_geschaetzt);
     const neu = haken('Noch ungeöffnet', v.ungeoeffnet);
+    const refill = haken('Refill, ohne Spule', v.refill);
 
-    // Bekanntes Leergewicht des Herstellers vorschlagen, nichts überschreiben.
-    hersteller.input.addEventListener('change', () => {
-      const g = L().leergewichte[hersteller.input.value.trim()];
-      if (g !== undefined && leer.input.value === '') leer.input.value = g;
-    });
+    // Leere Felder zeigen den Wert, mit dem sonst gerechnet wird.
+    const vorschlagen = () => {
+      const probe = saubereSpule({
+        material: material.input.value, hersteller: hersteller.input.value,
+        refill: refill.input.checked, fuellgewicht_g: voll.input.value,
+      });
+      const p = material.input.value ? preisVoll(probe) : null;
+      preis.input.placeholder = p ? `ca. ${p.euro.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '';
+      const g = leergewichtFuer(L(), probe);
+      leer.input.placeholder = g === null ? '' : `ca. ${g}`;
+    };
+    for (const f of [material, hersteller, voll]) f.input.addEventListener('input', vorschlagen);
+    refill.input.addEventListener('change', vorschlagen);
 
-    const f = abschnitt(null, () => {
+    let vorlage = null;
+    if (!s) {
+      const { eigene, katalog } = vorlagen();
+      const preisText = k => {
+        const p = richtpreisJeKilo({ ...k, refill: false });
+        return p === null ? '' : ` – ca. ${euro(p)}`;
+      };
+      vorlage = wahlFeld('Vorlage', [
+        ['', [['', 'Ohne Vorlage']]],
+        ['Hattest du schon', eigene.map((x, i) => [`e${i}`, kurzname(x)])],
+        ['Bekannte Sorten, 1 kg', katalog.map((x, i) => [`k${i}`, `${x.hersteller} ${x.material}${preisText(x)}`])],
+      ], '');
+      vorlage.huelle.classList.add('fl-breit');
+      vorlage.input.addEventListener('change', () => {
+        const w = vorlage.input.value;
+        if (!w) return;
+        const x = (w[0] === 'e' ? eigene : katalog)[Number(w.slice(1))];
+        material.input.value = x.material;
+        hersteller.input.value = x.hersteller;
+        farbname.input.value = x.farbname ?? '';
+        if (x.farbe_hex) farbe.value = x.farbe_hex;
+        voll.input.value = x.fuellgewicht_g ?? 1000;
+        rest.input.value = voll.input.value;
+        preis.input.value = x.preis_eur ?? '';
+        vorschlagen();
+        if (!x.farbname) farbname.input.focus();
+      });
+    }
+
+    const teil = (titel, ...felder) => {
+      const g = el('fieldset', { class: 'fl-gruppe' });
+      g.append(el('legend', {}, titel), ...felder);
+      return g;
+    };
+    const extra = klappe('Weitere Angaben', 'Daten, Notiz', teil('', auf.huelle, trocken.huelle, notiz.huelle));
+    notiz.huelle.classList.add('fl-breit');
+    farbname.huelle.classList.add('fl-breit');
+    const knoepfe = el('div', { class: 'fl-knoepfe fl-ende' });
+    knoepfe.append(
+      knopf('Abbrechen', 'btn-ghost', () => (s ? zeigeDetails(s.id) : dialog.close())),
+      knopf(s ? 'Speichern' : insLager ? 'Ins Lager legen' : 'Spule anlegen', 'btn-primary'),
+    );
+
+    const f = el('form', { class: 'fl-formular' });
+    f.append(...[
+      vorlage && teil('', vorlage.huelle),
+      teil('Filament', material.huelle, hersteller.huelle, farbname.huelle),
+      insLager ? teil('Menge', voll.huelle, anzahl.huelle, refill.huelle)
+        : teil('Menge', voll.huelle, rest.huelle, geschaetzt.huelle, neu.huelle),
+      insLager ? teil('Preis je Packung', preis.huelle) : teil('Spule und Preis', leer.huelle, preis.huelle, refill.huelle),
+      insLager ? null : extra,
+      knoepfe,
+      vorschlaege('fl-materialien', ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', ...KATALOG.map(x => x.material), ...L().spulen.map(x => x.material)]),
+      vorschlaege('fl-hersteller', [...L().spulen.filter(x => !istBeispiel(x)).map(x => x.hersteller), ...KATALOG.map(x => x.hersteller)]),
+    ].filter(Boolean));
+    f.addEventListener('submit', ev => {
+      ev.preventDefault();
       const fertig = saubereSpule({
         ...v,
         material: material.input.value, hersteller: hersteller.input.value, farbname: farbname.input.value,
-        farbe_hex: farbe.input.value, fuellgewicht_g: voll.input.value, rest_g: rest.input.value,
-        rest_geschaetzt: geschaetzt.input.checked, ungeoeffnet: neu.input.checked,
+        farbe_hex: farbe.value, fuellgewicht_g: voll.input.value,
+        rest_g: insLager ? voll.input.value : rest.input.value,
+        rest_geschaetzt: geschaetzt.input.checked, ungeoeffnet: neu.input.checked, refill: refill.input.checked,
         leergewicht_spule_g: leer.input.value, preis_eur: preis.input.value,
         geoeffnet_am: auf.input.value, getrocknet_am: trocken.input.value, notiz: notiz.input.value,
       });
-      if (s) Object.assign(s, fertig);
-      else L().spulen.push(fertig);
+      if (s) {
+        // Der Abgleich mit anderen Geräten kann das Lager inzwischen ersetzt haben.
+        const ziel = L().spulen.find(x => x.id === s.id);
+        if (ziel) Object.assign(ziel, fertig, { platz: ziel.platz, letzter_platz: ziel.letzter_platz });
+      } else {
+        const wieViele = insLager ? Math.min(50, Math.max(1, Math.round(Number(anzahl.input.value) || 1))) : 1;
+        L().spulen.push(fertig);
+        for (let i = 1; i < wieViele; i += 1) L().spulen.push(saubereSpule({ ...fertig, id: '' }));
+      }
       if (fertig.hersteller && fertig.leergewicht_spule_g !== null) {
         L().leergewichte[fertig.hersteller] = fertig.leergewicht_spule_g;
       }
       sichern();
-      zeigeDetails(fertig.id, s ? 'Änderungen gespeichert.' : 'Spule angelegt.');
-    },
-    material.huelle, hersteller.huelle, farbname.huelle, farbe.huelle, voll.huelle, rest.huelle,
-    geschaetzt.huelle, neu.huelle, leer.huelle, preis.huelle, auf.huelle, trocken.huelle, notiz.huelle,
-    knopf('Speichern', 'btn-primary'),
-    knopf('Abbrechen', '', () => (s ? zeigeDetails(s.id) : dialog.close())),
-    vorschlaege('fl-materialien', ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', ...L().spulen.map(x => x.material)]),
-    vorschlaege('fl-hersteller', L().spulen.filter(x => !istBeispiel(x)).map(x => x.hersteller)));
-    zeigeDialog(s ? 'Spule bearbeiten' : 'Spule hinzufügen', platzText(v.platz), f);
+      if (insLager) dialog.close();
+      else zeigeDetails(fertig.id, s ? 'Änderungen gespeichert.' : 'Spule angelegt.');
+    });
+    vorschlagen();
+    zeigeDialog(s ? 'Spule bearbeiten' : insLager ? 'Packung ins Lager' : 'Spule hinzufügen', insLager ? 'Ungeöffnetes Filament' : platzText(v.platz), f);
+  }
+
+  /* ------------------------- Druck eintragen ------------------------- */
+
+  // Rechnet beim Tippen die Kosten aus. Abgezogen wird erst auf Knopfdruck,
+  // man kann das Fenster also auch nur zum Kalkulieren benutzen.
+  function zeigeDruck() {
+    const zeilen = [];
+    const liste = el('div', { class: 'fl-druckliste' });
+    const summe = el('div', { class: 'fl-rechnung', 'aria-live': 'polite' });
+    const stunden = feld('Druckzeit', { type: 'number', inputmode: 'decimal', min: 0, step: 'any', einheit: 'Std.', placeholder: 'z. B. 3,5' });
+    const watt = zahlFeld('Leistung', L().einstellungen.drucker_watt, 'Watt');
+    const strompreis = Number(store.data.strom?.tarif?.arbeitspreis) || 0;
+
+    const posten = () => zeilen
+      .map(z => ({ spule: L().spulen.find(x => x.id === z.id), gramm: zahlOderNull(z.input.value) }))
+      .filter(p => p.spule && p.gramm);
+
+    function rechne() {
+      clear(summe);
+      const k = druckkosten(posten(), {
+        stunden: zahlOderNull(stunden.input.value) ?? 0, watt: zahlOderNull(watt.input.value) ?? 0, strompreis,
+      });
+      const zeile = (name, wert, klasse = '') => {
+        const z = el('div', { class: klasse });
+        z.append(el('span', {}, name), el('span', {}, wert));
+        summe.appendChild(z);
+      };
+      zeile('Filament', k.ohnePreis ? `${euro(k.material)}, eine Spule ohne Preis` : circa(k, euro(k.material)));
+      zeile(`Strom (${(strompreis * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ct je kWh)`, euro(k.strom));
+      zeile('Druck kostet', circa(k, euro(k.gesamt)), 'fl-summe');
+    }
+
+    function neueZeile(s) {
+      const z = el('label', { class: 'fl-druckzeile' });
+      const input = el('input', { type: 'number', inputmode: 'decimal', min: 0, step: 'any', placeholder: '0', 'aria-label': `${kurzname(s)}, Gramm` });
+      const text = el('span', { class: 'fl-druckname' });
+      text.append(el('strong', {}, rufname(s)), el('span', { class: 'fl-leise' }, `${platzText(s.platz)}, noch ${restText(s)}`));
+      z.append(el('span', { class: 'fl-farbpunkt', style: `background:${s.farbe_hex}` }), text, mitEinheit(input, 'g'));
+      input.addEventListener('input', rechne);
+      zeilen.push({ id: s.id, input });
+      liste.appendChild(z);
+      return input;
+    }
+
+    const alle = L().spulen.filter(s => s.platz !== LAGER);
+    const eingelegt = [...AMS, DRUCKER].map(p => spuleAuf(L(), p)).filter(Boolean);
+    eingelegt.forEach(neueZeile);
+    const andere = wahlFeld('Andere Spule dazunehmen', [
+      ['', [['', eingelegt.length ? 'Nicht nötig' : 'Spule wählen']]],
+      ['Im Lager', alle.filter(s => !imDrucker(s.platz)).map(s => [s.id, `${platzText(s.platz)}: ${kurzname(s)}`])],
+    ], '');
+    andere.input.addEventListener('change', () => {
+      const s = L().spulen.find(x => x.id === andere.input.value);
+      if (!s) return;
+      andere.input.selectedOptions[0].remove();
+      andere.input.value = '';
+      neueZeile(s).focus();
+    });
+    andere.huelle.classList.add('fl-breit');
+    for (const f of [stunden, watt]) f.input.addEventListener('input', rechne);
+
+    const f = abschnitt(null, () => {
+      const p = posten();
+      if (!p.length) {
+        dialog.querySelector('.msg')?.remove();
+        summe.before(el('p', { class: 'msg is-error fl-breit', role: 'alert' }, 'Trag bei mindestens einer Spule die Gramm ein.'));
+        return;
+      }
+      const w = zahlOderNull(watt.input.value);
+      if (w !== null) L().einstellungen.drucker_watt = w;
+      const vorher = p.map(x => [x.spule.id, { rest_g: x.spule.rest_g, ungeoeffnet: x.spule.ungeoeffnet, geoeffnet_am: x.spule.geoeffnet_am }]);
+      // Unbekannter Rest bleibt unbekannt, da gibt es nichts abzuziehen.
+      const bekannt = p.filter(x => x.spule.rest_g !== null);
+      for (const x of bekannt) abziehen(x.spule, x.gramm);
+      dialog.close();
+      sichern();
+      const g = bekannt.reduce((n, x) => n + x.gramm, 0);
+      zeigeToast(`${gramm(g)} abgezogen${bekannt.length < p.length ? '. Bei Spulen ohne bekannten Rest geht das erst nach dem Wiegen' : ''}.`, {
+        text: 'Rückgängig',
+        tun: () => {
+          for (const [spule, alt] of vorher) {
+            const x = L().spulen.find(y => y.id === spule);
+            if (x) Object.assign(x, alt);
+          }
+          sichern();
+        },
+      }, 8000);
+    }, liste, andere.huelle, stunden.huelle, watt.huelle, summe, knopf('Verbrauch abziehen', 'btn-primary fl-breit'));
+    f.classList.add('fl-erster');
+    liste.classList.add('fl-breit');
+    summe.classList.add('fl-breit');
+    rechne();
+    zeigeDialog('Druck eintragen', 'Die Gramm stehen in Bambu Studio nach dem Slicen.', f);
   }
 
   /* ----------------------- Sichern & Einspielen ----------------------- */
@@ -542,8 +924,8 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     const platz = ziel && zielPlatz(ziel);
     const hier = ziel && s && platz === s.platz;
     if (ziel && !hier) ziel.classList.add('ist-ziel');
-    const da = ziel && !hier && platz && platz !== DRUCKER ? spuleAuf(L(), platz) : null;
-    zug.wohin.textContent = !ziel || hier ? '' : da ? `Tauschen mit ${platz}` : platzText(platz);
+    const da = ziel && !hier && platz && platz !== LAGER ? spuleAuf(L(), platz) : null;
+    zug.wohin.textContent = !ziel || hier ? '' : da ? `Tauschen: ${platzText(platz)}` : platzText(platz);
   }
 
   const zielPlatz = ziel => (ziel.dataset.ziel === OHNE_PLATZ ? null : ziel.dataset.ziel);
@@ -622,18 +1004,20 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
   function ablegen(id, platz) {
     const s = L().spulen.find(x => x.id === id);
     if (!s || s.platz === platz) return;
-    const vorher = L().spulen.map(x => [x.id, x.platz, x.letzter_platz]);
+    const vorher = L().spulen.map(x => [x.id, {
+      platz: x.platz, letzter_platz: x.letzter_platz, ungeoeffnet: x.ungeoeffnet, geoeffnet_am: x.geoeffnet_am,
+    }]);
     const andere = verschieben(L(), s, platz);
     sichern();
     inhalt.querySelector(`[data-spule="${CSS.escape(id)}"]`)?.classList.add('ist-gelandet');
     zeigeToast(
-      andere ? `${rufname(s)} und ${rufname(andere)} getauscht.` : `${rufname(s)}: jetzt ${platz === DRUCKER ? 'im Drucker' : platz ? `auf ${platz}` : 'ohne Platz'}.`,
+      andere ? `${rufname(s)} und ${rufname(andere)} getauscht.` : `${rufname(s)}: jetzt ${platzSatz(platz)}.`,
       {
         text: 'Rückgängig',
         tun: () => {
-          for (const [spule, p, letzter] of vorher) {
+          for (const [spule, alt] of vorher) {
             const x = L().spulen.find(y => y.id === spule);
-            if (x) Object.assign(x, { platz: p, letzter_platz: letzter });
+            if (x) Object.assign(x, alt);
           }
           sichern();
         },
@@ -698,8 +1082,8 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
   function nachkaufKarte() {
     const e = L().einstellungen;
     const liste = nachkaufliste(L());
-    const karte = el('section', { class: 'fl-gel-liste', 'aria-label': 'Nachkaufen' });
-    karte.appendChild(el('strong', {}, 'Nachkaufen'));
+    const karte = el('section', { class: 'fl-block fl-gel-liste', 'aria-label': 'Nachkaufen' });
+    karte.appendChild(el('h3', {}, 'Nachkaufen'));
     for (const g of liste) {
       const zeile = el('button', { type: 'button', class: 'fl-zeile fl-kauf' });
       zeile.append(
@@ -756,11 +1140,9 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
 
   function zeigeKlima(id) {
     const schrank = L().schraenke.find(s => s.id === id);
-    const prozent = (text, wert) => feld(text, {
-      type: 'number', inputmode: 'decimal', min: 0, max: 100, step: 'any', value: wert ?? '',
-    });
-    const feuchte = prozent('Luftfeuchte (%)', schrank.feuchte_prozent);
-    const ziel = prozent('Höchstens (%)', L().einstellungen.feuchte_ziel_prozent);
+    const prozent = (text, wert) => zahlFeld(text, wert, '%', { max: 100 });
+    const feuchte = prozent('Luftfeuchte', schrank.feuchte_prozent);
+    const ziel = prozent('Höchstens', L().einstellungen.feuchte_ziel_prozent);
     const tag = feld('Silicagel getrocknet am', { type: 'date', value: schrank.silicagel_getrocknet_am ?? '' });
     zeigeDialog(`Schrank ${schrank.name.toLowerCase()}`, 'Feuchte und Silicagel', abschnitt(null, () => {
       // Der Abgleich mit anderen Geräten kann das Lager inzwischen ersetzt haben.
@@ -777,11 +1159,11 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
 
   // Spulen außerhalb des Schranks: im Drucker oder gerade ohne Platz.
   function spulenKarte(titel, unterzeile, spulen, leerText, ziel) {
-    const karte = el('section', { class: 'fl-drucker', 'aria-label': titel, 'data-ziel': ziel });
+    const karte = el('section', { class: 'fl-block fl-drucker', 'aria-label': titel, 'data-ziel': ziel });
     const kopf = el('div', { class: 'fl-drucker-text' });
     kopf.append(el('h3', {}, titel), el('span', { class: 'fl-leise' }, unterzeile));
     karte.appendChild(kopf);
-    if (!spulen.length) karte.appendChild(el('span', {}, leerText));
+    if (!spulen.length && leerText) karte.appendChild(el('span', {}, leerText));
     for (const s of spulen) {
       const zeile = el('button', { type: 'button', class: 'fl-zeile', 'data-spule': s.id });
       const bild = spulenBild(s, 'fl-drucker-spule');
@@ -794,11 +1176,40 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     return karte;
   }
 
+  function externesLager() {
+    const gruppen = packungen(L());
+    const alle = gruppen.flat();
+    const karte = el('section', { class: 'fl-block fl-regal', 'aria-label': 'Externes Lager', 'data-ziel': LAGER });
+    const kopf = el('div', { class: 'fl-blockkopf' });
+    const text = el('div');
+    const wert = gesamtwert(alle);
+    text.append(el('h3', {}, 'Externes Lager'), el('span', { class: 'fl-leise' },
+      alle.length ? `${alle.length === 1 ? 'Eine ungeöffnete Packung' : `${alle.length} ungeöffnete Packungen`} · ${circa(wert, euro(wert.euro))}` : 'Für ungeöffnete Packungen, noch leer'));
+    kopf.append(text, knopf('+ Packung', '', () => zeigeFormular(null, LAGER)));
+    karte.appendChild(kopf);
+    if (gruppen.length) {
+      const brett = el('div', { class: 'fl-brett' });
+      for (const g of gruppen) {
+        const s = g[0];
+        const k = el('button', {
+          type: 'button', class: 'fl-schachtel', 'data-spule': s.id,
+          'aria-label': `${kurzname(s)}, ${g.length === 1 ? 'eine Packung' : `${g.length} Packungen`}`, title: kurzname(s),
+        });
+        k.append(packungsBild(s), el('span', {}, `${g.length > 1 ? `${g.length} × ` : ''}${s.farbname || s.material}`));
+        k.addEventListener('click', () => zeigeDetails(s.id));
+        brett.appendChild(k);
+      }
+      karte.appendChild(brett);
+    }
+    return karte;
+  }
+
   function renderAll() {
     if (!store.data) return;
     const l = L();
     const { belegt, gesamt } = belegung(l);
     const g = gesamtgewicht(l);
+    const wert = gesamtwert(l.spulen);
     clear(inhalt);
 
     const kopf = el('div', { class: 'fl-kopf' });
@@ -807,10 +1218,13 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     titel.append(
       el('h2', {}, 'Filamentlager'),
       el('span', { class: 'fl-leise' }, `${belegt} belegt, ${gesamt - belegt} frei · ${g.geschaetzt ? 'ca. ' : ''}${kg} kg`
-        + (g.unbekannt ? ` (${g.unbekannt} ohne Gewicht)` : '')),
+        + (g.unbekannt ? ` (${g.unbekannt} ohne Gewicht)` : '')
+        + (wert.euro ? ` · ${circa(wert, moneyShort(wert.euro))} wert` : '')),
     );
     const tueren = el('button', { type: 'button', class: 'btn' });
-    kopf.append(titel, tueren);
+    const taten = el('div', { class: 'fl-knoepfe' });
+    taten.append(tueren, knopf('Druck eintragen', 'btn-primary', zeigeDruck));
+    kopf.append(titel, taten);
     inhalt.appendChild(kopf);
 
     const beispiele = l.spulen.filter(istBeispiel).length;
@@ -827,17 +1241,20 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     if (l.spulen.length) inhalt.appendChild(suchleiste());
 
     const seite = el('div', { class: 'fl-seite' });
-    seite.appendChild(spulenKarte('Im Drucker', 'Bambu Lab P2S', l.spulen.filter(s => s.platz === DRUCKER), 'Keine Spule eingelegt', DRUCKER));
+    const drucker = zeichneDrucker(l);
+    const druckerRahmen = el('div', { class: 'fl-druckerplatz' });
+    druckerRahmen.append(drucker, spulenKarte('Externe Spule', 'Halter hinten am Drucker', l.spulen.filter(s => s.platz === DRUCKER), 'Leer. Zum Einlegen eine Spule hierher ziehen.', DRUCKER));
+    seite.append(druckerRahmen, externesLager());
     const lose = l.spulen.filter(s => s.platz === null);
     if (lose.length) seite.appendChild(spulenKarte('Ohne Platz', 'Nicht im Schrank', lose, '', OHNE_PLATZ));
     if (l.spulen.length) seite.appendChild(nachkaufKarte());
-    const gel = el('section', { class: 'fl-gel-liste', 'aria-label': 'Feuchte und Silicagel' });
-    gel.appendChild(el('strong', {}, 'Feuchte und Silicagel'));
+    const gel = el('section', { class: 'fl-block fl-gel-liste', 'aria-label': 'Feuchte und Silicagel' });
+    gel.appendChild(el('h3', {}, 'Feuchte und Silicagel'));
     for (const s of l.schraenke) gel.appendChild(klimaZeile(s));
-    const daten = el('section', { class: 'fl-gel-liste', 'aria-label': 'Daten' });
+    const daten = el('section', { class: 'fl-block fl-gel-liste', 'aria-label': 'Daten' });
     const datenKnoepfe = el('div', { class: 'fl-knoepfe' });
     datenKnoepfe.append(knopf('Als Datei sichern', '', exportieren), knopf('Datei einspielen', '', () => dateiFeld.click()));
-    daten.append(el('strong', {}, 'Daten'), datenKnoepfe);
+    daten.append(el('h3', {}, 'Daten'), datenKnoepfe);
     seite.append(gel, daten);
 
     const bild = svg('svg', {
@@ -855,19 +1272,21 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     zeigeTueren();
 
     const oeffne = ziel => {
-      if (!tuerenOffen) { tuerenWechseln(); return; }
+      if (!tuerenOffen && bild.contains(ziel)) { tuerenWechseln(); return; }
       const name = ziel.closest?.('[data-platz]')?.dataset.platz;
       if (!name) return;
       const spule = spuleAuf(L(), name);
       if (spule) zeigeDetails(spule.id);
       else zeigeFormular(null, name);
     };
-    bild.addEventListener('click', ev => oeffne(ev.target));
-    bild.addEventListener('keydown', ev => {
-      if (ev.key !== 'Enter' && ev.key !== ' ') return;
-      ev.preventDefault();
-      oeffne(ev.target);
-    });
+    for (const flaeche of [bild, drucker]) {
+      flaeche.addEventListener('click', ev => oeffne(ev.target));
+      flaeche.addEventListener('keydown', ev => {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        ev.preventDefault();
+        oeffne(ev.target);
+      });
+    }
 
     const rahmen = el('div', { class: 'fl-rahmen' });
     rahmen.appendChild(bild);
