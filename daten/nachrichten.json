@@ -1,9 +1,33 @@
 {
-  "stand": "2026-12-24T12:31:30+00:00",
+  "stand": "2026-12-25T12:17:02+00:00",
   "meldungen": [
     {
-      "titel": "Smart Glasses: Niederlande verbieten Verkauf von Metas KI-Brillen aus Datenschutzgründen",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/smart-glasses-niederlande-verbieten-verkauf-von-metas-ki-brillen-aus-datenschutzgruenden-a-3317741e-fda3-411b-9bf7-de1aca5437d0#ref=rss",
+      "titel": "China: KfW-Chefvolkswirt fordert Importquoten und Zölle für die Volksrepublik",
+      "link": "https://www.spiegel.de/wirtschaft/china-kfw-chefvolkswirt-fordert-importquoten-und-zoelle-fuer-die-volksrepublik-a-88903e57-5ccb-4240-a076-26126db52233#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-25T08:44:00+00:00"
+    },
+    {
+      "titel": "Harry Potter kehrt zurück - diesmal als Serie",
+      "link": "https://www.tagesschau.de/wirtschaft/harry-potter-serie-hbo-max-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-25T07:17:33+00:00"
+    },
+    {
+      "titel": "Donald Trump will Gesetz zu KI-Chips unterzeichnen – China droht mit Gegenmaßnahmen",
+      "link": "https://www.spiegel.de/wirtschaft/donald-trump-will-gesetz-zu-ki-chips-unterzeichnen-china-droht-mit-gegenmassnahmen-a-e6a9fa74-b795-43f6-ab8f-3dffe3045c30#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-25T06:25:00+00:00"
+    },
+    {
+      "titel": "Tabakindustrie: Marlboro-Konzern will Gauloises-Mutter kaufen",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/tabakindustrie-marlboro-konzern-will-gauloises-mutter-kaufen-a-773942fa-91cd-44a8-b21b-fc482196ec46#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-24T19:26:00+00:00"
+    },
+    {
+      "titel": "Smart Glasses: Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/smart-glasses-gericht-verbietet-meta-verkauf-von-ki-brillen-in-den-niederlanden-a-3317741e-fda3-411b-9bf7-de1aca5437d0#ref=rss",
       "quelle": "Spiegel",
       "zeit": "2026-12-24T12:10:00+00:00"
     },
@@ -14,40 +38,16 @@
       "zeit": "2026-12-24T11:45:00+00:00"
     },
     {
-      "titel": "Pflegekosten: Wirtschaftsweise hält Hausverkauf für Pflege für »zumutbar«",
-      "link": "https://www.spiegel.de/wirtschaft/soziales/pflegekosten-wirtschaftsweise-haelt-hausverkauf-fuer-pflege-fuer-zumutbar-a-f215dd8b-16b0-4aee-b1c0-c49620361c40#ref=rss",
+      "titel": "Pflegekosten: Wirtschaftsweise Monika Schnitzer hält Hausverkauf für Pflege für »zumutbar«",
+      "link": "https://www.spiegel.de/wirtschaft/soziales/pflegekosten-wirtschaftsweise-monika-schnitzer-haelt-hausverkauf-fuer-pflege-fuer-zumutbar-a-f215dd8b-16b0-4aee-b1c0-c49620361c40#ref=rss",
       "quelle": "Spiegel",
       "zeit": "2026-12-24T11:44:00+00:00"
     },
     {
-      "titel": "World Liberty Financial: Emirate steigen aus Donald Trumps Krypto-Firma aus",
-      "link": "https://www.spiegel.de/wirtschaft/world-liberty-financial-emirate-steigen-aus-donald-trumps-krypto-firma-aus-a-95c2ee93-e0ab-4622-aba1-98f41c6a2844#ref=rss",
+      "titel": "World Liberty Financial: Emirate ziehen sich aus Donald Trumps Krypto-Firma zurück",
+      "link": "https://www.spiegel.de/wirtschaft/world-liberty-financial-emirate-ziehen-sich-aus-donald-trumps-krypto-firma-zurueck-a-95c2ee93-e0ab-4622-aba1-98f41c6a2844#ref=rss",
       "quelle": "Spiegel",
       "zeit": "2026-12-24T11:29:00+00:00"
-    },
-    {
-      "titel": "Wirtschaftsweise Schnitzer erwartet kräftigen Anstieg bei Spritpreisen",
-      "link": "https://www.tagesschau.de/wirtschaft/wirtschaftsweise-schnitzer-spritpreise-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-24T10:15:40+00:00"
-    },
-    {
-      "titel": "Warum Tschechien auf Weihnachtsfilme spezialisiert ist",
-      "link": "https://www.tagesschau.de/wirtschaft/weihnachtsfilme-tschechien-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-24T07:31:18+00:00"
-    },
-    {
-      "titel": "Anrufe von Krankenkassen: Hausärzte kritisieren wachsenden Druck auf kranke Patienten",
-      "link": "https://www.spiegel.de/wirtschaft/anrufe-von-krankenkassen-hausaerzte-kritisieren-wachsenden-druck-auf-kranke-patienten-a-3619ce0b-c60f-487c-be91-8e5c9e5500c1#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-24T01:38:00+00:00"
-    },
-    {
-      "titel": "Wirtschaft vor acht vom 23.12.2026",
-      "link": "https://www.tagesschau.de/video/video-1706374.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-23T19:39:24+00:00"
     }
   ]
 }
