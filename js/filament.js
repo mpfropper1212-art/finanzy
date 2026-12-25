@@ -23,9 +23,9 @@ const restText = s => (s.rest_g !== null && s.rest_geschaetzt ? 'ca. ' : '') + g
 const restVonVoll = s => restText(s) + (s.fuellgewicht_g === null ? '' : ` von ${gramm(s.fuellgewicht_g)}`);
 const kurzname = s => [s.hersteller, s.material, s.farbname].filter(Boolean).join(' ');
 const rufname = s => [s.material, s.farbname].filter(Boolean).join(' ');
-const platzText = p => (p === DRUCKER ? 'Externe Spule' : p === LAGER ? 'Externes Lager' : p?.startsWith('AMS-') ? `AMS ${p.slice(4)}` : p ?? 'Ohne Platz');
+const platzText = p => (p === DRUCKER ? 'Externe Spule' : p === LAGER ? 'Kartonregal' : p?.startsWith('AMS-') ? `AMS ${p.slice(4)}` : p ?? 'Ohne Platz');
 // Mitten im Satz: „jetzt auf O-1-2“.
-const platzSatz = p => (p === DRUCKER ? 'hinten am Drucker' : p === LAGER ? 'im externen Lager' : p?.startsWith('AMS-') ? `in ${platzText(p)}` : p ? `auf ${p}` : 'ohne Platz');
+const platzSatz = p => (p === DRUCKER ? 'hinten am Drucker' : p === LAGER ? 'im Kartonregal' : p?.startsWith('AMS-') ? `in ${platzText(p)}` : p ? `auf ${p}` : 'ohne Platz');
 const euro = n => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 const circa = (k, text) => (k.geschaetzt ? 'ca. ' : '') + text;
 const datumText = iso => (iso ? iso.split('-').reverse().join('.') : null);
@@ -306,21 +306,99 @@ function zeichneDrucker(lager) {
   return bild;
 }
 
-/** Eine Schachtel, wie sie mit dem Rücken nach vorn im Regal steht. */
-function packungsBild(s) {
-  const bild = svg('svg', { viewBox: '0 0 76 212', class: 'fl-packung', 'aria-hidden': 'true' });
-  const teil = (tag, attrs, text) => bild.appendChild(svg(tag, attrs, text));
-  teil('path', { d: 'M4,8 L12,1 H75 L68,8 Z', class: 'fl-karton-oben' });
+// Das Regal für die Kartons, im selben Maßstab wie der Schrank.
+const R = { jeReihe: 5, fach: 82, pfosten: 15, reihe: 252, brett: 13, tiefe: 16 };
+const REGAL_BREITE = R.jeReihe * R.fach + 2 * R.pfosten;
+
+/** Höchstens zwei Zeilen, umbrochen nur zwischen Wörtern. */
+function zweiZeilen(text) {
+  const worte = text.split(/\s+/).filter(Boolean);
+  if (worte.length < 2 || text.length <= 9) return [text];
+  let beste = null;
+  for (let i = 1; i < worte.length; i += 1) {
+    const paar = [worte.slice(0, i).join(' '), worte.slice(i).join(' ')];
+    const lang = Math.max(...paar.map(z => z.length));
+    if (!beste || lang < beste.lang) beste = { paar, lang };
+  }
+  return beste.paar;
+}
+
+/** Ein Karton mit der schmalen Seite nach vorn, 76 x 212. Angebrochene stehen offen. */
+function zeichneKarton(s) {
+  const aussen = svg('g', { class: 'fl-spule' });
+  const g = svg('g', { class: 'fl-spule-innen' });
+  aussen.appendChild(g);
+  const teil = (tag, attrs, text) => g.appendChild(svg(tag, attrs, text));
+  if (s.ungeoeffnet) {
+    teil('path', { d: 'M1,8 L9,1 H75 L68,8 Z', class: 'fl-karton-oben' });
+    teil('path', { d: 'M29,8 L37,1 H45 L37,8 Z', class: 'fl-klebeband' });
+  } else {
+    teil('path', { d: 'M1,8 L9,1 H75 L68,8 Z', class: 'fl-karton-innen' });
+    teil('path', { d: 'M9,1 L4,-15 H70 L75,1 Z', class: 'fl-karton-oben' });
+  }
   teil('path', { d: 'M68,8 L75,1 V203 L68,211 Z', class: 'fl-karton-seite' });
   teil('rect', { x: 1, y: 8, width: 67, height: 203, class: 'fl-karton' });
-  teil('rect', { x: 1, y: 24, width: 67, height: 62, fill: s.farbe_hex });
-  teil('path', { d: 'M1,24 H68 M1,86 H68', class: 'fl-karton-linie' });
-  const [erstes, ...rest] = s.material.split(/[\s]+/);
-  const zeile = (y, text, gross, klasse) => text && teil('text', { x: 34.5, y, 'font-size': passend(text, 60, gross), class: klasse }, text);
-  zeile(110, erstes, 18, 'fl-material');
-  zeile(128, rest.join(' '), 14, 'fl-material');
-  zeile(154, s.hersteller, 12, 'fl-rest');
-  zeile(188, s.refill ? 'Refill' : gramm(s.fuellgewicht_g), 13, 'fl-rest');
+  if (s.ungeoeffnet) teil('rect', { x: 29, y: 8, width: 8, height: 13, class: 'fl-klebeband' });
+  teil('rect', { x: 1, y: 26, width: 67, height: 56, fill: s.farbe_hex });
+  teil('path', { d: 'M1,26 H68 M1,82 H68', class: 'fl-karton-linie' });
+  const zeile = (y, text, gross, klasse) => text
+    && teil('text', { x: 34.5, y, 'font-size': passend(text, 60, gross), class: klasse }, text);
+  const [erstes, ...rest] = s.material.split(/\s+/);
+  zeile(99, erstes, 18, 'fl-material');
+  zeile(116, rest.join(' '), 14, 'fl-material');
+  // Beide Zeilen gleich groß, die längere gibt die Größe vor.
+  const farbe = zweiZeilen(s.farbname);
+  const gross = Math.min(...farbe.map(z => passend(z, 60, 12.5)));
+  farbe.forEach((z, i) => zeile(137 + i * 13, z, gross, 'fl-rest'));
+  zeile(172, s.hersteller, 11.5, 'fl-rest');
+  zeile(194, s.ungeoeffnet ? (s.refill ? 'Refill' : gramm(s.fuellgewicht_g)) : s.rest_g === null ? '? g' : restText(s), 13, 'fl-material');
+  return aussen;
+}
+
+/** Derselbe Karton als eigenes kleines Bild, zum Ziehen. */
+function kartonBild(s, klasse) {
+  const bild = svg('svg', { viewBox: '0 -16 76 228', class: `${klasse} fl-packung`, 'aria-hidden': 'true' });
+  bild.appendChild(zeichneKarton(s));
+  return bild;
+}
+
+/** Jeder Karton steht einzeln im Regal, auf dem ersten freien Platz ein „+“. */
+function zeichneRegal(kartons) {
+  // Mindestens zwei Böden, und immer Platz für einen weiteren Karton.
+  const reihen = Math.max(2, Math.ceil((kartons.length + 1) / R.jeReihe));
+  const hoehe = reihen * R.reihe + R.brett;
+  const innen = REGAL_BREITE - 2 * R.pfosten;
+  const bild = svg('svg', {
+    viewBox: `0 0 ${REGAL_BREITE} ${hoehe + 8}`, class: 'fl-kartonregal', role: 'group', 'aria-label': 'Regal mit Kartons',
+  });
+  const teil = (tag, attrs, text) => bild.appendChild(svg(tag, attrs, text));
+  teil('rect', { x: R.pfosten, y: 0, width: innen, height: hoehe, class: 'fl-regal-rueck' });
+  teil('path', { d: `M${R.pfosten},0 h12 V${hoehe} h-12 Z`, class: 'fl-regal-wand' });
+  const brett = y => teil('rect', { x: 2, y, width: REGAL_BREITE - 4, height: R.brett, rx: 1.5, class: 'fl-regal-brett' });
+  for (let r = 0; r < reihen; r += 1) {
+    const unten = (r + 1) * R.reihe;
+    teil('rect', { x: R.pfosten, y: r * R.reihe + R.brett, width: innen, height: 10, class: 'fl-schatten' });
+    teil('path', { d: `M${R.pfosten},${unten} l12,${-R.tiefe} H${REGAL_BREITE - R.pfosten} V${unten} Z`, class: 'fl-regal-boden' });
+  }
+  for (let r = 0; r <= reihen; r += 1) brett(r * R.reihe);
+  for (const x of [0, REGAL_BREITE - R.pfosten]) {
+    teil('rect', { x, y: 0, width: R.pfosten, height: hoehe + 8, rx: 1.5, class: 'fl-regal-pfosten' });
+  }
+
+  const platz = (i, attrs, titel) => {
+    const x = R.pfosten + (i % R.jeReihe) * R.fach + 3;
+    const y = (Math.floor(i / R.jeReihe) + 1) * R.reihe - 214;
+    const g = svg('g', { class: 'fl-platz', role: 'button', tabindex: 0, 'aria-label': titel, transform: `translate(${x} ${y})`, ...attrs });
+    g.append(svg('title', {}, titel), svg('rect', { x: -2, y: -18, width: 80, height: 231, rx: 3, class: 'fl-flaeche-tipp' }));
+    bild.appendChild(g);
+    return g;
+  };
+  kartons.forEach((s, i) => platz(i, { 'data-spule': s.id }, beschreibung(s)).appendChild(zeichneKarton(s)));
+  const frei = platz(kartons.length, { 'data-neu': '' }, 'Karton hinzufügen');
+  frei.append(
+    svg('rect', { x: 3, y: 8, width: 68, height: 203, rx: 3, class: 'fl-leer' }),
+    svg('path', { d: 'M37,96 v28 M23,110 h28', class: 'fl-regal-plus' }),
+  );
   return bild;
 }
 
@@ -539,7 +617,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     const wohinFeld = wahlFeld('Neuer Platz', [
       ['Drucker', [...AMS, DRUCKER].map(ort)],
       ...L().schraenke.map(k => [`Schrank ${k.name.toLowerCase()}`, allePlaetze(L()).filter(p => p.schrank === k.id).map(p => ort(p.name))]),
-      ['Sonst', [[LAGER, 'Externes Lager'], ['', 'Ohne Platz']]],
+      ['Sonst', [[LAGER, 'Kartonregal'], ['', 'Ohne Platz']]],
     ], s.platz ?? '');
     const wohin = ziel => {
       const andere = verschieben(L(), s, ziel);
@@ -611,7 +689,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     const auf = feld('Geöffnet am', { type: 'date', value: v.geoeffnet_am ?? '' });
     const trocken = feld('Getrocknet am', { type: 'date', value: v.getrocknet_am ?? '' });
     const notiz = feld('Notiz', { value: v.notiz });
-    const anzahl = feld('Wie viele Packungen', { type: 'number', inputmode: 'numeric', min: 1, max: 50, step: 1, value: 1 });
+    const anzahl = feld('Wie viele Kartons', { type: 'number', inputmode: 'numeric', min: 1, max: 50, step: 1, value: 1 });
     const haken = (text, an) => {
       const h = el('label', { class: 'fl-haken' });
       const input = el('input', { type: 'checkbox', checked: an });
@@ -676,7 +754,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     const knoepfe = el('div', { class: 'fl-knoepfe fl-ende' });
     knoepfe.append(
       knopf('Abbrechen', 'btn-ghost', () => (s ? zeigeDetails(s.id) : dialog.close())),
-      knopf(s ? 'Speichern' : insLager ? 'Ins Lager legen' : 'Spule anlegen', 'btn-primary'),
+      knopf(s ? 'Speichern' : insLager ? 'Ins Regal stellen' : 'Spule anlegen', 'btn-primary'),
     );
 
     const f = el('form', { class: 'fl-formular' });
@@ -685,7 +763,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
       teil('Filament', material.huelle, hersteller.huelle, farbname.huelle),
       insLager ? teil('Menge', voll.huelle, anzahl.huelle, refill.huelle)
         : teil('Menge', voll.huelle, rest.huelle, geschaetzt.huelle, neu.huelle),
-      insLager ? teil('Preis je Packung', preis.huelle) : teil('Spule und Preis', leer.huelle, preis.huelle, refill.huelle),
+      insLager ? teil('Preis je Karton', preis.huelle) : teil('Spule und Preis', leer.huelle, preis.huelle, refill.huelle),
       insLager ? null : extra,
       knoepfe,
       vorschlaege('fl-materialien', ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', ...KATALOG.map(x => x.material), ...L().spulen.map(x => x.material)]),
@@ -719,7 +797,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
       else zeigeDetails(fertig.id, s ? 'Änderungen gespeichert.' : 'Spule angelegt.');
     });
     vorschlagen();
-    zeigeDialog(s ? 'Spule bearbeiten' : insLager ? 'Packung ins Lager' : 'Spule hinzufügen', insLager ? 'Ungeöffnetes Filament' : platzText(v.platz), f);
+    zeigeDialog(s ? 'Spule bearbeiten' : insLager ? 'Karton ins Regal' : 'Spule hinzufügen', insLager ? 'Ungeöffnetes Filament' : platzText(v.platz), f);
   }
 
   /* ------------------------- Druck eintragen ------------------------- */
@@ -905,7 +983,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     zug.geist = el('div', { class: 'fl-geist' });
     zug.geist.style.width = `${(schrank.getBoundingClientRect().width / M.breite) * 72}px`;
     zug.wohin = el('span', { class: 'fl-geist-text' });
-    zug.geist.append(spulenBild(s, 'fl-geist-spule'), zug.wohin);
+    zug.geist.append((zug.quelle.closest('.fl-kartonregal') ? kartonBild : spulenBild)(s, 'fl-geist-spule'), zug.wohin);
     document.body.appendChild(zug.geist);
     if (zug.touch) navigator.vibrate?.(12);
     zugZeigen();
@@ -1176,31 +1254,30 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     return karte;
   }
 
-  function externesLager() {
-    const gruppen = packungen(L());
-    const alle = gruppen.flat();
-    const karte = el('section', { class: 'fl-block fl-regal', 'aria-label': 'Externes Lager', 'data-ziel': LAGER });
+  function kartonregal() {
+    const alle = packungen(L()).flat();
+    const karte = el('section', { class: 'fl-block fl-regal', 'aria-label': 'Kartonregal', 'data-ziel': LAGER });
     const kopf = el('div', { class: 'fl-blockkopf' });
-    const text = el('div');
+    const text = el('div', { class: 'fl-drucker-text' });
     const wert = gesamtwert(alle);
-    text.append(el('h3', {}, 'Externes Lager'), el('span', { class: 'fl-leise' },
-      alle.length ? `${alle.length === 1 ? 'Eine ungeöffnete Packung' : `${alle.length} ungeöffnete Packungen`} · ${circa(wert, euro(wert.euro))}` : 'Für ungeöffnete Packungen, noch leer'));
-    kopf.append(text, knopf('+ Packung', '', () => zeigeFormular(null, LAGER)));
-    karte.appendChild(kopf);
-    if (gruppen.length) {
-      const brett = el('div', { class: 'fl-brett' });
-      for (const g of gruppen) {
-        const s = g[0];
-        const k = el('button', {
-          type: 'button', class: 'fl-schachtel', 'data-spule': s.id,
-          'aria-label': `${kurzname(s)}, ${g.length === 1 ? 'eine Packung' : `${g.length} Packungen`}`, title: kurzname(s),
-        });
-        k.append(packungsBild(s), el('span', {}, `${g.length > 1 ? `${g.length} × ` : ''}${s.farbname || s.material}`));
-        k.addEventListener('click', () => zeigeDetails(s.id));
-        brett.appendChild(k);
-      }
-      karte.appendChild(brett);
-    }
+    text.append(el('h3', {}, 'Kartonregal'), el('span', { class: 'fl-leise' },
+      !alle.length ? 'Filament, das noch im Karton im Regal steht'
+        : `${alle.length === 1 ? 'Ein Karton' : `${alle.length} Kartons`}${wert.euro ? ` · ${circa(wert, euro(wert.euro))}` : ''}`));
+    kopf.append(text, knopf('+ Karton', '', () => zeigeFormular(null, LAGER)));
+    const bild = zeichneRegal(alle);
+    const oeffne = ziel => {
+      const platz = ziel.closest('.fl-platz');
+      if (!platz) return;
+      if (platz.dataset.spule) zeigeDetails(platz.dataset.spule);
+      else zeigeFormular(null, LAGER);
+    };
+    bild.addEventListener('click', ev => oeffne(ev.target));
+    bild.addEventListener('keydown', ev => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      oeffne(ev.target);
+    });
+    karte.append(kopf, bild);
     return karte;
   }
 
@@ -1244,7 +1321,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     const drucker = zeichneDrucker(l);
     const druckerRahmen = el('div', { class: 'fl-druckerplatz' });
     druckerRahmen.append(drucker, spulenKarte('Externe Spule', 'Halter hinten am Drucker', l.spulen.filter(s => s.platz === DRUCKER), 'Leer. Zum Einlegen eine Spule hierher ziehen.', DRUCKER));
-    seite.append(druckerRahmen, externesLager());
+    seite.append(druckerRahmen, kartonregal());
     const lose = l.spulen.filter(s => s.platz === null);
     if (lose.length) seite.appendChild(spulenKarte('Ohne Platz', 'Nicht im Schrank', lose, '', OHNE_PLATZ));
     if (l.spulen.length) seite.appendChild(nachkaufKarte());

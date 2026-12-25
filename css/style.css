@@ -1589,19 +1589,19 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .fl-p2s .fl-schirm-text { text-anchor: start; font-size: 11px; font-weight: 600; fill: #e3e6e4; }
 .fl-p2s .fl-schriftzug { text-anchor: end; font-size: 21px; font-weight: 700; letter-spacing: .04em; fill: #1f2122; }
 
-/* Ungeöffnete Packungen stehen auf einem Brett. */
-.fl-brett {
-  display: flex; flex-wrap: wrap; gap: 14px 10px; align-items: flex-end;
-  margin-top: 6px;
-}
-.fl-schachtel {
-  width: 74px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 12px; line-height: 1.3;
-  display: flex; flex-direction: column; gap: 0; cursor: pointer; text-align: center;
-}
-.fl-schachtel > span { border-top: 7px solid #b98f5c; margin: 0 -5px; padding: 5px 5px 0; overflow-wrap: anywhere; hyphens: auto; min-height: 45px; }
-.fl-schachtel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Kartons im Holzregal, im selben Maßstab wie der Schrank. */
+.fl-kartonregal { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; -webkit-tap-highlight-color: transparent; }
+.fl-kartonregal .fl-platz { cursor: pointer; }
+.fl-regal-rueck { fill: #e6dac5; }
+.fl-regal-wand { fill: #c9b086; }
+.fl-regal-boden { fill: #d8bd92; }
+.fl-regal-brett { fill: url(#fl-v-stange); stroke: #9a7443; stroke-width: .8; }
+.fl-regal-pfosten { fill: #c79f69; stroke: #9a7443; stroke-width: .8; }
+.fl-regal-plus { stroke: #6f5a38; stroke-width: 4; stroke-linecap: round; fill: none; }
+.fl-klebeband { fill: #f0dfbf; stroke: #b3945f; stroke-width: .5; }
+.fl-karton-innen { fill: #6f5633; stroke: #8f7144; stroke-width: .8; }
 .fl-packung { display: block; width: 100%; }
-.fl-packung text { text-anchor: middle; dominant-baseline: central; fill: #2b2417; }
+:is(.fl-packung, .fl-kartonregal) text { text-anchor: middle; dominant-baseline: central; fill: #2b2417; }
 .fl-karton { fill: #cfae80; stroke: #8f7144; stroke-width: .8; }
 .fl-karton-oben { fill: #e0c49b; stroke: #8f7144; stroke-width: .8; }
 .fl-karton-seite { fill: #ad8c5d; stroke: #8f7144; stroke-width: .8; }
@@ -1655,7 +1655,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 [data-spule] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .fl-spule-innen { transition: transform .16s ease; }
 @media (hover: hover) {
-  .fl-platz[data-spule], .fl-zeile[data-spule], .fl-schachtel { cursor: grab; }
+  .fl-platz[data-spule], .fl-zeile[data-spule], .fl-kartonregal .fl-platz[data-spule] { cursor: grab; }
   .fl-platz:hover .fl-spule-innen { transform: translateY(-5px); }
 }
 .ist-gezogen .fl-spule { opacity: .22; }
@@ -1760,9 +1760,9 @@ body.fl-zieht .toast { pointer-events: none; opacity: .3; }
 @media (prefers-reduced-motion: reduce) { .fl-tuer-zu, .fl-tuer-offen, .fl-spule-innen { transition: none; animation: none; } }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.fl-schrank, .fl-packung) { filter: brightness(.88); }
+  :root:not([data-theme="light"]) :is(.fl-schrank, .fl-packung, .fl-kartonregal) { filter: brightness(.88); }
 }
-:root[data-theme="dark"] :is(.fl-schrank, .fl-packung) { filter: brightness(.88); }
+:root[data-theme="dark"] :is(.fl-schrank, .fl-packung, .fl-kartonregal) { filter: brightness(.88); }
 
 @media (max-width: 1000px) {
   .fl-host { padding: 12px; }

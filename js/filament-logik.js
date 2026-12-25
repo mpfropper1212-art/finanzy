@@ -29,7 +29,7 @@ export const GRIFF_Y = { O: 97, U: 650 };
 export const DRUCKER = 'drucker';
 // Die vier Plätze im AMS 2 Pro, von links.
 export const AMS = ['AMS-1', 'AMS-2', 'AMS-3', 'AMS-4'];
-// Externes Lager für ungeöffnete Packungen. Der einzige Ort ohne feste Plätze.
+// Das Kartonregal: Filament, das noch im Karton steht. Der einzige Ort ohne feste Plätze.
 export const LAGER = 'lager';
 
 export const imDrucker = platz => platz === DRUCKER || AMS.includes(platz);
@@ -178,7 +178,7 @@ export function leergewichtFuer(lager, s) {
   return beste.passt ? beste.g : null;
 }
 
-/** Gleiche Packungen im externen Lager zusammenfassen. */
+/** Gleiche Kartons im Regal zusammenfassen, damit sie nebeneinander stehen. */
 export function packungen(lager) {
   const gruppen = new Map();
   for (const s of lager.spulen.filter(x => x.platz === LAGER)) {
@@ -294,7 +294,7 @@ function hinlegen(spule, ziel) {
 
 /**
  * Verschieben. Liegt am Ziel schon eine Spule, tauschen die beiden. Nur ins
- * externe Lager wandert dabei keine angebrochene: sie geht an ihren alten
+ * Kartonregal wandert dabei keine angebrochene: sie geht an ihren alten
  * Platz, falls der frei ist.
  */
 export function verschieben(lager, spule, ziel) {

@@ -9,7 +9,7 @@ Neun Werkzeuge rund um den eigenen Alltag, als statische Web-App ohne Build-Schr
 - **Tanken** – je Füllung Datum, Liter, Preis und Tachostand; Verbrauch und Kosten ergeben sich daraus.
 - **Strom** – Zählerstände eintragen, Verbrauch und Kosten werden hochgerechnet.
 - **Auto** – Kosten, Kilometerstände und Wartungsplan.
-- **Filamentlager** – Filamentschrank und Drucker (P2S mit AMS 2 Pro) maßstäblich gezeichnet, jede Spule an ihrem Platz, dazu Druckkosten und ein externes Lager für Ungeöffnetes.
+- **Filamentlager** – Filamentschrank und Drucker (P2S mit AMS 2 Pro) maßstäblich gezeichnet, jede Spule an ihrem Platz, dazu Druckkosten und ein Regal für Filament, das noch im Karton steht.
 - **Frei seit** – Zähler für nikotin- und alkoholfreie Zeit.
 
 Alles wird direkt in der Oberfläche eingetippt. Hinter einem Login mit E-Mail und Passwort liegen die Daten in einem eigenen Konto, sodass auf jedem Gerät dieselben Zahlen stehen.
@@ -75,7 +75,7 @@ Jede Tankfüllung lässt sich **markieren** – Urlaub, Autobahn, Stadt, Anhäng
 
 Die erste Füllung liefert nur den Startpunkt und hat deshalb keinen Verbrauchswert; sie zählt auch nicht in den Gesamtverbrauch hinein. Ein neuer Tachostand muss über dem letzten liegen, sonst wird der Eintrag abgelehnt. Oben stehen die Gesamtwerte, darunter zeigt eine Kurve den Verbrauch je Füllung gegen den Schnitt.
 
-**Filamentlager.** Eine Spule antippen öffnet ihre Angaben: Verbrauch abziehen, wiegen, Platz wechseln, bearbeiten. Umgeräumt wird durch Ziehen auf einen anderen Platz ins AMS oder ins externe Lager – am Handy erst kurz gedrückt halten. Liegt am Ziel schon eine Spule, tauschen beide. Jede Bewegung lässt sich direkt danach rückgängig machen. Darüber sucht ein Feld nach Material, Farbe oder Hersteller; daneben stehen Nachkaufliste (Grenze einstellbar) sowie Feuchte und Silicagel je Schrank. „Druck eintragen“ zieht die Gramm mehrerer Spulen auf einmal ab und rechnet aus, was der Druck an Filament und Strom kostet. Preise mit „ca.“ sind Richtpreise aus `js/filament-daten.js`; ein eigener Preis an der Spule geht vor. Beim Wiegen stehen Leergewichte gängiger Spulen zur Auswahl.
+**Filamentlager.** Eine Spule antippen öffnet ihre Angaben: Verbrauch abziehen, wiegen, Platz wechseln, bearbeiten. Umgeräumt wird durch Ziehen auf einen anderen Platz ins AMS oder ins Kartonregal – am Handy erst kurz gedrückt halten. Liegt am Ziel schon eine Spule, tauschen beide. Im Kartonregal steht jeder Karton einzeln; ein Tipp auf „+“ stellt neue dazu, angebrochene sind offen gezeichnet. Jede Bewegung lässt sich direkt danach rückgängig machen. Darüber sucht ein Feld nach Material, Farbe oder Hersteller; daneben stehen Nachkaufliste (Grenze einstellbar) sowie Feuchte und Silicagel je Schrank. „Druck eintragen“ zieht die Gramm mehrerer Spulen auf einmal ab und rechnet aus, was der Druck an Filament und Strom kostet. Preise mit „ca.“ sind Richtpreise aus `js/filament-daten.js`; ein eigener Preis an der Spule geht vor. Beim Wiegen stehen Leergewichte gängiger Spulen zur Auswahl.
 
 **Am Handy.** Über „Teilen → Zum Home-Bildschirm“ liegt Finanzy wie eine App auf dem Handy. Die Zurück-Taste führt durch die zuletzt geöffneten Bereiche.
 
