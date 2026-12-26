@@ -1,6 +1,36 @@
 {
-  "stand": "2026-12-25T12:17:02+00:00",
+  "stand": "2026-12-26T11:43:34+00:00",
   "meldungen": [
+    {
+      "titel": "Künstliche Intelligenz: Digitalminister Wildberger hält Handwerk für zukunftssicher",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/kuenstliche-intelligenz-digitalminister-wildberger-haelt-handwerk-fuer-zukunftssicher-a-8fe89946-44da-437d-afff-b39d12da37b3#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-26T10:34:00+00:00"
+    },
+    {
+      "titel": "Edle Tropfen aus Fernost: Japans Winzer wollen klimaresistente Weine produzieren",
+      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/japanischer-wein-export-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-26T07:31:31+00:00"
+    },
+    {
+      "titel": "Rutger Bregman: »Wir sollten moralisch gierig sein. Und dabei wie Banker und Berater vorgehen«",
+      "link": "https://www.spiegel.de/wirtschaft/rutger-bregman-wir-sollten-moralisch-gierig-sein-und-dabei-wie-banker-und-berater-vorgehen-a-b8bc2095-d7d1-43a0-9def-e4be8148950c#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-25T19:05:00+00:00"
+    },
+    {
+      "titel": "Johann Lafer kämpft gegen den Krebs – und gegen sich selbst",
+      "link": "https://www.spiegel.de/wirtschaft/johann-lafer-kaempft-gegen-den-krebs-und-gegen-sich-selbst-a-d02aaa4c-eb4b-4343-9f8b-8c40ceb0cb9c#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-25T16:34:00+00:00"
+    },
+    {
+      "titel": "Deutschland ist viel besser, als die Deutschen glauben, sagt Investor Yaron Valler",
+      "link": "https://www.spiegel.de/wirtschaft/investor-yaron-valler-warum-deutschland-einer-der-besten-standorte-ist-a-b96a1113-da9b-4507-b21e-fdefde6322c2#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-25T13:21:00+00:00"
+    },
     {
       "titel": "China: KfW-Chefvolkswirt fordert Importquoten und Zölle für die Volksrepublik",
       "link": "https://www.spiegel.de/wirtschaft/china-kfw-chefvolkswirt-fordert-importquoten-und-zoelle-fuer-die-volksrepublik-a-88903e57-5ccb-4240-a076-26126db52233#ref=rss",
@@ -18,36 +48,6 @@
       "link": "https://www.spiegel.de/wirtschaft/donald-trump-will-gesetz-zu-ki-chips-unterzeichnen-china-droht-mit-gegenmassnahmen-a-e6a9fa74-b795-43f6-ab8f-3dffe3045c30#ref=rss",
       "quelle": "Spiegel",
       "zeit": "2026-12-25T06:25:00+00:00"
-    },
-    {
-      "titel": "Tabakindustrie: Marlboro-Konzern will Gauloises-Mutter kaufen",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/tabakindustrie-marlboro-konzern-will-gauloises-mutter-kaufen-a-773942fa-91cd-44a8-b21b-fc482196ec46#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-24T19:26:00+00:00"
-    },
-    {
-      "titel": "Smart Glasses: Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/smart-glasses-gericht-verbietet-meta-verkauf-von-ki-brillen-in-den-niederlanden-a-3317741e-fda3-411b-9bf7-de1aca5437d0#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-24T12:10:00+00:00"
-    },
-    {
-      "titel": "Rente: Beamte in die Rentenversicherung – hohe Hürden, Nutzen für spätere Generationen",
-      "link": "https://www.spiegel.de/wirtschaft/rente-beamte-in-die-rentenversicherung-hohe-huerden-nutzen-fuer-spaetere-generationen-a-241c244b-a86d-4a01-8388-c08086fc8792#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-24T11:45:00+00:00"
-    },
-    {
-      "titel": "Pflegekosten: Wirtschaftsweise Monika Schnitzer hält Hausverkauf für Pflege für »zumutbar«",
-      "link": "https://www.spiegel.de/wirtschaft/soziales/pflegekosten-wirtschaftsweise-monika-schnitzer-haelt-hausverkauf-fuer-pflege-fuer-zumutbar-a-f215dd8b-16b0-4aee-b1c0-c49620361c40#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-24T11:44:00+00:00"
-    },
-    {
-      "titel": "World Liberty Financial: Emirate ziehen sich aus Donald Trumps Krypto-Firma zurück",
-      "link": "https://www.spiegel.de/wirtschaft/world-liberty-financial-emirate-ziehen-sich-aus-donald-trumps-krypto-firma-zurueck-a-95c2ee93-e0ab-4622-aba1-98f41c6a2844#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-24T11:29:00+00:00"
     }
   ]
 }
