@@ -1477,6 +1477,18 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .frei-chip.ist-aktiv .frei-punkt { opacity: .9; }
 .frei-chip-wert { color: var(--text-soft); font-weight: 600; }
 
+/* Dieselben Zähler klein in der Kopfzeile, neben dem Schriftzug. */
+.frei-kopfzeile { display: flex; align-items: center; gap: 2px; }
+.frei-kopfzeile:empty { display: none; }
+.frei-kopfchip {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 7px;
+  border: 0; border-radius: var(--radius-klein); background: none; color: var(--text);
+  font: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer;
+}
+.frei-kopfchip .symbol { color: var(--frei); flex: none; }
+.frei-kopfchip:hover { background: var(--surface-2); }
+.frei-kopfchip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 .frei-punkt {
   width: 9px; height: 9px; border-radius: 50%;
   background: var(--frei); flex: none;
@@ -1816,6 +1828,14 @@ body.fl-zieht .toast { pointer-events: none; opacity: .3; }
   .topbar-left { width: auto; flex: none; flex-wrap: nowrap; }
   .topbar-right { width: auto; min-width: 0; gap: 4px; }
   .nicht-handy { display: none; }
+  /* Neben den Zählern ist kein Platz für Version und „Gespeichert“. Geht beim
+     Speichern etwas schief, weichen dafür die Zähler der Meldung. */
+  .topbar { gap: 4px; }
+  .topbar-left { gap: 4px; }
+  .frei-kopfzeile { gap: 0; }
+  .frei-kopfchip { gap: 3px; padding-inline: 4px; }
+  .topbar:has(.frei-kopfchip):not(:has([data-stand="fehler"])) :is(.version, .save-state) { display: none; }
+  .topbar:has([data-stand="fehler"]) .frei-kopfzeile { display: none; }
   .menu-pop button.nur-handy { display: block; }
   .menu-pop button { min-height: 42px; }
 }

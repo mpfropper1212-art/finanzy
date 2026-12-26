@@ -1,6 +1,7 @@
 // Zähler für Nikotinfrei und Alkoholfrei: Startseiten-Widget und eigener Bereich.
 
 import { el, clear, isoDatum } from './util.js';
+import { symbolSvg } from './logo.js';
 import {
   ZAEHLER, lokalZeit, datumTeil, zeitTeil, baueLokalZeit,
   dauerSeit, formatDauerKurz, formatStart, istPlausibel,
@@ -55,9 +56,44 @@ export function createFreiWidget({ store, onUebersicht }) {
   return box;
 }
 
+/* ---------------------------- Kopfzeile ---------------------------- */
+
+/** Laufende Zähler neben dem Schriftzug: Symbol und Zeit, in jedem Bereich sichtbar. */
+export function createFreiKopf({ host, store, onOeffne }) {
+  function render() {
+    clear(host);
+    if (!store.data) return;
+    const jetzt = new Date();
+    for (const z of ZAEHLER) {
+      const { seit } = store.data.frei[z.id];
+      const dauer = dauerSeit(seit, jetzt);
+      // Wer einen Zähler nicht benutzt, soll oben auch keinen leeren sehen.
+      if (!dauer || dauer.zukunft) continue;
+      const { haupt, neben } = formatDauerKurz(dauer);
+      const k = el('button', {
+        type: 'button', class: 'frei-kopfchip', style: `--frei: ${z.farbe}`,
+        title: `${z.name} seit ${formatStart(seit)}`,
+        'aria-label': `${z.name}: ${haupt}${dauer.tage ? `, ${neben}` : ''}`,
+      });
+      const zeit = el('span', { class: 'frei-kopfzeit' });
+      if (dauer.tage) {
+        zeit.append(`${dauer.tage.toLocaleString('de-DE')} T`, el('span', { class: 'nicht-handy' }, ` ${dauer.stunden} Std.`));
+      } else {
+        zeit.append(dauer.stunden ? `${dauer.stunden} Std.` : `${dauer.minuten} Min.`);
+      }
+      k.append(symbolSvg(z.id, { size: 18 }), zeit);
+      k.addEventListener('click', onOeffne);
+      host.appendChild(k);
+    }
+  }
+
+  const timer = setInterval(render, TICK_MS);
+  return { render, stop() { clearInterval(timer); clear(host); } };
+}
+
 /* ------------------------- Eigener Bereich ------------------------- */
 
-export function createFreiView({ host, store }) {
+export function createFreiView({ host, store, beiAenderung = () => {} }) {
   const daten = () => store.data.frei;
   let timer = null;
 
@@ -69,6 +105,7 @@ export function createFreiView({ host, store }) {
 
   function speichern() {
     store.commit({ silent: true });
+    beiAenderung();
   }
 
   function zeigeZahlen(dauer) {

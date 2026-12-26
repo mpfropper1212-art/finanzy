@@ -11,7 +11,7 @@ import { createTankenView } from './tanken.js';
 import { createStromView } from './strom.js';
 import { createFilamentView } from './filament.js';
 import { BEREICHE, GRUPPEN } from './bereiche.js';
-import { createFreiView } from './frei.js';
+import { createFreiView, createFreiKopf } from './frei.js';
 import { createAutoView } from './auto.js';
 import { VERSION } from './version.js';
 import * as versionen from './versionen.js';
@@ -34,6 +34,7 @@ let tankenView = null;
 let stromView = null;
 let filamentView = null;
 let freiView = null;
+let freiKopf = null;
 let autoView = null;
 let schuldenView = null;
 let gruppenView = null;
@@ -255,9 +256,14 @@ function enterApp(data, cloudStand) {
 
   filamentView = createFilamentView({ host: $('#filament-host'), store, zeigeToast });
 
+  freiKopf?.stop();
+  freiKopf = createFreiKopf({ host: $('#frei-kopf'), store, onOeffne: () => setTab('frei') });
+  freiKopf.render();
+
   freiView = createFreiView({
     host: $('#frei-host'),
     store,
+    beiAenderung: () => freiKopf?.render(),
   });
 
   autoView = createAutoView({
@@ -305,8 +311,11 @@ function leaveApp() {
   document.querySelector('.dialog-huelle')?.remove();
   if ($('#toast')) $('#toast').hidden = true;
   $('#save-state').textContent = '';
+  delete $('#save-state').dataset.stand;
   store.detach();
   cloud.signOut();
+  freiKopf?.stop();
+  freiKopf = null;
   flowEditor = accountsEditor = accountsView = tankenView = stromView = filamentView = freiView = autoView = schuldenView = gruppenView = dashboard = null;
   $('#app-view').hidden = true;
   $('#login-view').hidden = false;
@@ -320,6 +329,7 @@ function leaveApp() {
 
 function onSaveStatus(state, err) {
   const node = $('#save-state');
+  node.dataset.stand = state === 'dirty' || state === 'saved' ? state : 'fehler';
   if (state === 'dirty') {
     node.textContent = 'Speichere …';
     node.title = '';
@@ -394,6 +404,7 @@ function rebuildAll() {
   stromView.renderAll();
   filamentView.renderAll();
   freiView.renderAll();
+  freiKopf.render();
   autoView.renderAll();
   schuldenView.renderAll();
   gruppenView.renderAll();
