@@ -415,9 +415,25 @@ function leseZoom() {
   }
 }
 
+// Größe von Drucker und Kartonregal in Prozent der normalen Größe, ebenfalls
+// je Gerät. Größer als 100 geht nur, wenn neben dem Schrank Platz ist.
+const GROESSE_KEY = 'finanzy.filament.groesse.';
+const GROESSE = { min: 40, normal: 100, max: 160 };
+const SPALTE = { breite: 440, abstand: 40 }; // wie .fl-flaeche in style.css
+function leseGroesse(teil) {
+  try {
+    const g = Number(localStorage.getItem(GROESSE_KEY + teil));
+    return g >= GROESSE.min && g <= GROESSE.max ? g : GROESSE.normal;
+  } catch {
+    return GROESSE.normal;
+  }
+}
+
 export function createFilamentView({ host, store, zeigeToast = () => {} }) {
   let tuerenOffen = true;
   let zoom = leseZoom();
+  const groessen = { drucker: leseGroesse('drucker'), regal: leseGroesse('regal') };
+  let groessenTeile = []; // { teil, bild, regler } der aktuellen Zeichnung
   const L = () => store.data.filament;
 
   // Das Fenster liegt neben dem Inhalt, damit Neuzeichnen es nicht wegreißt.
@@ -425,6 +441,9 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
   const dialog = el('dialog', { class: 'fl-dialog' });
   const dateiFeld = el('input', { type: 'file', accept: 'application/json,.json', hidden: true });
   host.replaceChildren(verlaeufe(), inhalt, dialog, dateiFeld);
+
+  const schmal = window.matchMedia('(max-width: 1000px)');
+  new ResizeObserver(() => groessenAnwenden()).observe(inhalt);
 
   function sichern() {
     store.commit({ silent: true });
@@ -1291,7 +1310,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
       ev.preventDefault();
       oeffne(ev.target);
     });
-    karte.append(kopf, bild);
+    karte.append(kopf, groessenLeiste('regal', bild, 'Kartonregal'), bild);
     return karte;
   }
 
@@ -1318,8 +1337,53 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     return leiste;
   }
 
+  /** Größter Wert, der neben den Schrank passt, ohne ihn zusammenzudrücken. */
+  function groessteGroesse() {
+    if (schmal.matches) return GROESSE.normal;
+    const frei = inhalt.clientWidth - SPALTE.breite - SPALTE.abstand;
+    return Math.min(GROESSE.max, Math.max(GROESSE.normal, Math.floor(frei / SPALTE.breite * 100)));
+  }
+
+  /**
+   * Die rechte Spalte ist immer so breit wie die größtmögliche Zeichnung.
+   * Wüchse sie erst beim Ziehen mit, rutschte der Regler unter der Maus weg.
+   */
+  function groessenAnwenden() {
+    if (!inhalt.clientWidth) return; // Bereich gerade nicht sichtbar
+    const max = groessteGroesse();
+    inhalt.style.setProperty('--seite', max / 100);
+    for (const { teil, bild, regler } of groessenTeile) {
+      const wert = Math.min(groessen[teil], max);
+      const breit = Math.max(wert, GROESSE.normal);
+      bild.parentElement.style.width = max > GROESSE.normal ? `${breit / max * 100}%` : '';
+      bild.style.width = `${wert / breit * 100}%`;
+      regler.max = max;
+      regler.value = wert;
+      regler.setAttribute('aria-valuetext', `${wert} %`);
+    }
+  }
+
+  function groessenLeiste(teil, bild, name) {
+    const leiste = el('div', { class: 'fl-zoom fl-groesse' });
+    const regler = el('input', { type: 'range', min: GROESSE.min, max: GROESSE.max, step: 1, 'aria-label': `Größe ${name}` });
+    const merken = () => {
+      try { localStorage.setItem(GROESSE_KEY + teil, String(groessen[teil])); } catch { /* dann eben nur bis zum Neuladen */ }
+    };
+    const setze = wert => { groessen[teil] = wert; groessenAnwenden(); };
+    regler.addEventListener('input', () => setze(Number(regler.value)));
+    regler.addEventListener('change', merken);
+    const huelle = el('label', { class: 'fl-zoom-regler' });
+    huelle.append(el('span', {}, 'Größe'), regler);
+    const normal = knopf('Normal', '', () => { setze(GROESSE.normal); merken(); });
+    normal.setAttribute('aria-label', `${name} in normaler Größe`);
+    leiste.append(huelle, normal);
+    groessenTeile.push({ teil, bild, regler });
+    return leiste;
+  }
+
   function renderAll() {
     if (!store.data) return;
+    groessenTeile = [];
     const l = L();
     const { belegt, gesamt } = belegung(l);
     const g = gesamtgewicht(l);
@@ -1357,7 +1421,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     const seite = el('div', { class: 'fl-seite' });
     const drucker = zeichneDrucker(l);
     const druckerRahmen = el('div', { class: 'fl-druckerplatz' });
-    druckerRahmen.append(drucker, spulenKarte('Externe Spule', 'Halter hinten am Drucker', l.spulen.filter(s => s.platz === DRUCKER), 'Leer. Zum Einlegen eine Spule hierher ziehen.', DRUCKER));
+    druckerRahmen.append(groessenLeiste('drucker', drucker, 'Drucker'), drucker, spulenKarte('Externe Spule', 'Halter hinten am Drucker', l.spulen.filter(s => s.platz === DRUCKER), 'Leer. Zum Einlegen eine Spule hierher ziehen.', DRUCKER));
     seite.append(druckerRahmen, kartonregal());
     const lose = l.spulen.filter(s => s.platz === null);
     if (lose.length) seite.appendChild(spulenKarte('Ohne Platz', 'Nicht im Schrank', lose, '', OHNE_PLATZ));
@@ -1411,6 +1475,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     const flaeche = el('div', { class: 'fl-flaeche' });
     flaeche.append(seite, rahmen);
     inhalt.appendChild(flaeche);
+    groessenAnwenden();
     filtern();
   }
 

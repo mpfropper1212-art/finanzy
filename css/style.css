@@ -1551,7 +1551,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
   background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
 }
 .fl-flaeche {
-  display: grid; grid-template-columns: minmax(0, 440px) minmax(280px, 440px);
+  display: grid; grid-template-columns: minmax(0, 440px) minmax(280px, calc(440px * var(--seite, 1)));
   gap: 40px; justify-content: center; align-items: start;
 }
 .fl-rahmen { grid-column: 1; grid-row: 1; padding-left: 7%; scroll-margin-top: calc(var(--kopf-h, 54px) + 8px); }
@@ -1575,7 +1575,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 
 /* Drucker und AMS, wie das Original grau und schwarz, in beiden Modi. */
 .fl-druckerplatz { display: flex; flex-direction: column; gap: 16px; }
-.fl-p2s { display: block; width: 100%; height: auto; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.fl-p2s { display: block; width: 100%; height: auto; margin: 0 auto; -webkit-tap-highlight-color: transparent; cursor: pointer; }
 .fl-gehaeuse { fill: url(#fl-v-drucker); stroke: #4d4f4e; }
 .fl-fuss { fill: #1c1d1e; }
 .fl-glastuer { fill: url(#fl-v-glas); stroke: #333536; stroke-width: 2; }
@@ -1602,7 +1602,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .fl-p2s .fl-schriftzug { text-anchor: end; font-size: 21px; font-weight: 700; letter-spacing: .04em; fill: #1f2122; }
 
 /* Kartons im Holzregal, im selben Maßstab wie der Schrank. */
-.fl-kartonregal { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; -webkit-tap-highlight-color: transparent; }
+.fl-kartonregal { display: block; width: 100%; height: auto; margin: 6px auto 0; overflow: visible; -webkit-tap-highlight-color: transparent; }
 .fl-kartonregal .fl-platz { cursor: pointer; }
 .fl-regal-rueck { fill: #e6dac5; }
 .fl-regal-wand { fill: #c9b086; }
@@ -1631,6 +1631,11 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .fl-zoom-regler { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-soft); }
 .fl-zoom-regler input { flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .fl-zoom .btn { min-height: 40px; white-space: nowrap; }
+.fl-groesse { margin: 0; }
+/* Wachsen dürfen nur die Zeichnungen, Texte und Regler bleiben, wo sie sind. */
+@media (min-width: 1001px) {
+  .fl-seite :is(.fl-groesse, .fl-blockkopf), .fl-seite .fl-block:not(.fl-regal) { width: 100%; max-width: 440px; }
+}
 .fl-korpus { fill: #f4f3ee; stroke: #c4c1b5; }
 .fl-schatten { fill: #000; opacity: .07; }
 .fl-stange { fill: url(#fl-v-stange); stroke: #9a7443; stroke-width: .8; }
