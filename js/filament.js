@@ -402,8 +402,22 @@ function zeichneRegal(kartons) {
   return bild;
 }
 
+// Zoom des Schranks: 0 = passt ganz auf den Bildschirm, 100 = volle Breite.
+// Gilt je Gerät, nicht je Konto.
+const ZOOM_KEY = 'finanzy.filament.zoom';
+function leseZoom() {
+  try {
+    const roh = localStorage.getItem(ZOOM_KEY);
+    const z = Number(roh);
+    return roh !== null && z >= 0 && z <= 100 ? z : 100;
+  } catch {
+    return 100;
+  }
+}
+
 export function createFilamentView({ host, store, zeigeToast = () => {} }) {
   let tuerenOffen = true;
+  let zoom = leseZoom();
   const L = () => store.data.filament;
 
   // Das Fenster liegt neben dem Inhalt, damit Neuzeichnen es nicht wegreißt.
@@ -1281,6 +1295,29 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     return karte;
   }
 
+  function zoomLeiste(rahmen) {
+    const leiste = el('div', { class: 'fl-zoom' });
+    const regler = el('input', { type: 'range', min: 0, max: 100, step: 1, value: zoom });
+    const setze = wert => {
+      zoom = wert;
+      regler.value = wert;
+      regler.setAttribute('aria-valuetext', wert === 0 ? 'ganzer Schrank' : wert === 100 ? 'volle Größe' : `${wert} %`);
+      rahmen.style.setProperty('--zoom', wert / 100);
+    };
+    const merken = () => {
+      try { localStorage.setItem(ZOOM_KEY, String(zoom)); } catch { /* dann eben nur bis zum Neuladen */ }
+      // Passt er ganz ins Bild, soll er auch ganz im Bild stehen.
+      if (zoom === 0) rahmen.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+    regler.addEventListener('input', () => setze(Number(regler.value)));
+    regler.addEventListener('change', merken);
+    const huelle = el('label', { class: 'fl-zoom-regler' });
+    huelle.append(el('span', {}, 'Zoom'), regler);
+    leiste.append(huelle, knopf('Ganzer Schrank', '', () => { setze(0); merken(); }));
+    setze(zoom);
+    return leiste;
+  }
+
   function renderAll() {
     if (!store.data) return;
     const l = L();
@@ -1366,7 +1403,7 @@ export function createFilamentView({ host, store, zeigeToast = () => {} }) {
     }
 
     const rahmen = el('div', { class: 'fl-rahmen' });
-    rahmen.appendChild(bild);
+    rahmen.append(zoomLeiste(rahmen), bild);
     if (l.spulen.length) {
       rahmen.appendChild(el('p', { class: 'fl-leise fl-ziehhinweis' },
         'Zum Umräumen eine Spule auf einen anderen Platz ziehen. Am Handy erst kurz gedrückt halten.'));

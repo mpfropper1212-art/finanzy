@@ -1,7 +1,7 @@
 # AGENTS.md – Finanzy
 
 ## Zweck
-Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES-Modulen ohne Build-Schritt, ohne Framework und ohne npm-Abhängigkeiten. Läuft direkt über GitHub Pages aus dem Repo-Root. Aktuelle Version: `js/version.js` (`2.9.0`).
+Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES-Modulen ohne Build-Schritt, ohne Framework und ohne npm-Abhängigkeiten. Läuft direkt über GitHub Pages aus dem Repo-Root. Aktuelle Version: `js/version.js` (`2.10.0`).
 
 ## Ordnerstruktur
 - `index.html` – Login-Maske, App-Shell, alle Bereichs-Panels (`<main id="panel-...">`), Theme-Preload-Skript.
@@ -35,7 +35,7 @@ Statische Web-App (Alltags- & Finanz-Werkzeugkasten) aus reinem HTML, CSS und ES
 - **Supabase (`cloud.js`):** Projekt `finanzy` (Frankfurt), kein SDK. Tabelle `finanzen`: 1 Zeile pro `user_id` mit gesamtem JSON-Zustand in `data` (RLS: `auth.uid() = user_id`, unverschlüsselt für Passwort-Reset). Tabelle `gerichte` (geteilte Rezepte) existiert noch, wird aber nicht mehr genutzt.
 - **Root-Schema (`DATA_VERSION = 2`):** `szenarien` + `szenarioId` (+ aufzählbarer Getter/Setter `data.sankey` auf aktives Szenario), `accounts`, `schulden`, `gruppen`, `start`, `frei`, `auto`, `strom`, `filament`, `tanken`. Dazu, falls vorhanden, unverändert durchgereicht: `immobilien`, `gerichte`, `wochenplan`, `habits`, `gym`, `projekte`, `pdf` (`STILLGELEGT` in `store.js` – nie wegwerfen, sonst verschwinden sie beim nächsten Speichern aus der Cloud).
 - **Speicherfluss:** Mutationen rufen `store.commit()` → nach 400 ms `flushNow()` → `versionen.js` prüft auf gelöschte `id`-Objekte → lokales Backup (mit `basis` und `stand`) in `localStorage` → `cloud.saveData(data, stand)` → Backup löschen. `saveData` schreibt nur, wenn `updated_at` noch dem bekannten `stand` entspricht, sonst `KonfliktError` → laden, `dreiWege()`, erneut speichern. `store.aktualisieren()` sieht jede Minute und beim Zurückkehren nach Neuem; `app.js` zeichnet erst neu, wenn niemand tippt oder zieht. Bei Tab-Wechsel/`beforeunload` wird sofort geflusht.
-- **`localStorage`-Keys:** `finanzsankey.session` (Auth), `finanzsankey.backup.<uid>` (Offline-Fallback), `finanzy.versionen.<uid>` (Verlauf), `finanzsankey.theme` (Geräte-Theme), `finanzsankey.vault.<id>` (Alt-Tresor).
+- **`localStorage`-Keys:** `finanzsankey.session` (Auth), `finanzsankey.backup.<uid>` (Offline-Fallback), `finanzy.versionen.<uid>` (Verlauf), `finanzsankey.theme` (Geräte-Theme), `finanzy.filament.zoom` (Zoom des Filamentschranks je Gerät), `finanzsankey.vault.<id>` (Alt-Tresor).
 
 ## Konventionen
 - **Sprache:** Code, Kommentare, UI-Texte und Commit-Nachrichten auf Deutsch. In Commit-Nachrichten Umlaute als `ae`/`oe`/`ue` schreiben.

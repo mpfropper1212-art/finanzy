@@ -1542,7 +1542,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
   display: grid; grid-template-columns: minmax(0, 440px) minmax(280px, 440px);
   gap: 40px; justify-content: center; align-items: start;
 }
-.fl-rahmen { grid-column: 1; grid-row: 1; padding-left: 7%; }
+.fl-rahmen { grid-column: 1; grid-row: 1; padding-left: 7%; scroll-margin-top: calc(var(--kopf-h, 54px) + 8px); }
 .fl-seite { grid-column: 2; display: flex; flex-direction: column; gap: 26px; }
 .fl-block { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-strong); padding-top: 12px; }
 .fl-block h3 { margin: 0; font-size: 15px; font-weight: 650; }
@@ -1609,7 +1609,16 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .fl-regal.ist-ziel, .fl-drucker.ist-ziel { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 2px; }
 
 /* Der Schrank ist weiß, auch im dunklen Modus - dort nur etwas gedimmt. */
-.fl-schrank { display: block; width: 100%; height: auto; overflow: visible; }
+.fl-schrank {
+  /* 400 x 1500 mm: so breit, dass die Höhe samt Kopfzeile und Regler auf den Bildschirm passt. */
+  --ganz: min(100%, (100vh - 170px) * 400 / 1500);
+  --ganz: min(100%, (100dvh - 170px) * 400 / 1500);
+  display: block; width: calc(var(--ganz) + (100% - var(--ganz)) * var(--zoom, 1)); height: auto; margin: 0 auto; overflow: visible;
+}
+.fl-zoom { display: flex; align-items: center; gap: 14px; margin: 0 0 12px -7%; }
+.fl-zoom-regler { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-soft); }
+.fl-zoom-regler input { flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.fl-zoom .btn { min-height: 40px; white-space: nowrap; }
 .fl-korpus { fill: #f4f3ee; stroke: #c4c1b5; }
 .fl-schatten { fill: #000; opacity: .07; }
 .fl-stange { fill: url(#fl-v-stange); stroke: #9a7443; stroke-width: .8; }
