@@ -1,9 +1,45 @@
 {
-  "stand": "2026-12-26T11:43:34+00:00",
+  "stand": "2026-12-27T11:50:27+00:00",
   "meldungen": [
     {
-      "titel": "Künstliche Intelligenz: Digitalminister Wildberger hält Handwerk für zukunftssicher",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/kuenstliche-intelligenz-digitalminister-wildberger-haelt-handwerk-fuer-zukunftssicher-a-8fe89946-44da-437d-afff-b39d12da37b3#ref=rss",
+      "titel": "Deutsche Bahn: Bundesnetzagenturchef kritisiert Chaos bei Baustellen",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/deutsche-bahn-bundesnetzagenturchef-kritisiert-chaos-bei-baustellen-a-93cd42cc-cbc6-4050-908f-50469f6738cc#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-27T10:46:00+00:00"
+    },
+    {
+      "titel": "China: Gewinne der Autohersteller brechen trotz hoher E-Auto-Exporte ein",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/china-gewinne-der-autohersteller-brechen-trotz-hoher-e-auto-exporte-ein-a-fa484f40-8622-41cb-8cb7-51eb9afc6ffb#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-27T08:30:00+00:00"
+    },
+    {
+      "titel": "Geldanlage: »Von einer Blase zu sprechen wäre absurd. Die Ausgangslage für ETF-Investoren ist gut«",
+      "link": "https://www.spiegel.de/wirtschaft/service/geldanlage-von-einer-blase-zu-sprechen-waere-absurd-die-ausgangslage-fuer-etf-investoren-ist-gut-a-009c9739-c482-420e-899f-203e3237e747#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-27T07:16:00+00:00"
+    },
+    {
+      "titel": "Krankenkassen halten Sieben-Tage-Garantie für Facharzttermin für unzureichend",
+      "link": "https://www.spiegel.de/wirtschaft/krankenkassen-halten-sieben-tage-garantie-fuer-facharzttermin-fuer-unzureichend-a-7ea32a59-fa5a-4b42-b3ab-a86887ba68bd#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-27T06:39:00+00:00"
+    },
+    {
+      "titel": "Rente: Reformstau in Berlin – warum die Frührente zum Fluch wird",
+      "link": "https://www.spiegel.de/wirtschaft/rente-reformstau-in-berlin-warum-die-fruehrente-zum-endgegner-wird-a-c42dc8ed-ae43-48ce-93a0-e675db8e433d#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-27T05:40:00+00:00"
+    },
+    {
+      "titel": "Gastronomie ohne Alkohol: Was der Verzicht für Restaurants bedeutet",
+      "link": "https://www.spiegel.de/wirtschaft/gastronomie-ohne-alkohol-was-der-verzicht-fuer-restaurants-bedeutet-a-892c16c7-c082-4af4-a683-00ca08aba2b0#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-26T20:12:00+00:00"
+    },
+    {
+      "titel": "Künstliche Intelligenz: Digitalminister Karsten Wildberger hält Handwerk für zukunftssicher",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/kuenstliche-intelligenz-digitalminister-karsten-wildberger-haelt-handwerk-fuer-zukunftssicher-a-8fe89946-44da-437d-afff-b39d12da37b3#ref=rss",
       "quelle": "Spiegel",
       "zeit": "2026-12-26T10:34:00+00:00"
     },
@@ -12,42 +48,6 @@
       "link": "https://www.tagesschau.de/wirtschaft/unternehmen/japanischer-wein-export-100.html",
       "quelle": "tagesschau",
       "zeit": "2026-12-26T07:31:31+00:00"
-    },
-    {
-      "titel": "Rutger Bregman: »Wir sollten moralisch gierig sein. Und dabei wie Banker und Berater vorgehen«",
-      "link": "https://www.spiegel.de/wirtschaft/rutger-bregman-wir-sollten-moralisch-gierig-sein-und-dabei-wie-banker-und-berater-vorgehen-a-b8bc2095-d7d1-43a0-9def-e4be8148950c#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-25T19:05:00+00:00"
-    },
-    {
-      "titel": "Johann Lafer kämpft gegen den Krebs – und gegen sich selbst",
-      "link": "https://www.spiegel.de/wirtschaft/johann-lafer-kaempft-gegen-den-krebs-und-gegen-sich-selbst-a-d02aaa4c-eb4b-4343-9f8b-8c40ceb0cb9c#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-25T16:34:00+00:00"
-    },
-    {
-      "titel": "Deutschland ist viel besser, als die Deutschen glauben, sagt Investor Yaron Valler",
-      "link": "https://www.spiegel.de/wirtschaft/investor-yaron-valler-warum-deutschland-einer-der-besten-standorte-ist-a-b96a1113-da9b-4507-b21e-fdefde6322c2#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-25T13:21:00+00:00"
-    },
-    {
-      "titel": "China: KfW-Chefvolkswirt fordert Importquoten und Zölle für die Volksrepublik",
-      "link": "https://www.spiegel.de/wirtschaft/china-kfw-chefvolkswirt-fordert-importquoten-und-zoelle-fuer-die-volksrepublik-a-88903e57-5ccb-4240-a076-26126db52233#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-25T08:44:00+00:00"
-    },
-    {
-      "titel": "Harry Potter kehrt zurück - diesmal als Serie",
-      "link": "https://www.tagesschau.de/wirtschaft/harry-potter-serie-hbo-max-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-25T07:17:33+00:00"
-    },
-    {
-      "titel": "Donald Trump will Gesetz zu KI-Chips unterzeichnen – China droht mit Gegenmaßnahmen",
-      "link": "https://www.spiegel.de/wirtschaft/donald-trump-will-gesetz-zu-ki-chips-unterzeichnen-china-droht-mit-gegenmassnahmen-a-e6a9fa74-b795-43f6-ab8f-3dffe3045c30#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-25T06:25:00+00:00"
     }
   ]
 }
