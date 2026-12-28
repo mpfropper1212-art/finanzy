@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-27T11:50:27+00:00",
+  "stand": "2026-12-28T14:24:25+00:00",
   "meldungen": [
     {
-      "titel": "Deutsche Bahn: Bundesnetzagenturchef kritisiert Chaos bei Baustellen",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/deutsche-bahn-bundesnetzagenturchef-kritisiert-chaos-bei-baustellen-a-93cd42cc-cbc6-4050-908f-50469f6738cc#ref=rss",
+      "titel": "Hersteller ruft »ja!«-Fischstäbchen zurück",
+      "link": "https://www.spiegel.de/wirtschaft/hersteller-ruft-ja-fischstaebchen-zurueck-a-aa35cbcf-08bf-4cc3-ab27-d30ba9112733#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-27T10:46:00+00:00"
+      "zeit": "2026-12-28T13:25:00+00:00"
     },
     {
-      "titel": "China: Gewinne der Autohersteller brechen trotz hoher E-Auto-Exporte ein",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/china-gewinne-der-autohersteller-brechen-trotz-hoher-e-auto-exporte-ein-a-fa484f40-8622-41cb-8cb7-51eb9afc6ffb#ref=rss",
+      "titel": "Lufthansa: Flugbegleiter lehnen vereinbartes Tarifpaket ab",
+      "link": "https://www.spiegel.de/wirtschaft/lufthansa-flugbegleiter-lehnen-vereinbartes-tarifpaket-ab-a-b9736cf9-9f94-49e7-ae00-37bc767dd573#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-27T08:30:00+00:00"
+      "zeit": "2026-12-28T13:23:00+00:00"
     },
     {
-      "titel": "Geldanlage: »Von einer Blase zu sprechen wäre absurd. Die Ausgangslage für ETF-Investoren ist gut«",
-      "link": "https://www.spiegel.de/wirtschaft/service/geldanlage-von-einer-blase-zu-sprechen-waere-absurd-die-ausgangslage-fuer-etf-investoren-ist-gut-a-009c9739-c482-420e-899f-203e3237e747#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-27T07:16:00+00:00"
-    },
-    {
-      "titel": "Krankenkassen halten Sieben-Tage-Garantie für Facharzttermin für unzureichend",
-      "link": "https://www.spiegel.de/wirtschaft/krankenkassen-halten-sieben-tage-garantie-fuer-facharzttermin-fuer-unzureichend-a-7ea32a59-fa5a-4b42-b3ab-a86887ba68bd#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-27T06:39:00+00:00"
-    },
-    {
-      "titel": "Rente: Reformstau in Berlin – warum die Frührente zum Fluch wird",
-      "link": "https://www.spiegel.de/wirtschaft/rente-reformstau-in-berlin-warum-die-fruehrente-zum-endgegner-wird-a-c42dc8ed-ae43-48ce-93a0-e675db8e433d#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-27T05:40:00+00:00"
-    },
-    {
-      "titel": "Gastronomie ohne Alkohol: Was der Verzicht für Restaurants bedeutet",
-      "link": "https://www.spiegel.de/wirtschaft/gastronomie-ohne-alkohol-was-der-verzicht-fuer-restaurants-bedeutet-a-892c16c7-c082-4af4-a683-00ca08aba2b0#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-26T20:12:00+00:00"
-    },
-    {
-      "titel": "Künstliche Intelligenz: Digitalminister Karsten Wildberger hält Handwerk für zukunftssicher",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/kuenstliche-intelligenz-digitalminister-karsten-wildberger-haelt-handwerk-fuer-zukunftssicher-a-8fe89946-44da-437d-afff-b39d12da37b3#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-26T10:34:00+00:00"
-    },
-    {
-      "titel": "Edle Tropfen aus Fernost: Japans Winzer wollen klimaresistente Weine produzieren",
-      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/japanischer-wein-export-100.html",
+      "titel": "Was der US-Angriff auf Kuba für die Finanzmärkte bedeutet",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/us-angriff-kuba-maerkte-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-26T07:31:31+00:00"
+      "zeit": "2026-12-28T12:23:34+00:00"
+    },
+    {
+      "titel": "BA-Chefin Nahles: Arbeitsmarkt bleibt 2027 angespannt",
+      "link": "https://www.tagesschau.de/wirtschaft/konjunktur/arbeitsmarkt-2027-angespannt-nahles-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-28T10:09:19+00:00"
+    },
+    {
+      "titel": "Marktbericht: DAX tastet sich in Richtung Rekordhoch",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-weihnachten-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-28T09:05:55+00:00"
+    },
+    {
+      "titel": "IW-Verbandsumfrage: Mehr Produktion erwartet - mit weniger Jobs",
+      "link": "https://www.tagesschau.de/wirtschaft/konjunktur/iw-verbandsumfrage-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-28T09:01:33+00:00"
+    },
+    {
+      "titel": "Rüstungsexporte 2026: Deutschland genehmigt Rekordsumme",
+      "link": "https://www.tagesschau.de/inland/innenpolitik/rekordjahr-deutsche-ruestungsindustrie-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2026-12-28T07:54:52+00:00"
+    },
+    {
+      "titel": "Fed: Donald Trump bezeichnet US-Notenbank als »größten und gefährlichsten Feind« der USA",
+      "link": "https://www.spiegel.de/wirtschaft/trump-bezeichnet-us-notenbank-als-groessten-und-gefaehrlichsten-feind-der-usa-a-48356228-1ed3-4e9a-a891-5c19402fb5f5#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-28T07:31:00+00:00"
     }
   ]
 }
