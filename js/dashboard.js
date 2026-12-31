@@ -94,6 +94,14 @@ function kennzahlen(data) {
         zusatz: teile.join(' · '),
       };
     })(),
+    reise: (() => {
+      const zahl = feld => data.reise.marken.filter(m => m[feld]).length;
+      const besucht = zahl('besucht');
+      return {
+        wert: `${zahl('gemerkt')} gemerkt`,
+        zusatz: besucht ? `${besucht} schon besucht` : 'Orte für den nächsten Ausflug',
+      };
+    })(),
     filament: (() => {
       const { belegt, gesamt } = belegung(data.filament);
       const g = gesamtgewicht(data.filament);

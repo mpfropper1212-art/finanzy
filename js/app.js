@@ -12,6 +12,7 @@ import { createStromView } from './strom.js';
 import { createFilamentView } from './filament.js';
 import { BEREICHE, GRUPPEN } from './bereiche.js';
 import { createFreiView, createFreiKopf } from './frei.js';
+import { createReiseView } from './reise.js';
 import { createAutoView } from './auto.js';
 import { VERSION } from './version.js';
 import * as versionen from './versionen.js';
@@ -33,6 +34,7 @@ let accountsEditor = null;
 let tankenView = null;
 let stromView = null;
 let filamentView = null;
+let reiseView = null;
 let freiView = null;
 let freiKopf = null;
 let autoView = null;
@@ -256,6 +258,8 @@ function enterApp(data, cloudStand) {
 
   filamentView = createFilamentView({ host: $('#filament-host'), store, zeigeToast });
 
+  reiseView = createReiseView({ host: $('#reise-host'), store });
+
   freiKopf?.stop();
   freiKopf = createFreiKopf({ host: $('#frei-kopf'), store, onOeffne: () => setTab('frei') });
   freiKopf.render();
@@ -316,7 +320,7 @@ function leaveApp() {
   cloud.signOut();
   freiKopf?.stop();
   freiKopf = null;
-  flowEditor = accountsEditor = accountsView = tankenView = stromView = filamentView = freiView = autoView = schuldenView = gruppenView = dashboard = null;
+  flowEditor = accountsEditor = accountsView = tankenView = stromView = filamentView = reiseView = freiView = autoView = schuldenView = gruppenView = dashboard = null;
   $('#app-view').hidden = true;
   $('#login-view').hidden = false;
   $('#accounts-host').replaceChildren();
@@ -403,6 +407,7 @@ function rebuildAll() {
   tankenView.renderAll();
   stromView.renderAll();
   filamentView.renderAll();
+  reiseView.renderAll();
   freiView.renderAll();
   freiKopf.render();
   autoView.renderAll();
@@ -436,6 +441,7 @@ function setTab(tab, verlauf = 'neu') {
   else if (tab === 'tanken') tankenView?.renderAll();
   else if (tab === 'strom') stromView?.renderAll();
   else if (tab === 'filament') filamentView?.renderAll();
+  else if (tab === 'reise') reiseView?.renderAll();
   else if (tab === 'frei') freiView?.renderAll();
   else if (tab === 'auto') autoView?.renderAll();
   else if (tab === 'schulden') schuldenView?.renderAll();

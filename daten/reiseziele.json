@@ -1,0 +1,623 @@
+{
+  "orte": [
+    {
+      "id": "moritzburg",
+      "name": "Schloss Moritzburg",
+      "lat": 51.16755,
+      "lon": 13.67948,
+      "region": "Moritzburg bei Dresden, Sachsen",
+      "land": "Deutschland",
+      "text": "Barockes Jagdschloss mitten in einem Teich. Hier wurde „Drei Haselnüsse für Aschenbrödel“ gedreht.",
+      "tipp": "Bei Windstille spiegelt sich das ganze Schloss im Wasser.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/20120903055DR_Moritzburg_Barockschlo%C3%9F_Wasserschlo%C3%9F.jpg/960px-20120903055DR_Moritzburg_Barockschlo%C3%9F_Wasserschlo%C3%9F.jpg",
+          "urheber": "Jörg Blobelt",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:20120903055DR_Moritzburg_Barockschlo%C3%9F_Wasserschlo%C3%9F.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Luftbild_Schloss_Moritzburg_2014-03-29_1.JPG/960px-Luftbild_Schloss_Moritzburg_2014-03-29_1.JPG",
+          "urheber": "Carsten Pietzsch",
+          "lizenz": "CC0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Luftbild_Schloss_Moritzburg_2014-03-29_1.JPG"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Schlo%C3%9F_Moritzburg_im_Winter_04.JPG/960px-Schlo%C3%9F_Moritzburg_im_Winter_04.JPG",
+          "urheber": "Dr. Bernd Gross",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Schlo%C3%9F_Moritzburg_im_Winter_04.JPG"
+        }
+      ]
+    },
+    {
+      "id": "elstertalbruecke",
+      "name": "Elstertalbrücke",
+      "lat": 50.55353,
+      "lon": 12.16767,
+      "region": "Vogtland, Sachsen",
+      "land": "Deutschland",
+      "text": "68 m hohe Eisenbahnbrücke über die Weiße Elster und nach der Göltzschtalbrücke die zweitgrößte Ziegelbrücke der Welt.",
+      "tipp": "Von unten aus dem Tal bei Jocketa wirkt sie am größten.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Elstertalbruecke_01_09.jpg/960px-Elstertalbruecke_01_09.jpg",
+          "urheber": "Хрюша",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Elstertalbruecke_01_09.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Elstertalbr%C3%BCcke_%2810%29.jpg/960px-Elstertalbr%C3%BCcke_%2810%29.jpg",
+          "urheber": "Aagnverglaser",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Elstertalbr%C3%BCcke_(10).jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Die_Elstertalbr%C3%BCcke_or_the_Jocketa_Viaduct%2C_DDR_Zeiten%2C_Aug_1989_%283657327373%29.jpg/960px-Die_Elstertalbr%C3%BCcke_or_the_Jocketa_Viaduct%2C_DDR_Zeiten%2C_Aug_1989_%283657327373%29.jpg",
+          "urheber": "Sludge G",
+          "lizenz": "CC BY-SA 2.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Die_Elstertalbr%C3%BCcke_or_the_Jocketa_Viaduct,_DDR_Zeiten,_Aug_1989_(3657327373).jpg"
+        }
+      ]
+    },
+    {
+      "id": "gespensterwald",
+      "name": "Gespensterwald Nienhagen",
+      "lat": 54.15941,
+      "lon": 11.9396,
+      "region": "Ostseeküste, Mecklenburg-Vorpommern",
+      "land": "Deutschland",
+      "text": "Wind und Salzluft haben die Bäume direkt an der Steilküste krumm wachsen lassen.",
+      "tipp": "Zum Sonnenuntergang fällt das Licht vom Meer zwischen die Stämme.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/2014-09-15_Gespensterwald_Nienhagen_04.jpg/960px-2014-09-15_Gespensterwald_Nienhagen_04.jpg",
+          "urheber": "Yvonne Bentele",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2014-09-15_Gespensterwald_Nienhagen_04.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/2017-05-25_Nienhagen_Gespensterwald_07.jpg/960px-2017-05-25_Nienhagen_Gespensterwald_07.jpg",
+          "urheber": "Meine Mutter (Erlaubnis liegt vor)",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2017-05-25_Nienhagen_Gespensterwald_07.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/2017-05-25_Nienhagen_Gespensterwald_16.jpg/960px-2017-05-25_Nienhagen_Gespensterwald_16.jpg",
+          "urheber": "Meine Mutter (Erlaubnis liegt vor)",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2017-05-25_Nienhagen_Gespensterwald_16.jpg"
+        }
+      ]
+    },
+    {
+      "id": "spreewald",
+      "name": "Spreewald",
+      "lat": 51.86349,
+      "lon": 13.99154,
+      "region": "Lehde bei Lübbenau, Brandenburg",
+      "land": "Deutschland",
+      "text": "Ein Netz aus Flussarmen und Kanälen mit alten Holzhäusern am Wasser. Der Pin steht im Dorf Lehde.",
+      "tipp": "Am schönsten mit dem Kahn oder einem geliehenen Kanu.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Im_Spreewald_01.jpg/960px-Im_Spreewald_01.jpg",
+          "urheber": "Bomenius",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Im_Spreewald_01.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Biosph%C3%A4renreservat_Spreewald_-_Burg.jpg/960px-Biosph%C3%A4renreservat_Spreewald_-_Burg.jpg",
+          "urheber": "TimmMichael",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Biosph%C3%A4renreservat_Spreewald_-_Burg.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Im_Spreewald_07.jpg/960px-Im_Spreewald_07.jpg",
+          "urheber": "Bomenius",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Im_Spreewald_07.jpg"
+        }
+      ]
+    },
+    {
+      "id": "frauenkirche",
+      "name": "Frauenkirche Dresden",
+      "lat": 51.05188,
+      "lon": 13.74158,
+      "region": "Dresden, Sachsen",
+      "land": "Deutschland",
+      "text": "91 m hoher Kuppelbau am Neumarkt, 1945 zerstört und bis 2005 wieder aufgebaut.",
+      "tipp": "Abends ist der Neumarkt schön beleuchtet, der Fürstenzug liegt gleich um die Ecke.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/20121018500MDR_Dresden_Neumarkt_Frauenkirche_nachts.jpg/960px-20121018500MDR_Dresden_Neumarkt_Frauenkirche_nachts.jpg",
+          "urheber": "Jörg Blobelt",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:20121018500MDR_Dresden_Neumarkt_Frauenkirche_nachts.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/2012101860MDR_Dresden_Neumarkt_Frauenkirche_Nacht.jpg/960px-2012101860MDR_Dresden_Neumarkt_Frauenkirche_Nacht.jpg",
+          "urheber": "Jörg Blobelt",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2012101860MDR_Dresden_Neumarkt_Frauenkirche_Nacht.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Blue_hour_in_Dresden.jpg/960px-Blue_hour_in_Dresden.jpg",
+          "urheber": "Henri Krause",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Blue_hour_in_Dresden.jpg"
+        }
+      ]
+    },
+    {
+      "id": "rakotzbruecke",
+      "name": "Rakotzbrücke",
+      "lat": 51.5363,
+      "lon": 14.64048,
+      "region": "Kromlau, Sachsen",
+      "land": "Deutschland",
+      "text": "Steinbogen im Kromlauer Park, der mit seinem Spiegelbild einen vollen Kreis ergibt.",
+      "tipp": "Im Herbst mit buntem Laub besonders schön. Die Brücke selbst darf man nicht betreten.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/20010512450AR_Kromlau_%28Gablenz-K%29_Park_Rakotzbr%C3%BCcke.jpg/960px-20010512450AR_Kromlau_%28Gablenz-K%29_Park_Rakotzbr%C3%BCcke.jpg",
+          "urheber": "Jörg Blobelt",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:20010512450AR_Kromlau_(Gablenz-K)_Park_Rakotzbr%C3%BCcke.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/2023-08_Kromlau_%281%29.jpg/960px-2023-08_Kromlau_%281%29.jpg",
+          "urheber": "Marek Mróz",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2023-08_Kromlau_(1).jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2023-08_Kromlau_%2810%29.jpg/960px-2023-08_Kromlau_%2810%29.jpg",
+          "urheber": "Marek Mróz",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2023-08_Kromlau_(10).jpg"
+        }
+      ]
+    },
+    {
+      "id": "bastei",
+      "name": "Basteibrücke",
+      "lat": 50.96174,
+      "lon": 14.073,
+      "region": "Sächsische Schweiz, Sachsen",
+      "land": "Deutschland",
+      "text": "Sandsteinbrücke zwischen den Felsen, hoch über der Elbe.",
+      "tipp": "Früh morgens kommen, später wird es voll. Den Blick auf die Brücke gibt es von der Ferdinandaussicht.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/2015-05-13_Basteibr%C3%BCcke-.jpg/960px-2015-05-13_Basteibr%C3%BCcke-.jpg",
+          "urheber": "Jens Strauß",
+          "lizenz": "CC BY 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2015-05-13_Basteibr%C3%BCcke-.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Felsenburg_Neurathen_mit_Basteibr%C3%BCcke.jpg/960px-Felsenburg_Neurathen_mit_Basteibr%C3%BCcke.jpg",
+          "urheber": "Je-str",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Felsenburg_Neurathen_mit_Basteibr%C3%BCcke.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Ausblick_von_der_Bastei.jpg/960px-Ausblick_von_der_Bastei.jpg",
+          "urheber": "Je-str",
+          "lizenz": "CC BY 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Ausblick_von_der_Bastei.jpg"
+        }
+      ]
+    },
+    {
+      "id": "kriebstein",
+      "name": "Burg Kriebstein",
+      "lat": 51.04236,
+      "lon": 13.01755,
+      "region": "Kriebstein, Sachsen",
+      "land": "Deutschland",
+      "text": "Mittelalterliche Burg auf einem steilen Felsen über der Zschopau.",
+      "tipp": "Gleich in der Nähe liegt die Talsperre Kriebstein.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Burg_Kriebstein_-_nur_die_Burg.jpg/960px-Burg_Kriebstein_-_nur_die_Burg.jpg",
+          "urheber": "Falco2",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Burg_Kriebstein_-_nur_die_Burg.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Burg_Kriebstein_2H1A1783WI.jpg/960px-Burg_Kriebstein_2H1A1783WI.jpg",
+          "urheber": "Kora27",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Burg_Kriebstein_2H1A1783WI.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Burg_Kriebstein_-_panoramio_%282%29.jpg/960px-Burg_Kriebstein_-_panoramio_%282%29.jpg",
+          "urheber": "Tobias Luksch",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Burg_Kriebstein_-_panoramio_(2).jpg"
+        }
+      ]
+    },
+    {
+      "id": "vineta",
+      "name": "Vineta auf dem Störmthaler See",
+      "lat": 51.23628,
+      "lon": 12.44711,
+      "region": "Bei Leipzig, Sachsen",
+      "land": "Deutschland",
+      "text": "Schwimmendes Bauwerk auf einem gefluteten Tagebau. Es erinnert an das abgebaggerte Dorf Magdeborn.",
+      "tipp": "Vom Ufer sieht man es nur von weitem, vorher nach Bootsfahrten schauen.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Vineta_2014.jpg/960px-Vineta_2014.jpg",
+          "urheber": "Geisler Martin",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Vineta_2014.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/St%C3%B6rmthaler_See_nach_Westen.jpg/960px-St%C3%B6rmthaler_See_nach_Westen.jpg",
+          "urheber": "Martin Geisler",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:St%C3%B6rmthaler_See_nach_Westen.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Stoermthaler_See_September_2006.JPG/960px-Stoermthaler_See_September_2006.JPG",
+          "urheber": "Leppus",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Stoermthaler_See_September_2006.JPG"
+        }
+      ]
+    },
+    {
+      "id": "elsterwehr",
+      "name": "Altes Elsterwehr",
+      "lat": 51.33525,
+      "lon": 12.34956,
+      "region": "Leipzig, Sachsen",
+      "land": "Deutschland",
+      "text": "Historische Wehranlage mit kleinen Türmen am Elsterflutbett, auch Palmengartenwehr genannt.",
+      "tipp": "Zum Sonnenuntergang ans Ufer setzen oder mit dem Kanu vorbeifahren.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/J27_201_Palmengartenwehr.jpg/960px-J27_201_Palmengartenwehr.jpg",
+          "urheber": "Falk2",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:J27_201_Palmengartenwehr.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Germany_-_Leipzig_%2829674358473%29.jpg/960px-Germany_-_Leipzig_%2829674358473%29.jpg",
+          "urheber": "Visions of Domino",
+          "lizenz": "CC BY 2.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Germany_-_Leipzig_(29674358473).jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Elsterwehr_Leipzig.jpg/960px-Elsterwehr_Leipzig.jpg",
+          "urheber": "Diarb2008",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Elsterwehr_Leipzig.jpg"
+        }
+      ]
+    },
+    {
+      "id": "wernigerode",
+      "name": "Schloss Wernigerode",
+      "lat": 51.83053,
+      "lon": 10.79499,
+      "region": "Harz, Sachsen-Anhalt",
+      "land": "Deutschland",
+      "text": "Märchenhaftes Schloss mit vielen Türmen über der Fachwerk-Altstadt.",
+      "tipp": "Lässt sich gut mit der Dampflok-Fahrt auf den Brocken verbinden.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/2023-01-17_Schloss_Wernigerode_01.jpg/960px-2023-01-17_Schloss_Wernigerode_01.jpg",
+          "urheber": "Bärbel Miemietz",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2023-01-17_Schloss_Wernigerode_01.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/WernigerodeCastleWinter.jpg/960px-WernigerodeCastleWinter.jpg",
+          "urheber": "Andreas Tille",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:WernigerodeCastleWinter.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/KLG_0541_Schloss_Wernigerode.jpg/960px-KLG_0541_Schloss_Wernigerode.jpg",
+          "urheber": "Wolkenkratzer",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:KLG_0541_Schloss_Wernigerode.jpg"
+        }
+      ]
+    },
+    {
+      "id": "belvedere",
+      "name": "Schloss Belvedere",
+      "lat": 50.94861,
+      "lon": 11.34861,
+      "region": "Weimar, Thüringen",
+      "land": "Deutschland",
+      "text": "Barockes Lustschloss mit großem Park am Stadtrand von Weimar.",
+      "tipp": "Der Park reicht für einen halben Tag, die Altstadt von Weimar für den Rest.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Schloss_Belvedere_Weimar_Panorama.jpg/960px-Schloss_Belvedere_Weimar_Panorama.jpg",
+          "urheber": "Mario Binar",
+          "lizenz": "CC BY-SA 3.0 de",
+          "seite": "https://commons.wikimedia.org/wiki/File:Schloss_Belvedere_Weimar_Panorama.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Schloss_Belvedere_castle%2C_Weimar%2C_Germany%2C_Oct_2021%2C_aerial.jpg/960px-Schloss_Belvedere_castle%2C_Weimar%2C_Germany%2C_Oct_2021%2C_aerial.jpg",
+          "urheber": "Thuringius",
+          "lizenz": "CC0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Schloss_Belvedere_castle,_Weimar,_Germany,_Oct_2021,_aerial.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Schloss_Belvedere%2C_Weimar%2C_water_lilies_pond.jpg/960px-Schloss_Belvedere%2C_Weimar%2C_water_lilies_pond.jpg",
+          "urheber": "Gerda Arendt",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Schloss_Belvedere,_Weimar,_water_lilies_pond.jpg"
+        }
+      ]
+    },
+    {
+      "id": "leuchtenburg",
+      "name": "Leuchtenburg",
+      "lat": 50.80408,
+      "lon": 11.61246,
+      "region": "Seitenroda bei Kahla, Thüringen",
+      "land": "Deutschland",
+      "text": "Burg auf einem Bergkegel über dem Saaletal, mit einer Porzellan-Ausstellung.",
+      "tipp": "Vorher nachsehen, was offen ist: 2025 wurde an der Burg gebaut.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Die_Leuchtenburg.jpg/960px-Die_Leuchtenburg.jpg",
+          "urheber": "Stephan Preißler",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Die_Leuchtenburg.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Kahla_leuchtenburg_baustelle_march_2025_b.jpg/960px-Kahla_leuchtenburg_baustelle_march_2025_b.jpg",
+          "urheber": "Thuringius",
+          "lizenz": "CC0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Kahla_leuchtenburg_baustelle_march_2025_b.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/2020-06-26_Leuchtenburg_121.jpg/960px-2020-06-26_Leuchtenburg_121.jpg",
+          "urheber": "Stefan Kühn",
+          "lizenz": "CC0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2020-06-26_Leuchtenburg_121.jpg"
+        }
+      ]
+    },
+    {
+      "id": "rieseneck",
+      "name": "Jagdanlage Rieseneck",
+      "lat": 50.76917,
+      "lon": 11.57833,
+      "region": "Bei Kahla, Thüringen",
+      "land": "Deutschland",
+      "text": "Alte herzogliche Jagdanlage im Wald mit gemauerten, teils unterirdischen Pirschgängen.",
+      "tipp": "Der Fachwerkturm aus dem Beitrag heißt Herzogstuhl und steht im selben Waldgebiet.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Kleineutersdorf-Herzogstuhl-03.jpg/960px-Kleineutersdorf-Herzogstuhl-03.jpg",
+          "urheber": "Störfix",
+          "lizenz": "CC BY-SA 3.0 de",
+          "seite": "https://commons.wikimedia.org/wiki/File:Kleineutersdorf-Herzogstuhl-03.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Unterirdischer_Pirschgang.JPG/960px-Unterirdischer_Pirschgang.JPG",
+          "urheber": "ErwinMeier",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Unterirdischer_Pirschgang.JPG"
+        },
+        {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/0/08/Das_Gr%C3%BCne_Haus_-_Jagdanlage_Rieseneck.jpg",
+          "urheber": "Kunzer234",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Das_Gr%C3%BCne_Haus_-_Jagdanlage_Rieseneck.jpg"
+        }
+      ]
+    },
+    {
+      "id": "plauen",
+      "name": "Plauen",
+      "lat": 50.495,
+      "lon": 12.13833,
+      "region": "Vogtland, Sachsen",
+      "land": "Deutschland",
+      "text": "Größte Stadt im Vogtland, bekannt für die Plauener Spitze und ihren Rathausturm.",
+      "tipp": "Guter Startpunkt für Elstertalbrücke, Schwarzen Stein und Vogtland Arena.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Plauen_02.jpg/960px-Plauen_02.jpg",
+          "urheber": "ErwinMeier",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Plauen_02.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Plauen_2021_%284%29.jpg/960px-Plauen_2021_%284%29.jpg",
+          "urheber": "MOs810",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Plauen_2021_(4).jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Neues_Rathaus_Plauen%2C_Blick_auf_den_Turm_vom_Schloss_aus_%282%29.jpg/960px-Neues_Rathaus_Plauen%2C_Blick_auf_den_Turm_vom_Schloss_aus_%282%29.jpg",
+          "urheber": "Aagnverglaser",
+          "lizenz": "CC0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Neues_Rathaus_Plauen,_Blick_auf_den_Turm_vom_Schloss_aus_(2).jpg"
+        }
+      ]
+    },
+    {
+      "id": "schwarzerstein",
+      "name": "Schwarzer Stein",
+      "lat": 50.45368,
+      "lon": 12.36927,
+      "region": "Grünbach im Vogtland, Sachsen",
+      "land": "Deutschland",
+      "text": "Bemooste Felsen mitten im Wald, auf die man hinaufsteigen kann.",
+      "tipp": "Feste Schuhe anziehen, nach Regen sind die Steine rutschig.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Gr%C3%BCnbach%2C_Wendelstein1%2C_saxony.jpg/960px-Gr%C3%BCnbach%2C_Wendelstein1%2C_saxony.jpg",
+          "zeigt": "Wendelstein bei Grünbach, in der Nähe",
+          "urheber": "Lysippos",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Gr%C3%BCnbach,_Wendelstein1,_saxony.jpg"
+        }
+      ]
+    },
+    {
+      "id": "vogtlandarena",
+      "name": "Vogtland Arena",
+      "lat": 50.38389,
+      "lon": 12.44889,
+      "region": "Klingenthal, Sachsen",
+      "land": "Deutschland",
+      "text": "Große Skisprungschanze mit einer futuristischen Kapsel auf dem Anlaufturm.",
+      "tipp": "Vom Turm hat man einen weiten Blick übers Vogtland.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/d/da/Gro%C3%9Fschanze_Klingenthal.jpg",
+          "urheber": "Matthias.Gruber",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Gro%C3%9Fschanze_Klingenthal.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/2017-10-03_FIS_SGP_2017_Klingenthal_0_Schanzenturm.jpg/960px-2017-10-03_FIS_SGP_2017_Klingenthal_0_Schanzenturm.jpg",
+          "urheber": "Christian Bier",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2017-10-03_FIS_SGP_2017_Klingenthal_0_Schanzenturm.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Klingenthal%2C_Schanze_.jpg/960px-Klingenthal%2C_Schanze_.jpg",
+          "urheber": "Poppixx",
+          "lizenz": "CC BY-SA 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Klingenthal,_Schanze_.jpg"
+        }
+      ]
+    },
+    {
+      "id": "fichtelberg",
+      "name": "Fichtelberg",
+      "lat": 50.42944,
+      "lon": 12.95417,
+      "region": "Oberwiesenthal im Erzgebirge, Sachsen",
+      "land": "Deutschland",
+      "text": "Mit 1215 m der höchste Berg Sachsens. Im Winter ist oben alles dick vereist.",
+      "tipp": "Hinauf geht es auch mit der Schwebebahn ab Oberwiesenthal.",
+      "quelle": {
+        "name": "felixschreiner_",
+        "url": "https://www.instagram.com/p/Dhm5YVGEbIe/"
+      },
+      "hinzugefuegt": "2026-12-31",
+      "bilder": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/2009-12-12_-_Oberwiesenthal_-_Fichtelberghaus_001.jpg/960px-2009-12-12_-_Oberwiesenthal_-_Fichtelberghaus_001.jpg",
+          "urheber": "René Röder",
+          "lizenz": "CC BY 3.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:2009-12-12_-_Oberwiesenthal_-_Fichtelberghaus_001.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Auf_dem_Fichtelberg_im_Erzgebirge_2H1A2849WI.jpg/960px-Auf_dem_Fichtelberg_im_Erzgebirge_2H1A2849WI.jpg",
+          "urheber": "Kora27",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Auf_dem_Fichtelberg_im_Erzgebirge_2H1A2849WI.jpg"
+        },
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Auf_dem_Fichtelberg_im_Erzgebirge_2H1A2811OB.jpg/960px-Auf_dem_Fichtelberg_im_Erzgebirge_2H1A2811OB.jpg",
+          "urheber": "Kora27",
+          "lizenz": "CC BY-SA 4.0",
+          "seite": "https://commons.wikimedia.org/wiki/File:Auf_dem_Fichtelberg_im_Erzgebirge_2H1A2811OB.jpg"
+        }
+      ]
+    }
+  ]
+}

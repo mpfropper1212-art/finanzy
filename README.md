@@ -10,6 +10,7 @@ Neun Werkzeuge rund um den eigenen Alltag, als statische Web-App ohne Build-Schr
 - **Strom** – Zählerstände eintragen, Verbrauch und Kosten werden hochgerechnet.
 - **Auto** – Kosten, Kilometerstände und Wartungsplan.
 - **Filamentlager** – Filamentschrank und Drucker (P2S mit AMS 2 Pro) maßstäblich gezeichnet, jede Spule an ihrem Platz, dazu Druckkosten und ein Regal für Filament, das noch im Karton steht.
+- **Reise-Inspo** – Weltkarte mit Orten aus Reels, mit Fotos, Tipp und Route. Orte lassen sich merken und als besucht abhaken.
 - **Frei seit** – Zähler für nikotin- und alkoholfreie Zeit. Laufende Zähler stehen mit Symbol auch oben neben dem Schriftzug.
 
 Alles wird direkt in der Oberfläche eingetippt. Hinter einem Login mit E-Mail und Passwort liegen die Daten in einem eigenen Konto, sodass auf jedem Gerät dieselben Zahlen stehen.

@@ -2,7 +2,7 @@
 // Umschalten der Panels lesen alle hier - sonst vergisst man beim nächsten
 // neuen Bereich garantiert eine der Stellen.
 
-export const GRUPPEN = ['Geld', 'Alltag', 'Gesundheit'];
+export const GRUPPEN = ['Geld', 'Alltag', 'Freizeit', 'Gesundheit'];
 
 export const BEREICHE = [
   {
@@ -44,6 +44,11 @@ export const BEREICHE = [
     tab: 'filament', panel: 'panel-filament', symbol: 'filament', kennzahl: 'filament', gruppe: 'Alltag',
     titel: 'Filamentlager',
     text: 'Dein Filamentschrank von vorn, mit jeder Spule an ihrem Platz.',
+  },
+  {
+    tab: 'reise', panel: 'panel-reise', symbol: 'reise', kennzahl: 'reise', gruppe: 'Freizeit',
+    titel: 'Reise-Inspo',
+    text: 'Weltkarte mit Orten, die du mal besuchen willst.',
   },
   {
     tab: 'frei', panel: 'panel-frei', symbol: 'frei', kennzahl: 'frei', gruppe: 'Gesundheit',
