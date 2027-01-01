@@ -1,53 +1,53 @@
 {
-  "stand": "2026-12-31T13:11:10+00:00",
+  "stand": "2027-01-01T13:42:40+00:00",
   "meldungen": [
     {
-      "titel": "Was das Ende des \"Tankrabatts\" für die Autofahrer bedeutet",
-      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/spritpreise-tankrabatt-spritpreisdeckel-100.html",
+      "titel": "Nach Auslaufen des \"Tankrabatts\" - Preise für Benzin und Diesel gestiegen",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/benzin-preise-tankrabatt-ende-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-31T11:56:44+00:00"
+      "zeit": "2027-01-01T13:16:06+00:00"
     },
     {
-      "titel": "Schwer statt spritzig: Wie der Klimawandel den Sekt gefährdet",
-      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/klimawandel-folgen-sekt-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-31T11:55:13+00:00"
-    },
-    {
-      "titel": "Steuerreform verschleppt: Die Bundesregierung beschert uns den Januar-Blues",
-      "link": "https://www.spiegel.de/wirtschaft/service/steuerreform-verschleppt-die-bundesregierung-beschert-uns-den-januar-blues-a-6bebc6f4-28a9-4c8c-8793-20a2162cc643#ref=rss",
+      "titel": "Spritpreise: Ende des Tankrabatts lässt Preise über Nacht steigen",
+      "link": "https://www.spiegel.de/wirtschaft/service/spritpreise-ende-des-tankrabatts-laesst-preise-ueber-nacht-steigen-a-fd59b10f-0ce4-44b5-bcd3-2ea014097bd8#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-31T08:23:00+00:00"
+      "zeit": "2027-01-01T12:28:00+00:00"
     },
     {
-      "titel": "Donald Trump unterzeichnet Gesetz zum Verbot chinesischer Autos auf dem US-Markt",
-      "link": "https://www.spiegel.de/wirtschaft/donald-trump-unterzeichnet-gesetz-zum-verbot-chinesischer-autos-auf-dem-us-markt-a-17c24ac1-ec0d-4dc0-9293-4814392fc8db#ref=rss",
+      "titel": "China: Handelsministerium droht mit »entschlossenen Gegenmaßnahmen« nach Bann vom US-Automarkt",
+      "link": "https://www.spiegel.de/wirtschaft/china-handelsministerium-droht-mit-entschlossenen-gegenmassnahmen-nach-bann-vom-us-automarkt-a-dd73496c-5e21-407a-a7b0-d7c834534289#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-31T07:46:00+00:00"
+      "zeit": "2027-01-01T10:40:00+00:00"
     },
     {
-      "titel": "Rüstung: Start-up Uforce sucht Partner in der Autoindustrie",
-      "link": "https://www.spiegel.de/wirtschaft/unternehmen/ruestung-start-up-uforce-sucht-partner-in-der-autoindustrie-a-c47f6771-db45-4656-807a-35b95af7b81a#ref=rss",
+      "titel": "Börsenausblick 2027: Gute Wachstumsaussichten - Risiken bleiben",
+      "link": "https://www.tagesschau.de/wirtschaft/boerse/jahresausblick-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2027-01-01T09:10:58+00:00"
+    },
+    {
+      "titel": "Wirtschaft fordert Jahr der Reformen von Merz-Regierung",
+      "link": "https://www.spiegel.de/wirtschaft/wirtschaft-fordert-jahr-der-reformen-von-merz-regierung-a-9aa410d3-605a-42cc-92a1-94edf269aea6#ref=rss",
       "quelle": "Spiegel",
-      "zeit": "2026-12-31T06:09:00+00:00"
+      "zeit": "2027-01-01T08:43:00+00:00"
     },
     {
-      "titel": "Börsenjahr 2026: Ölpreise und KI geben die Richtung vor",
-      "link": "https://www.tagesschau.de/wirtschaft/finanzen/boerse-jahresrueckblick-2026-100.html",
+      "titel": "Wie Europas gemeinsame Währung zur Erfolgsgeschichte wurde",
+      "link": "https://www.tagesschau.de/wirtschaft/finanzen/25-jahre-euro-bargeld-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-30T18:37:32+00:00"
+      "zeit": "2027-01-01T06:42:01+00:00"
     },
     {
-      "titel": "Snap schließt Vergleich im Jugendschutz-Streit in den USA",
-      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/snap-vergleich-100.html",
+      "titel": "USA erhöhen im Handelsstreit mit Kanada die Zölle auf Autos und Autoteile",
+      "link": "https://www.tagesschau.de/wirtschaft/weltwirtschaft/usa-kanada-zoelle-autos-100.html",
       "quelle": "tagesschau",
-      "zeit": "2026-12-30T18:35:56+00:00"
+      "zeit": "2027-01-01T06:02:13+00:00"
     },
     {
-      "titel": "Wirtschaft vor acht vom 29.12.2026",
-      "link": "https://www.tagesschau.de/video/video-1708848.html",
-      "quelle": "tagesschau",
-      "zeit": "2026-12-30T18:22:01+00:00"
+      "titel": "Charkiw: Russischer Drohnenangriff inmitten von Waffenruhe – ein Kind getötet",
+      "link": "https://www.spiegel.de/wirtschaft/charkiw-russischer-drohnenangriff-inmitten-von-waffenruhe-ein-kind-getoetet-a-1c0d2241-9b1b-46d2-96cf-cf0e79043e6c#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2026-12-31T17:00:00+00:00"
     }
   ]
 }
