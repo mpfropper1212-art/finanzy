@@ -1,53 +1,53 @@
 {
-  "stand": "2027-01-01T13:42:40+00:00",
+  "stand": "2027-01-02T12:18:15+00:00",
   "meldungen": [
+    {
+      "titel": "Nebentätigkeiten von Bundesbediensteten: Mehr als 10.000 haben Zweitjobs",
+      "link": "https://www.spiegel.de/wirtschaft/soziales/nebentaetigkeiten-von-bundesbediensteten-mehr-als-10-000-haben-zweitjobs-a-9b5e74e3-9e93-40d2-aa0a-b78b4b795184#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2027-01-02T10:52:00+00:00"
+    },
+    {
+      "titel": "Preisdeckel statt \"Tankrabatt\" - Koalitionspolitiker dämpfen Erwartungen",
+      "link": "https://www.tagesschau.de/wirtschaft/verbraucher/spritpreisdeckel-tanken-wirkung-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2027-01-02T09:05:07+00:00"
+    },
+    {
+      "titel": "Gleichstellung: Frauenanteil in Dax-Vorständen erreicht Rekordhoch",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/gleichstellung-frauenanteil-in-dax-vorstaenden-erreicht-rekordhoch-a-417468b9-2804-461c-b506-34bfb8a4f301#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2027-01-02T08:48:00+00:00"
+    },
+    {
+      "titel": "Robotersteuer: Sinnvoller Ausgleich oder Innovationsbremse?",
+      "link": "https://www.tagesschau.de/wirtschaft/unternehmen/robotersteuer-fuer-wider-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2027-01-02T07:59:46+00:00"
+    },
+    {
+      "titel": "Altersarmut bedroht Millionen ältere Menschen in der Türkei",
+      "link": "https://www.tagesschau.de/wirtschaft/weltwirtschaft/tuerkei-altersarmut-inflation-100.html",
+      "quelle": "tagesschau",
+      "zeit": "2027-01-02T07:02:27+00:00"
+    },
+    {
+      "titel": "Mindestlohn auf 14,60 Euro gestiegen",
+      "link": "https://www.tagesschau.de/wirtschaft/mindestlohn-358.html",
+      "quelle": "tagesschau",
+      "zeit": "2027-01-01T14:54:06+00:00"
+    },
+    {
+      "titel": "BMW und Mercedes: Rückruf von fast 800.000 Autos in China",
+      "link": "https://www.spiegel.de/wirtschaft/unternehmen/bmw-und-mercedes-rueckruf-von-fast-800-000-autos-in-china-a-738c706c-3382-451f-923a-629d8b605c4d#ref=rss",
+      "quelle": "Spiegel",
+      "zeit": "2027-01-01T14:25:00+00:00"
+    },
     {
       "titel": "Nach Auslaufen des \"Tankrabatts\" - Preise für Benzin und Diesel gestiegen",
       "link": "https://www.tagesschau.de/wirtschaft/verbraucher/benzin-preise-tankrabatt-ende-100.html",
       "quelle": "tagesschau",
       "zeit": "2027-01-01T13:16:06+00:00"
-    },
-    {
-      "titel": "Spritpreise: Ende des Tankrabatts lässt Preise über Nacht steigen",
-      "link": "https://www.spiegel.de/wirtschaft/service/spritpreise-ende-des-tankrabatts-laesst-preise-ueber-nacht-steigen-a-fd59b10f-0ce4-44b5-bcd3-2ea014097bd8#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2027-01-01T12:28:00+00:00"
-    },
-    {
-      "titel": "China: Handelsministerium droht mit »entschlossenen Gegenmaßnahmen« nach Bann vom US-Automarkt",
-      "link": "https://www.spiegel.de/wirtschaft/china-handelsministerium-droht-mit-entschlossenen-gegenmassnahmen-nach-bann-vom-us-automarkt-a-dd73496c-5e21-407a-a7b0-d7c834534289#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2027-01-01T10:40:00+00:00"
-    },
-    {
-      "titel": "Börsenausblick 2027: Gute Wachstumsaussichten - Risiken bleiben",
-      "link": "https://www.tagesschau.de/wirtschaft/boerse/jahresausblick-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2027-01-01T09:10:58+00:00"
-    },
-    {
-      "titel": "Wirtschaft fordert Jahr der Reformen von Merz-Regierung",
-      "link": "https://www.spiegel.de/wirtschaft/wirtschaft-fordert-jahr-der-reformen-von-merz-regierung-a-9aa410d3-605a-42cc-92a1-94edf269aea6#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2027-01-01T08:43:00+00:00"
-    },
-    {
-      "titel": "Wie Europas gemeinsame Währung zur Erfolgsgeschichte wurde",
-      "link": "https://www.tagesschau.de/wirtschaft/finanzen/25-jahre-euro-bargeld-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2027-01-01T06:42:01+00:00"
-    },
-    {
-      "titel": "USA erhöhen im Handelsstreit mit Kanada die Zölle auf Autos und Autoteile",
-      "link": "https://www.tagesschau.de/wirtschaft/weltwirtschaft/usa-kanada-zoelle-autos-100.html",
-      "quelle": "tagesschau",
-      "zeit": "2027-01-01T06:02:13+00:00"
-    },
-    {
-      "titel": "Charkiw: Russischer Drohnenangriff inmitten von Waffenruhe – ein Kind getötet",
-      "link": "https://www.spiegel.de/wirtschaft/charkiw-russischer-drohnenangriff-inmitten-von-waffenruhe-ein-kind-getoetet-a-1c0d2241-9b1b-46d2-96cf-cf0e79043e6c#ref=rss",
-      "quelle": "Spiegel",
-      "zeit": "2026-12-31T17:00:00+00:00"
     }
   ]
 }
